@@ -1,8 +1,8 @@
 # Rebuilding E16 from scratch
 
 E16 is for personal use only and is not distributed (NVIDIA Open Model License; see `analysis/licenses/LICENSES.md`).
-The donor's weights were deleted on 2026-11-14 to free 16 GB, at the user's request. This file records everything
-needed to rebuild E16 byte for byte.
+The donor's weights were moved off this machine on 2026-11-14 to free 16 GB (kept in the owner's private archive,
+not published). This file records everything needed to rebuild E16 byte for byte from the public checkpoints.
 
 ## Result
 
@@ -49,4 +49,4 @@ with 16 GB of free disk for the download plus 16 GB for the F16 intermediate.
 
 ## Rebuild check before deletion
 
-See the end of this file. The donor was deleted only after a rebuild with the current scripts gave the same sha256.
+See the end of this file. The donor was moved only after a rebuild with the current scripts gave the same sha256.

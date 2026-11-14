@@ -31,8 +31,8 @@ class Bus {
     const list = this.handlers.get(evt) || [];
     for (let i = 0; i < list.length; i++) {
       const h = list[i];
-      h.fn(...args);
-    if (h.once) this.off(evt, h.fn);
+      if (h.once) this.off(evt, h.fn);
+    h.fn(...args);
       h.fn(...args);
     }
     return list.length;
