@@ -1,0 +1,31 @@
+import re
+
+def file_name_check(file_name):
+    """Create a function which takes a string representing a file's name, and returns
+    'Yes' if the the file's name is valid, and returns 'No' otherwise.
+    A file's name is considered to be valid if and only if all the following conditions 
+    are met:
+    - There should not be more than three digits ('0'-'9') in the file's name.
+    - The file's name contains exactly one dot '.'
+    - The substring before the dot should not be empty, and it starts with a letter from 
+    the latin alphapet ('a'-'z' and 'A'-'Z').
+    - The substring after the dot should be one of these: ['txt', 'exe', 'dll']
+    """
+    # Check for exactly one dot and split the name into parts
+    if file_name.count('.') != 1:
+        return 'No'
+    name_part, ext_part = file_name.split('.')
+    
+    # Check if the extension is valid
+    if ext_part not in ['txt', 'exe', 'dll']:
+        return 'No'
+    
+    # Check if the name part is not empty and starts with a letter
+    if not name_part or not re.match(r'^[a-zA-Z]', name_part):
+        return 'No'
+    
+    # Check if the number of digits in the name part is more than three
+    if sum(1 for c in name_part if c.isdigit()) > 3:
+        return 'No'
+    
+    return 'Yes'

@@ -1,0 +1,14 @@
+def merge_intervals(intervals: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    if not intervals:
+        return []
+    sorted_intervals = sorted(intervals, key=lambda x: x[0])
+    result = [sorted_intervals[0]]
+    for current in sorted_intervals[1:]:
+        last = result[-1]
+        if current[0] <= last[1]:
+            new_start = last[0]
+            new_end = max(last[1], current[1])
+            result[-1] = (new_start, new_end)
+        else:
+            result.append(current)
+    return result

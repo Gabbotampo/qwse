@@ -150,7 +150,7 @@ def main() -> int:
     api = HfApi()
     api.create_repo(args.repo, repo_type="model", private=args.private, exist_ok=True)
     api.upload_large_folder(repo_id=args.repo, repo_type="model", folder_path=str(STAGE),
-                            ignore_patterns=[".cache/**"])
+                            ignore_patterns=[".cache/**"], num_workers=1)
     # verification: every LFS file on the server must carry the manifest's sha256
     info = api.model_info(args.repo, files_metadata=True)
     remote = {s.rfilename: (s.lfs.sha256 if s.lfs else None) for s in info.siblings}

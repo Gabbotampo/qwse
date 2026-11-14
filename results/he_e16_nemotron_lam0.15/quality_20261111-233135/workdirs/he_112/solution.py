@@ -1,0 +1,20 @@
+from typing import Tuple
+
+def reverse_delete(s: str, c: str) -> Tuple[str, bool]:
+    """Task
+    We are given two strings s and c, you have to deleted all the characters in s that are equal to any character in c
+    then check if the result string is palindrome.
+    A string is called palindrome if it reads the same backward as forward.
+    You should return a tuple containing the result string and True/False for the check.
+    Example
+    For s = "abcde", c = "ae", the result should be ('bcd',False)
+    For s = "abcdef", c = "b"  the result should be ('acdef',False)
+    For s = "abcdedcba", c = "ab", the result should be ('cdedc',True)
+    """
+    # Create a set of characters in c for O(1) lookups
+    c_set = set(c)
+    # Filter out characters in s that are in c_set
+    filtered_s = ''.join(char for char in s if char not in c_set)
+    # Check if the filtered string is a palindrome
+    is_palindrome = filtered_s == filtered_s[::-1]
+    return (filtered_s, is_palindrome)
