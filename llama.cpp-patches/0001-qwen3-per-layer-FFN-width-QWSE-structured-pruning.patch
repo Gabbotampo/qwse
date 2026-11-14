@@ -1,0 +1,32 @@
+From 66c5aededd2d5fd773b9f374159403e67dc4707c Mon Sep 17 00:00:00 2001
+From: QWSE <qwse@local>
+Date: Sat, 7 Nov 2026 20:19:59 +0100
+Subject: [PATCH 1/6] qwen3: per-layer FFN width (QWSE structured pruning)
+
+---
+ src/models/qwen3.cpp | 8 +++++---
+ 1 file changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/src/models/qwen3.cpp b/src/models/qwen3.cpp
+index c01f83829..c4d82deb2 100644
+--- a/src/models/qwen3.cpp
++++ b/src/models/qwen3.cpp
+@@ -43,10 +43,12 @@ void llama_model_qwen3::load_arch_tensors(llama_model_loader &) {
+         layer.attn_k_norm = create_tensor(tn(LLM_TENSOR_ATTN_K_NORM, "weight", i), {n_embd_head_k}, 0);
+         layer.attn_q_norm = create_tensor(tn(LLM_TENSOR_ATTN_Q_NORM, "weight", i), {n_embd_head_k}, 0);
+ 
++        // QWSE: per-layer FFN width (feed_forward_length may be an array after structured pruning)
++        const int64_t n_ff_i = hparams.n_ff(i);
+         layer.ffn_norm = create_tensor(tn(LLM_TENSOR_FFN_NORM, "weight", i), {n_embd}, 0);
+-        layer.ffn_gate = create_tensor(tn(LLM_TENSOR_FFN_GATE, "weight", i), {n_embd,   n_ff}, 0);
+-        layer.ffn_down = create_tensor(tn(LLM_TENSOR_FFN_DOWN, "weight", i), {  n_ff, n_embd}, 0);
+-        layer.ffn_up   = create_tensor(tn(LLM_TENSOR_FFN_UP,   "weight", i), {n_embd,   n_ff}, 0);
++        layer.ffn_gate = create_tensor(tn(LLM_TENSOR_FFN_GATE, "weight", i), {n_embd,   n_ff_i}, 0);
++        layer.ffn_down = create_tensor(tn(LLM_TENSOR_FFN_DOWN, "weight", i), {  n_ff_i, n_embd}, 0);
++        layer.ffn_up   = create_tensor(tn(LLM_TENSOR_FFN_UP,   "weight", i), {n_embd,   n_ff_i}, 0);
+     }
+ }
+ 
+-- 
+2.56.1
+

@@ -1,0 +1,14 @@
+To determine if a string is a palindrome, considering only letters and digits and ignoring case, we can follow this approach:
+
+- **Filter the string** to include only alphanumeric characters and convert them to lowercase.
+- **Compare the filtered string** with its reverse. If they are the same, the string is a palindrome.
+
+Here is the Python function implementing this logic:
+
+```python
+def is_palindrome(s: str) -> bool:
+    # Filter out non-alphanumeric characters and convert to lowercase
+    filtered = ''.join(char.lower() for char in s if char.isalnum())
+    # Check if the filtered string is equal to its reverse
+    return filtered == filtered[::-1]
+```

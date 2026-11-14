@@ -1,0 +1,186 @@
+From 8ce8e15cdf48f6e8d71d18d7330b0bc96989d7e0 Mon Sep 17 00:00:00 2001
+From: Gabbotampo <173694085+Gabbotampo@users.noreply.github.com>
+Date: Mon, 9 Nov 2026 22:29:25 +0100
+Subject: [PATCH 3/6] tools: qwse-hidden, dump residual states at selected
+ positions (QWSE representation analysis)
+
+---
+ tools/CMakeLists.txt              |   1 +
+ tools/qwse-hidden/CMakeLists.txt  |   4 +
+ tools/qwse-hidden/qwse-hidden.cpp | 141 ++++++++++++++++++++++++++++++
+ 3 files changed, 146 insertions(+)
+ create mode 100644 tools/qwse-hidden/CMakeLists.txt
+ create mode 100644 tools/qwse-hidden/qwse-hidden.cpp
+
+diff --git a/tools/CMakeLists.txt b/tools/CMakeLists.txt
+index 6a6592c7b..7cdc02214 100644
+--- a/tools/CMakeLists.txt
++++ b/tools/CMakeLists.txt
+@@ -38,6 +38,7 @@ else()
+     if (NOT GGML_BACKEND_DL AND GGML_CPU)
+         # these tools use backends directly (no dynamic loading) and depend on CPU backend symbols
+         add_subdirectory(cvector-generator)
++        add_subdirectory(qwse-hidden)
+         add_subdirectory(export-lora)
+     endif()
+     add_subdirectory(fit-params)
+diff --git a/tools/qwse-hidden/CMakeLists.txt b/tools/qwse-hidden/CMakeLists.txt
+new file mode 100644
+index 000000000..f03eb75be
+--- /dev/null
++++ b/tools/qwse-hidden/CMakeLists.txt
+@@ -0,0 +1,4 @@
++set(TARGET llama-qwse-hidden)
++add_executable(${TARGET} qwse-hidden.cpp)
++target_link_libraries(${TARGET} PRIVATE llama-common llama ${CMAKE_THREAD_LIBS_INIT})
++target_compile_features(${TARGET} PRIVATE cxx_std_17)
+diff --git a/tools/qwse-hidden/qwse-hidden.cpp b/tools/qwse-hidden/qwse-hidden.cpp
+new file mode 100644
+index 000000000..6c1925f2b
+--- /dev/null
++++ b/tools/qwse-hidden/qwse-hidden.cpp
+@@ -0,0 +1,141 @@
++// QWSE: dump residual-stream states (l_out of every layer except the last) at selected token positions.
++//
++// usage: llama-qwse-hidden -m model.gguf -ngl 99 -c 16384 -b 512 -ub 512 -f input.txt -o out.hid
++//        [--parse-special]   (env QWSE_MARK_IDS="271,198": capture only positions whose token is in the set;
++//                             unset: capture every position)
++// Output (little endian): "QWSEHID1", int32 n_marks, int32 n_layers_captured, int32 n_embd, int32 n_tokens,
++//   int32 positions[n_marks], int32 token_at[n_marks], int32 next_token[n_marks] (-1 at the end),
++//   float16 data[n_marks][n_layers_captured][n_embd]
++// The state at position p is the residual AFTER layer l for token p, i.e. what predicts token p+1.
++// The last layer is skipped: with only the final token marked as output its l_out has 1 row.
++
++#include "arg.h"
++#include "common.h"
++#include "llama.h"
++#include "ggml.h"
++#include "ggml-backend.h"
++
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <fstream>
++#include <set>
++#include <sstream>
++#include <string>
++#include <vector>
++
++struct cb_state {
++    int n_embd = 0;
++    int n_layers = 0;            // captured layers = n_layer - 1
++    int offset = 0;              // global position of the first token of the current ubatch
++    int n_cur = 0;               // tokens in the current ubatch
++    std::vector<int> mark_pos;   // global positions to capture (sorted)
++    std::vector<ggml_fp16_t> data; // [n_marks][n_layers][n_embd]
++    std::vector<float> buf;
++};
++
++static bool cb_eval(struct ggml_tensor * t, bool ask, void * user_data) {
++    auto * st = (cb_state *) user_data;
++    if (strncmp(t->name, "l_out-", 6) != 0) {
++        return ask ? false : true;
++    }
++    if (ask) {
++        return true;
++    }
++    const int il = atoi(t->name + 6);
++    if (il >= st->n_layers || t->ne[1] != st->n_cur || t->type != GGML_TYPE_F32) {
++        return true;
++    }
++    const size_t n = ggml_nelements(t);
++    st->buf.resize(n);
++    ggml_backend_tensor_get(t, st->buf.data(), 0, n * sizeof(float));
++    for (size_t m = 0; m < st->mark_pos.size(); ++m) {
++        const int p = st->mark_pos[m] - st->offset;
++        if (p < 0 || p >= st->n_cur) {
++            continue;
++        }
++        ggml_fp16_t * dst = st->data.data() + (m * st->n_layers + il) * (size_t) st->n_embd;
++        const float * src = st->buf.data() + (size_t) p * st->n_embd;
++        ggml_fp32_to_fp16_row(src, dst, st->n_embd);
++    }
++    return true;
++}
++
++int main(int argc, char ** argv) {
++    common_params params;
++    common_init();
++    if (!common_params_parse(argc, argv, params, LLAMA_EXAMPLE_IMATRIX)) {
++        return 1;
++    }
++    if (params.out_file.empty() || params.prompt.empty()) {
++        fprintf(stderr, "need -f input and -o output\n");
++        return 1;
++    }
++    cb_state st;
++    params.cb_eval = cb_eval;
++    params.cb_eval_user_data = &st;
++    params.warmup = false;
++
++    llama_backend_init();
++    auto init = common_init_from_params(params);
++    llama_model * model = init->model();
++    llama_context * ctx = init->context();
++    if (!model || !ctx) {
++        fprintf(stderr, "failed to load model\n");
++        return 1;
++    }
++    st.n_embd = llama_model_n_embd(model);
++    st.n_layers = llama_model_n_layer(model) - 1;
++
++    std::vector<llama_token> tokens = common_tokenize(ctx, params.prompt, true, params.parse_special);
++    const int n_tok = (int) tokens.size();
++    if (n_tok > (int) llama_n_ctx(ctx)) {
++        fprintf(stderr, "input has %d tokens > n_ctx %d\n", n_tok, (int) llama_n_ctx(ctx));
++        return 1;
++    }
++    std::set<int> ids;
++    if (const char * env = getenv("QWSE_MARK_IDS")) {
++        std::stringstream ss(env);
++        std::string item;
++        while (std::getline(ss, item, ',')) {
++            ids.insert(atoi(item.c_str()));
++        }
++    }
++    for (int i = 0; i < n_tok; ++i) {
++        if (ids.empty() || ids.count(tokens[i])) {
++            st.mark_pos.push_back(i);
++        }
++    }
++    st.data.assign(st.mark_pos.size() * (size_t) st.n_layers * st.n_embd, ggml_fp32_to_fp16(0.0f));
++    fprintf(stderr, "tokens %d, marks %zu, layers %d\n", n_tok, st.mark_pos.size(), st.n_layers);
++
++    llama_memory_clear(llama_get_memory(ctx), true);
++    const int n_ub = params.n_ubatch;
++    for (int off = 0; off < n_tok; off += n_ub) {
++        const int n = std::min(n_ub, n_tok - off);
++        st.offset = off;
++        st.n_cur = n;
++        common_batch batch = common_batch_get_one(ctx, tokens.data() + off, n);
++        if (llama_process(ctx, LLAMA_PROCESS_TYPE_DECODE, batch.get())) {
++            fprintf(stderr, "decode failed at %d\n", off);
++            return 1;
++        }
++    }
++
++    std::ofstream out(params.out_file, std::ios::binary);
++    const int32_t hdr[4] = {(int32_t) st.mark_pos.size(), st.n_layers, st.n_embd, n_tok};
++    out.write("QWSEHID1", 8);
++    out.write((const char *) hdr, sizeof(hdr));
++    std::vector<int32_t> pos(st.mark_pos.begin(), st.mark_pos.end()), at, next;
++    for (int p : st.mark_pos) {
++        at.push_back(tokens[p]);
++        next.push_back(p + 1 < n_tok ? tokens[p + 1] : -1);
++    }
++    out.write((const char *) pos.data(), pos.size() * 4);
++    out.write((const char *) at.data(), at.size() * 4);
++    out.write((const char *) next.data(), next.size() * 4);
++    out.write((const char *) st.data.data(), st.data.size() * sizeof(ggml_fp16_t));
++    fprintf(stderr, "wrote %s\n", params.out_file.c_str());
++    llama_backend_free();
++    return 0;
++}
+-- 
+2.56.1
+

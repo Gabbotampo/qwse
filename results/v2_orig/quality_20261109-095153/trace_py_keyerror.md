@@ -1,0 +1,17 @@
+```python
+import json
+
+
+def load_users(text: str) -> dict[str, int]:
+    """Map user name -> age from a JSON list."""
+    out = {}
+    for u in json.loads(text):
+        if 'age' in u:
+            try:
+                out[u['name']] = int(u['age'])
+            except (ValueError, TypeError):
+                out[u['name']] = -1
+        else:
+            out[u['name']] = -1
+    return out
+```

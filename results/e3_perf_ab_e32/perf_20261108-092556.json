@@ -1,0 +1,136 @@
+{
+  "tag": "e3_perf_ab_e32",
+  "env": {
+    "kernel": "7.2.14-arch1-1",
+    "ollama_version": "ollama version is 0.40.14",
+    "llama_server_version": "see stderr",
+    "cpu": "AMD Ryzen 7 4800H with Radeon Graphics",
+    "python": "3.14.9"
+  },
+  "started": {
+    "time": "2026-11-08T09:21:57+0100",
+    "mem_total": 16092139520,
+    "mem_available": 12513185792,
+    "swap_used": 3012317184,
+    "gtt_used": 297902080,
+    "vram_used": 202657792,
+    "load_avg": [
+      0.32763671875,
+      0.30859375,
+      0.27587890625
+    ],
+    "cpu_freq_mhz": 2137.9055,
+    "ac_online": 1,
+    "governor": "schedutil"
+  },
+  "results": [
+    {
+      "config": {
+        "ngl": "99",
+        "ctx": 32768,
+        "threads": null,
+        "dev": null
+      },
+      "load_seconds": 6.342746554000769,
+      "idle": {
+        "time": "2026-11-08T09:21:57+0100",
+        "mem_total": 16092139520,
+        "mem_available": 12512841728,
+        "swap_used": 3012317184,
+        "gtt_used": 297902080,
+        "vram_used": 202657792,
+        "load_avg": [
+          0.32763671875,
+          0.30859375,
+          0.27587890625
+        ],
+        "cpu_freq_mhz": 1828.8326250000002,
+        "ac_online": 1,
+        "governor": "schedutil"
+      },
+      "after_load": {
+        "time": "2026-11-08T09:22:04+0100",
+        "mem_total": 16092139520,
+        "mem_available": 5282525184,
+        "swap_used": 3012317184,
+        "gtt_used": 7450910720,
+        "vram_used": 505200640,
+        "load_avg": [
+          0.3818359375,
+          0.3203125,
+          0.27978515625
+        ],
+        "cpu_freq_mhz": 1782.4185,
+        "ac_online": 1,
+        "governor": "schedutil"
+      },
+      "memory_after_load": {
+        "rss": 132575232,
+        "uss": 115707904,
+        "swap": 0,
+        "gtt_used": 7450910720
+      },
+      "cases": {
+        "short_prompt_gen256": {
+          "runs": [
+            {
+              "prompt_n": 24,
+              "prompt_tps": 46.93788943780143,
+              "gen_n": 256,
+              "gen_tps": 7.8707240671062255
+            },
+            {
+              "prompt_n": 24,
+              "prompt_tps": 47.586945314668675,
+              "gen_n": 256,
+              "gen_tps": 7.870858412177471
+            },
+            {
+              "prompt_n": 24,
+              "prompt_tps": 47.13183166080792,
+              "gen_n": 256,
+              "gen_tps": 7.878125460908958
+            }
+          ],
+          "gen_tps_median": 7.870858412177471,
+          "prompt_tps_median": 47.13183166080792
+        },
+        "long_prompt_gen128": {
+          "runs": [
+            {
+              "prompt_n": 1692,
+              "prompt_tps": 65.46741606996005,
+              "gen_n": 128,
+              "gen_tps": 6.93258611336405
+            },
+            {
+              "prompt_n": 1692,
+              "prompt_tps": 65.63104854405161,
+              "gen_n": 128,
+              "gen_tps": 6.943450461870671
+            },
+            {
+              "prompt_n": 1692,
+              "prompt_tps": 65.65898747554814,
+              "gen_n": 128,
+              "gen_tps": 6.943239400598344
+            }
+          ],
+          "gen_tps_median": 6.943239400598344,
+          "prompt_tps_median": 65.63104854405161
+        }
+      },
+      "memory_peak_after_runs": {
+        "rss": 171659264,
+        "uss": 154791936,
+        "swap": 0,
+        "gtt_used": 7495798784
+      },
+      "log": "logs/llama_server_18080.log",
+      "log_offload_lines": [
+        "0.05.531.524 I cmn          init: llama threadpool init, n_threads = 8"
+      ],
+      "model": "models/experimental/e3_e5b_drop1/model.gguf"
+    }
+  ]
+}

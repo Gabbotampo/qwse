@@ -1,0 +1,35 @@
+From d18ef2556cbba9dfd90e8d19f39941e9b82cc1bd Mon Sep 17 00:00:00 2001
+From: Gabbotampo <173694085+Gabbotampo@users.noreply.github.com>
+Date: Mon, 9 Nov 2026 22:35:09 +0100
+Subject: [PATCH 5/6] qwen3: optional ffn_down bias (QWSE baked steering
+ vectors)
+
+---
+ src/models/qwen3.cpp | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/src/models/qwen3.cpp b/src/models/qwen3.cpp
+index c4d82deb2..c692c4f3c 100644
+--- a/src/models/qwen3.cpp
++++ b/src/models/qwen3.cpp
+@@ -48,6 +48,8 @@ void llama_model_qwen3::load_arch_tensors(llama_model_loader &) {
+         layer.ffn_norm = create_tensor(tn(LLM_TENSOR_FFN_NORM, "weight", i), {n_embd}, 0);
+         layer.ffn_gate = create_tensor(tn(LLM_TENSOR_FFN_GATE, "weight", i), {n_embd,   n_ff_i}, 0);
+         layer.ffn_down = create_tensor(tn(LLM_TENSOR_FFN_DOWN, "weight", i), {  n_ff_i, n_embd}, 0);
++        // QWSE: optional output bias of the FFN, used to bake a residual-stream steering vector into the weights
++        layer.ffn_down_b = create_tensor(tn(LLM_TENSOR_FFN_DOWN, "bias", i), {n_embd}, TENSOR_NOT_REQUIRED);
+         layer.ffn_up   = create_tensor(tn(LLM_TENSOR_FFN_UP,   "weight", i), {n_embd,   n_ff_i}, 0);
+     }
+ }
+@@ -143,7 +145,7 @@ ggml_tensor * llama_model_qwen3::graph::build_backbone(const llama_model & model
+         cur = build_ffn(cur,
+                 model.layers[il].ffn_up,   NULL, model.layers[il].ffn_up_s,
+                 model.layers[il].ffn_gate, NULL, model.layers[il].ffn_gate_s,
+-                model.layers[il].ffn_down, NULL, model.layers[il].ffn_down_s,
++                model.layers[il].ffn_down, model.layers[il].ffn_down_b, model.layers[il].ffn_down_s,
+                 NULL,
+                 LLM_FFN_SILU, LLM_FFN_PAR, il);
+         cb(cur, "ffn_out", il);
+-- 
+2.56.1
+

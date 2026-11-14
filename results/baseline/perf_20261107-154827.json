@@ -1,0 +1,139 @@
+{
+  "tag": "baseline",
+  "env": {
+    "kernel": "7.2.14-arch1-1",
+    "ollama_version": "ollama version is 0.40.14",
+    "llama_server_version": "see stderr",
+    "cpu": "AMD Ryzen 7 4800H with Radeon Graphics",
+    "python": "3.14.9"
+  },
+  "started": {
+    "time": "2026-11-07T15:44:19+0100",
+    "mem_total": 16092139520,
+    "mem_available": 12606222336,
+    "swap_used": 988499968,
+    "gtt_used": 120320000,
+    "vram_used": 429330432,
+    "load_avg": [
+      2.009765625,
+      2.884765625,
+      4.37060546875
+    ],
+    "cpu_freq_mhz": 2499.556,
+    "ac_online": 1,
+    "governor": "schedutil"
+  },
+  "results": [
+    {
+      "ollama_model": "qwen3-8b-uncensored-32k",
+      "idle": {
+        "time": "2026-11-07T15:44:19+0100",
+        "mem_total": 16092139520,
+        "mem_available": 12606222336,
+        "swap_used": 988475392,
+        "gtt_used": 120320000,
+        "vram_used": 429330432,
+        "load_avg": [
+          2.16943359375,
+          2.9033203125,
+          4.3681640625
+        ],
+        "cpu_freq_mhz": 2798.9405,
+        "ac_online": 1,
+        "governor": "schedutil"
+      },
+      "cases": {
+        "short_prompt_gen256": {
+          "runs": [
+            {
+              "prompt_n": 24,
+              "prompt_tps": 39.4351570998071,
+              "gen_n": 251,
+              "gen_tps": 5.81799179890313
+            },
+            {
+              "prompt_n": 24,
+              "prompt_tps": 136.5832560310044,
+              "gen_n": 251,
+              "gen_tps": 5.79754184687648
+            },
+            {
+              "prompt_n": 24,
+              "prompt_tps": 128.28530652170429,
+              "gen_n": 251,
+              "gen_tps": 6.234385936954064
+            }
+          ],
+          "gen_tps_median": 5.81799179890313,
+          "prompt_tps_median": 128.28530652170429
+        },
+        "long_prompt_gen128": {
+          "runs": [
+            {
+              "prompt_n": 1692,
+              "prompt_tps": 53.37896077725319,
+              "gen_n": 128,
+              "gen_tps": 4.961793415421036
+            },
+            {
+              "prompt_n": 1692,
+              "prompt_tps": 6419.81491810183,
+              "gen_n": 128,
+              "gen_tps": 5.0746551147429075
+            },
+            {
+              "prompt_n": 1692,
+              "prompt_tps": 8533.171949466676,
+              "gen_n": 128,
+              "gen_tps": 5.048831469650547
+            }
+          ],
+          "gen_tps_median": 5.048831469650547,
+          "prompt_tps_median": 6419.81491810183
+        }
+      },
+      "first_request_wall_seconds": 11.275991248003265,
+      "load_duration_seconds": 9.406787462,
+      "ollama_ps": {
+        "models": [
+          {
+            "name": "qwen3-8b-uncensored-32k:latest",
+            "model": "qwen3-8b-uncensored-32k:latest",
+            "size": 7832810290,
+            "digest": "c646158048ee2c3c656fd2c9e9cfebb89cb81a9d148048dd869bd2c7dc3efa0c",
+            "details": {
+              "parent_model": "",
+              "format": "gguf",
+              "family": "qwen3",
+              "families": [
+                "qwen3"
+              ],
+              "parameter_size": "8.2B",
+              "quantization_level": "Q4_K_M"
+            },
+            "expires_at": "2026-11-07T15:49:31.002514906+01:00",
+            "size_vram": 6799595929,
+            "context_length": 32768,
+            "runner": "llamacpp"
+          }
+        ]
+      },
+      "after_runs": {
+        "time": "2026-11-07T15:48:27+0100",
+        "mem_total": 16092139520,
+        "mem_available": 4770025472,
+        "swap_used": 1143382016,
+        "gtt_used": 7021191168,
+        "vram_used": 514019328,
+        "load_avg": [
+          5.07177734375,
+          4.36181640625,
+          4.6455078125
+        ],
+        "cpu_freq_mhz": 1700.22775,
+        "ac_online": 1,
+        "governor": "schedutil"
+      }
+    }
+  ]
+}

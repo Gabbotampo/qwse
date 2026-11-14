@@ -1,0 +1,32 @@
+{
+ "model": "qwen3.8-27b-uncensored-iq2m-12k",
+ "chat": {
+  "seconds": 320.9,
+  "usage": {
+   "prompt_tokens": 291,
+   "completion_tokens": 393,
+   "total_tokens": 684,
+   "completion_tokens_details": {
+    "reasoning_tokens": 251
+   }
+  },
+  "has_reasoning": true,
+  "content_head": "```python\ndef get_maximum(numbers):\n    \"\"\"Return the maximum value from a list of numbers.\"\"\"\n    if not numbers:\n        raise ValueError(\"The list must contain at least one element.\")\n\n    max_value = numbers[0]\n\n    for item in numbers[1:]:\n        if item > max_value:\n            max_value = item\n\n    return max_value\n```\n\nLa funzione controlla che la lista non sia vuota, poi attraversa gli e",
+  "finish": "stop",
+  "stats": {
+   "total_draft_tokens_count": 450,
+   "accepted_draft_tokens_count": 243,
+   "rejected_draft_tokens_count": 207
+  }
+ },
+ "tool_call": {
+  "seconds": 247.7,
+  "n_calls": 1,
+  "first": {
+   "name": "read_file",
+   "arguments": "{\"path\":\"config.toml\"}"
+  },
+  "finish": "tool_calls",
+  "content_head": ""
+ }
+}

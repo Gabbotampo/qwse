@@ -1,0 +1,1353 @@
+{
+  "model": "models/experimental/e16_nemotron_lam0.15/model.gguf",
+  "env": {
+    "kernel": "7.2.15-arch1-1",
+    "ollama_version": "ollama version is 0.40.16",
+    "llama_server_version": "see stderr",
+    "cpu": "AMD Ryzen 7 4800H with Radeon Graphics",
+    "python": "3.14.10"
+  },
+  "temperature": 0.0,
+  "configs": [
+    {
+      "spec": "none",
+      "rows": [
+        {
+          "name": "edit0",
+          "kind": "edit",
+          "n_gen": 1024,
+          "gen_ms": 145556.815,
+          "tok_s": 7.0281834622446215,
+          "prompt_n": 1719,
+          "prompt_ms": 28088.569,
+          "wall_s": 173.67,
+          "draft_n": null,
+          "draft_accepted": null,
+          "same_as_first_config": null,
+          "first_diff_char": null,
+          "chars": 4094,
+          "text": "```python\n\"\"\"Text wrapping and filling.\n\"\"\"\n\n# Copyright (C) 1999-2001 Gregory P. Ward.\n# Copyright (C) 2002 Python Software Foundation.\n# Written by Greg Ward <gward@python.net>\n\nimport re\n\n__all__ = ['TextWrapper', 'wrap', 'fill', 'dedent', 'indent', 'shorten']\n\n# Hardcode the recognized whitespace characters to the US-ASCII\n# whitespace characters.  The main reason for doing this is that\n# some Unicode spaces (like \\u00a0) are non-breaking whitespaces.\n_whitespace = '\\t\\n\\x0b\\x0c\\r '\n\nclass TextWrapper:\n    \"\"\"\n    Object for wrapping/filling text.  The public interface consists of\n    the wrap() and fill() methods; the other methods are just there for\n    subclasses to override in order to tweak the default behaviour.\n    If you want to completely replace the main wrapping algorithm,\n    you'll probably have to override _wrap_chunks().\n\n    Several instance attributes control various aspects of wrapping:\n      width (default: 70)\n        the maximum width of wrapped lines (unless break_long_words\n        is false)\n      initial_indent (default: \"\")\n        string that will be prepended to the first line of wrapped\n        output.  Counts towards the line's width.\n      subsequent_indent (default: \"\")\n        string that will be prepended to all lines save the first\n        of wrapped output; also counts towards each line's width.\n      expand_tabs (default: true)\n        Expand tabs in input text to spaces before further processing.\n        Each tab will become 0 .. 'tabsize' spaces, depending on its position\n        in its line.  If false, each tab is treated as a single character.\n      tabsize (default: 8)\n        Expand tabs in input text to 0 .. 'tabsize' spaces, unless\n        'expand_tabs' is false.\n      replace_whitespace (default: true)\n        Replace all whitespace characters in the input text by spaces\n        after tab expansion.  Note that if expand_tabs is false and\n        replace_whitespace is true, every tab will be converted to a\n        single space!\n      fix_sentence_endings (default: false)\n        Ensure that sentence-ending punctuation is always followed\n        by two spaces.  Off by default because the algorithm is\n        (unavoidably) imperfect.\n      break_long_words (default: true)\n        Break words longer than 'width'.  If false, those words will not\n        be broken, and some lines might be longer than 'width'.\n      break_on_hyphens (default: true)\n        Allow breaking hyphenated words. If true, wrapping will occur\n        preferably on whitespaces and right after hyphens part of\n        compound words.\n      drop_whitespace (default: true)\n        Drop leading and trailing whitespace from lines.\n      max_lines (default: None)\n        Truncate wrapped lines.\n      placeholder (default: ' [...]')\n        Append to the last line of truncated text.\n    \"\"\"\n\n    unicode_whitespace_trans = dict.fromkeys(map(ord, _whitespace), ord(' '))\n\n    # This funky little regex is just the trick for splitting\n    # text up into word-wrappable chunks.  E.g.\n    #   \"Hello there -- you goof-ball, use the -b option!\"\n    # splits into\n    #   Hello/ /there/ /--/ /you/ /goof-/ball,/ /use/ /the/ /-b/ /option!\n    # (after stripping out empty strings).\n    word_punct = r'[\\w!\"\\'&.,?]'\n    letter = r'[^\\d\\W]'\n    whitespace = r'[%s]' % re.escape(_whitespace)\n    nowhitespace = '[^' + whitespace[1:]\n    wordsep_re = re.compile(r'''\n        ( # any whitespace\n          %(ws)s+\n        | # em-dash between words\n          (?<=%(wp)s) -{2,} (?=\\w)\n        | # word, possibly hyphenated\n          %(nws)s+? (?:\n            # hyphenated word\n              -(?: (?<=%(lt)s{2}-) | (?<=%(lt)s-%(lt)s-))\n              (?= %(lt)s -? %(lt)s)\n            | # end of word\n              (?=%(ws)s|\\z)\n            | # em-dash\n              (?<=%(wp)s) (?=-{2,}\\w)\n            )\n        )''' % {'wp': word_punct, 'lt': letter,\n                'ws': whitespace, 'nws': nowhitespace},\n        re.VERBOSE)\n    del word_punct, letter, nowhitespace\n\n    # This less funky little regex just split on recognized spaces. E.g.\n    #   \"",
+          "server_acceptance": null,
+          "server_spec_stats": null
+        },
+        {
+          "name": "edit1",
+          "kind": "edit",
+          "n_gen": 1024,
+          "gen_ms": 145550.449,
+          "tok_s": 7.02849085680251,
+          "prompt_n": 1725,
+          "prompt_ms": 28127.848,
+          "wall_s": 173.82,
+          "draft_n": null,
+          "draft_accepted": null,
+          "same_as_first_config": null,
+          "first_diff_char": null,
+          "chars": 4099,
+          "text": "```python\n\"\"\"Text wrapping and filling.\n\"\"\"\n\n# Copyright (C) 1999-2001 Gregory P. Ward.\n# Copyright (C) 2002 Python Software Foundation.\n# Written by Greg Ward <gward@python.net>\n\nimport re\n\nDEFAULT_WIDTH = 70\n\n__all__ = ['TextWrapper', 'wrap', 'fill', 'dedent', 'indent', 'shorten']\n\n# Hardcode the recognized whitespace characters to the US-ASCII\n# whitespace characters.  The main reason for doing this is that\n# some Unicode spaces (like \\u00a0) are non-breaking whitespaces.\n_whitespace = '\\t\\n\\x0b\\x0c\\r '\n\nclass TextWrapper:\n    \"\"\"\n    Object for wrapping/filling text.  The public interface consists of\n    the wrap() and fill() methods; the other methods are just there for\n    subclasses to override in order to tweak the default behaviour.\n    If you want to completely replace the main wrapping algorithm,\n    you'll probably have to override _wrap_chunks().\n\n    Several instance attributes control various aspects of wrapping:\n      width (default: 70)\n        the maximum width of wrapped lines (unless break_long_words\n        is false)\n      initial_indent (default: \"\")\n        string that will be prepended to the first line of wrapped\n        output.  Counts towards the line's width.\n      subsequent_indent (default: \"\")\n        string that will be prepended to all lines save the first\n        of wrapped output; also counts towards each line's width.\n      expand_tabs (default: true)\n        Expand tabs in input text to spaces before further processing.\n        Each tab will become 0 .. 'tabsize' spaces, depending on its position\n        in its line.  If false, each tab is treated as a single character.\n      tabsize (default: 8)\n        Expand tabs in input text to 0 .. 'tabsize' spaces, unless\n        'expand_tabs' is false.\n      replace_whitespace (default: true)\n        Replace all whitespace characters in the input text by spaces\n        after tab expansion.  Note that if expand_tabs is false and\n        replace_whitespace is true, every tab will be converted to a\n        single space!\n      fix_sentence_endings (default: false)\n        Ensure that sentence-ending punctuation is always followed\n        by two spaces.  Off by default because the algorithm is\n        (unavoidably) imperfect.\n      break_long_words (default: true)\n        Break words longer than 'width'.  If false, those words will not\n        be broken, and some lines might be longer than 'width'.\n      break_on_hyphens (default: true)\n        Allow breaking hyphenated words. If true, wrapping will occur\n        preferably on whitespaces and right after hyphens part of\n        compound words.\n      drop_whitespace (default: true)\n        Drop leading and trailing whitespace from lines.\n      max_lines (default: None)\n        Truncate wrapped lines.\n      placeholder (default: ' [...]')\n        Append to the last line of truncated text.\n    \"\"\"\n\n    unicode_whitespace_trans = dict.fromkeys(map(ord, _whitespace), ord(' '))\n\n    # This funky little regex is just the trick for splitting\n    # text up into word-wrappable chunks.  E.g.\n    #   \"Hello there -- you goof-ball, use the -b option!\"\n    # splits into\n    #   Hello/ /there/ /--/ /you/ /goof-/ball,/ /use/ /the/ /-b/ /option!\n    # (after stripping out empty strings).\n    word_punct = r'[\\w!\"\\'&.,?]'\n    letter = r'[^\\d\\W]'\n    whitespace = r'[%s]' % re.escape(_whitespace)\n    nowhitespace = '[^' + whitespace[1:]\n    wordsep_re = re.compile(r'''\n        ( # any whitespace\n          %(ws)s+\n        | # em-dash between words\n          (?<=%(wp)s) -{2,} (?=\\w)\n        | # word, possibly hyphenated\n          %(nws)s+? (?:\n            # hyphenated word\n              -(?: (?<=%(lt)s{2}-) | (?<=%(lt)s-%(lt)s-))\n              (?= %(lt)s -? %(lt)s)\n            | # end of word\n              (?=%(ws)s|\\z)\n            | # em-dash\n              (?<=%(wp)s) (?=-{2,}\\w)\n            )\n        )''' % {'wp': word_punct, 'lt': letter,\n                'ws': whitespace, 'nws': nowhitespace},\n        re.VERBOSE)\n    del word_punct, letter, nowhitespace\n\n    # This less funky little regex just split on recognized spaces.",
+          "server_acceptance": null,
+          "server_spec_stats": null
+        },
+        {
+          "name": "he_000",
+          "kind": "fresh",
+          "n_gen": 191,
+          "gen_ms": 25427.603,
+          "tok_s": 7.472194685436925,
+          "prompt_n": 177,
+          "prompt_ms": 2729.617,
+          "wall_s": 28.3,
+          "draft_n": null,
+          "draft_accepted": null,
+          "same_as_first_config": null,
+          "first_diff_char": null,
+          "chars": 671,
+          "text": "```python\nfrom typing import List\n\n\ndef has_close_elements(numbers: List[float], threshold: float) -> bool:\n    \"\"\" Check if in given list of numbers, are any two numbers closer to each other than\n    given threshold.\n    >>> has_close_elements([1.0, 2.0, 3.0], 0.5)\n    False\n    >>> has_close_elements([1.0, 2.8, 3.0, 4.0, 5.0, 2.0], 0.3)\n    True\n    \"\"\"\n    # Sort the list to make it easier to check adjacent elements\n    numbers.sort()\n    # Iterate through the sorted list and check the difference between consecutive elements\n    for i in range(len(numbers) - 1):\n        if abs(numbers[i+1] - numbers[i]) < threshold:\n            return True\n    return False\n```",
+          "server_acceptance": null,
+          "server_spec_stats": null
+        },
+        {
+          "name": "he_004",
+          "kind": "fresh",
+          "n_gen": 166,
+          "gen_ms": 22140.916,
+          "tok_s": 7.452266202536516,
+          "prompt_n": 170,
+          "prompt_ms": 2704.585,
+          "wall_s": 24.86,
+          "draft_n": null,
+          "draft_accepted": null,
+          "same_as_first_config": null,
+          "first_diff_char": null,
+          "chars": 621,
+          "text": "```python\nfrom typing import List\n\n\ndef mean_absolute_deviation(numbers: List[float]) -> float:\n    \"\"\" For a given list of input numbers, calculate Mean Absolute Deviation\n    around the mean of this dataset.\n    Mean Absolute Deviation is the average absolute difference between each\n    element and a centerpoint (mean in this case):\n    MAD = average | x - x_mean |\n    >>> mean_absolute_deviation([1.0, 2.0, 3.0, 4.0])\n    1.0\n    \"\"\"\n    if not numbers:\n        return 0.0\n    mean = sum(numbers) / len(numbers)\n    absolute_diffs = [abs(x - mean) for x in numbers]\n    return sum(absolute_diffs) / len(numbers)\n```",
+          "server_acceptance": null,
+          "server_spec_stats": null
+        },
+        {
+          "name": "he_008",
+          "kind": "fresh",
+          "n_gen": 152,
+          "gen_ms": 20200.578,
+          "tok_s": 7.475033635176181,
+          "prompt_n": 165,
+          "prompt_ms": 2676.113,
+          "wall_s": 22.9,
+          "draft_n": null,
+          "draft_accepted": null,
+          "same_as_first_config": null,
+          "first_diff_char": null,
+          "chars": 555,
+          "text": "```python\nfrom typing import List, Tuple\nfrom functools import reduce\nfrom operator import add, mul\n\n\ndef sum_product(numbers: List[int]) -> Tuple[int, int]:\n    \"\"\" For a given list of integers, return a tuple consisting of a sum and a product of all the integers in a list.\n    Empty sum should be equal to 0 and empty product should be equal to 1.\n    >>> sum_product([])\n    (0, 1)\n    >>> sum_product([1, 2, 3, 4])\n    (10, 24)\n    \"\"\"\n    total_sum = sum(numbers)\n    total_product = reduce(mul, numbers, 1)\n    return (total_sum, total_product)\n```",
+          "server_acceptance": null,
+          "server_spec_stats": null
+        },
+        {
+          "name": "c_ring_buffer",
+          "kind": "think",
+          "n_gen": 768,
+          "gen_ms": 103190.245,
+          "tok_s": 7.432873136409357,
+          "prompt_n": 46,
+          "prompt_ms": 868.651,
+          "wall_s": 104.08,
+          "draft_n": null,
+          "draft_accepted": null,
+          "same_as_first_config": null,
+          "first_diff_char": null,
+          "chars": 3223,
+          "text": "<think>\nOkay, I need to write a C ring buffer for bytes. Let me think about what a ring buffer is. It's a fixed-size buffer that wraps around when it reaches the end. So, it has a head and a tail pointer, right? The invariant here would be that the buffer has a certain capacity, and the head and tail track the next positions to read and write. Also, the count of elements in the buffer should be maintained.\n\nFirst, the structure. I'll need a struct that holds the buffer data, head, tail, and capacity. Wait, but in C, arrays are fixed size, so maybe the buffer is an array of bytes. The capacity is the size of the array. Then, the head and tail indices. Also, the count of elements. Wait, but maybe the count can be derived from head and tail? Like, if the buffer is not full, count is tail - head. But when it's full, it's capacity. Hmm, but maybe keeping a separate count variable is easier for the functions.\n\nSo the struct would have:\n\n- unsigned char buffer[];\n- size_t capacity;\n- size_t head;\n- size_t tail;\n- size_t count;\n\nWait, but in C, when you define a struct, you can't have a variable-length array unless you use a flexible array member. So maybe the struct is like:\n\ntypedef struct {\n    unsigned char buffer[];\n    size_t capacity;\n    size_t head;\n    size_t tail;\n    size_t count;\n} RingBuffer;\n\nBut then, when allocating, you need to allocate the struct plus the buffer. Like, RingBuffer* rb = malloc(sizeof(RingBuffer) + capacity); Then buffer is at rb->buffer.\n\nAlternatively, maybe the buffer is part of the struct. Let me think. For example:\n\nstruct RingBuffer {\n    unsigned char buffer[CAPACITY];\n    size_t head;\n    size_t tail;\n    size_t count;\n};\n\nBut then the capacity is fixed. But the user might want to create a ring buffer of any size. So maybe the struct should have a buffer of size capacity, which is passed in during initialization.\n\nSo the init function would take the capacity, allocate the struct, set head and tail to 0, count to 0.\n\nNow, the functions:\n\ninit: initializes the buffer, sets head and tail to 0, count to 0.\n\npush: adds a byte to the buffer. If the buffer is full (count == capacity), then it fails. Otherwise, write to buffer[head], increment head, and count.\n\nWait, but when you push, you write to the head position, then increment head. But when the buffer is full, head would be equal to tail. So, when count is equal to capacity, then pushing fails.\n\npop: removes a byte from the buffer. If count is 0, then it fails. Otherwise, read from buffer[tail], increment tail, decrement count.\n\nWait, but when you pop, you read the tail element, then move tail forward. So the count decreases by one.\n\nBut how to handle the wrap-around? For example, when head reaches the end of the buffer, it wraps around to 0. Similarly for tail.\n\nSo, when pushing, the head is (head + 1) % capacity. But when the buffer is full, head would be equal to tail, so pushing fails.\n\nSimilarly, when popping, tail is (tail + 1) % capacity. But when count is zero, popping fails.\n\nWait, but the count is maintained separately. So, when pushing, if count < capacity, then we can add. So, the invariant is that count is the number of elements in the buffer. So, when count is zero, the",
+          "server_acceptance": null,
+          "server_spec_stats": null
+        },
+        {
+          "name": "cpp_lru",
+          "kind": "think",
+          "n_gen": 768,
+          "gen_ms": 103265.879,
+          "tok_s": 7.427429151113893,
+          "prompt_n": 56,
+          "prompt_ms": 888.021,
+          "wall_s": 104.21,
+          "draft_n": null,
+          "draft_accepted": null,
+          "same_as_first_config": null,
+          "first_diff_char": null,
+          "chars": 3148,
+          "text": "<think>\nOkay, I need to implement an LRU cache in C++17 as a class template LRU<K, V>. The requirements are that get(key) returns std::optional<V> and put(key, value) should both be O(1). The capacity is given in the constructor. Let me think about how to approach this.\n\nFirst, I remember that an LRU cache uses a combination of a hash map and a doubly linked list. The hash map allows O(1) access to the nodes, and the doubly linked list allows O(1) insertion and deletion. So, the idea is to have a hash map that maps keys to nodes in the linked list. When a key is accessed, it's moved to the front of the list (since it's now the most recently used). When the cache is full and a new element is added, the least recently used (which is at the end of the list) is removed.\n\nSo, I need to create a doubly linked list structure. Each node will have a key, value, and pointers to previous and next nodes. Then, the LRU cache class will have a hash map (probably std::unordered_map) that maps keys to pointers to these nodes. Also, we need to track the head and tail of the linked list.\n\nLet me outline the steps:\n\n1. Define a Node structure inside the LRU class. Each node has key, value, prev, next.\n2. The LRU class will have:\n   - A hash map (unordered_map) that maps keys to Node pointers.\n   - A capacity variable.\n   - Pointers to head and tail of the doubly linked list.\n3. For the get operation:\n   - Check if the key exists in the hash map.\n   - If it does, move the corresponding node to the front of the list (since it's now MRU).\n   - Return the value as optional.\n   - If not, return nullopt.\n4. For the put operation:\n   - If the key already exists, update the value and move the node to the front.\n   - If the key doesn't exist, check if the cache is full. If yes, remove the tail node (LRU) from the list and the hash map.\n   - Then add the new node to the front of the list and insert it into the hash map.\n5. Need helper functions to add a node to the front, remove a node from the list, and handle the moving of nodes.\n\nWait, how to handle moving a node to the front? Let's think. Suppose we have a node that's in the middle of the list. To move it to the front, we need to remove it from its current position and add it to the front. So, the steps would be: remove the node from the list, then add it to the front.\n\nAlso, when adding a new node, we add it to the front. When removing the tail, we remove it from the list and delete it from the hash map.\n\nNow, let's think about the data structures. The hash map will store key to Node*, and the linked list nodes will be managed by the LRU class.\n\nImplementing the Node structure as a private struct inside the LRU class makes sense.\n\nNow, for the helper functions:\n\n- add_to_front(Node* node): This function adds the node to the front of the list. If the list is empty, head and tail point to this node. Otherwise, adjust the pointers.\n\n- remove_node(Node* node): Removes the node from the list. If the node is the head, then head moves to next. Similarly for tail. Adjust the prev and next pointers accordingly.\n\nAlso, when moving a node to front, we first remove it from its",
+          "server_acceptance": null,
+          "server_spec_stats": null
+        },
+        {
+          "name": "explain",
+          "kind": "explain",
+          "n_gen": 256,
+          "gen_ms": 35789.927,
+          "tok_s": 7.124909754635711,
+          "prompt_n": 1692,
+          "prompt_ms": 27881.69,
+          "wall_s": 63.73,
+          "draft_n": null,
+          "draft_accepted": null,
+          "same_as_first_config": null,
+          "first_diff_char": null,
+          "chars": 1198,
+          "text": "### Summary of the Code\n\nThis code defines a `TextWrapper` class that is used to wrap and fill text according to specified formatting rules. The class provides methods to:\n\n- **Wrap** text into lines of a specified maximum width.\n- **Fill** text into a single paragraph with line breaks.\n- **Dedent** and **indent** text to adjust indentation levels.\n- **Shorten** text if it exceeds a maximum number of lines.\n\nKey features include:\n- Handling of tabs, whitespace, and hyphens.\n- Options to control indentation, line breaks, and sentence spacing.\n- Support for replacing whitespace characters and expanding tabs.\n\n---\n\n### Possible Bugs\n\n1. **Incomplete `_split` Method**  \n   The `_split` method is cut off in the provided code (`if self.break_on_hyph...`). This could lead to incorrect splitting of text, especially when handling hyphenated words.\n\n2. **Incorrect Handling of Unicode Whitespace**  \n   While `_whitespace` is hardcoded to US-ASCII whitespace, the `unicode_whitespace_trans` translation table may not handle all Unicode whitespace characters correctly if the input contains them.\n\n3. **Sentence Ending Regex May Not Handle All Cases**  \n   The `sentence_end_re` regex assumes that",
+          "server_acceptance": null,
+          "server_spec_stats": null
+        }
+      ],
+      "by_kind": {
+        "edit": {
+          "tokens": 2048,
+          "gen_s": 291.1,
+          "tok_s": 7.035,
+          "drafted": 0,
+          "accepted": 0
+        },
+        "explain": {
+          "tokens": 256,
+          "gen_s": 35.8,
+          "tok_s": 7.153,
+          "drafted": 0,
+          "accepted": 0
+        },
+        "fresh": {
+          "tokens": 509,
+          "gen_s": 67.8,
+          "tok_s": 7.511,
+          "drafted": 0,
+          "accepted": 0
+        },
+        "think": {
+          "tokens": 1536,
+          "gen_s": 206.5,
+          "tok_s": 7.44,
+          "drafted": 0,
+          "accepted": 0
+        }
+      },
+      "total_tokens": 4349,
+      "total_gen_s": 601.1,
+      "tok_s": 7.235,
+      "median_row_tok_s": 7.430151143761625,
+      "lossless": true,
+      "memory": {
+        "rss": 805531648,
+        "uss": 749592576,
+        "swap": 0,
+        "gtt_used": 6016724992
+      }
+    },
+    {
+      "spec": "-md models/drafts/qwen3-8b-dflash-q4_k_m.gguf -ngld 99 -ctkd q8_0 -ctvd q8_0 --spec-type draft-dflash",
+      "rows": [
+        {
+          "name": "edit0",
+          "kind": "edit",
+          "n_gen": 1024,
+          "gen_ms": 94938.398,
+          "tok_s": 10.77540828106242,
+          "prompt_n": 1719,
+          "prompt_ms": 28474.424,
+          "wall_s": 123.43,
+          "draft_n": 856,
+          "draft_accepted": 737,
+          "same_as_first_config": true,
+          "first_diff_char": null,
+          "chars": 4094,
+          "text": "```python\n\"\"\"Text wrapping and filling.\n\"\"\"\n\n# Copyright (C) 1999-2001 Gregory P. Ward.\n# Copyright (C) 2002 Python Software Foundation.\n# Written by Greg Ward <gward@python.net>\n\nimport re\n\n__all__ = ['TextWrapper', 'wrap', 'fill', 'dedent', 'indent', 'shorten']\n\n# Hardcode the recognized whitespace characters to the US-ASCII\n# whitespace characters.  The main reason for doing this is that\n# some Unicode spaces (like \\u00a0) are non-breaking whitespaces.\n_whitespace = '\\t\\n\\x0b\\x0c\\r '\n\nclass TextWrapper:\n    \"\"\"\n    Object for wrapping/filling text.  The public interface consists of\n    the wrap() and fill() methods; the other methods are just there for\n    subclasses to override in order to tweak the default behaviour.\n    If you want to completely replace the main wrapping algorithm,\n    you'll probably have to override _wrap_chunks().\n\n    Several instance attributes control various aspects of wrapping:\n      width (default: 70)\n        the maximum width of wrapped lines (unless break_long_words\n        is false)\n      initial_indent (default: \"\")\n        string that will be prepended to the first line of wrapped\n        output.  Counts towards the line's width.\n      subsequent_indent (default: \"\")\n        string that will be prepended to all lines save the first\n        of wrapped output; also counts towards each line's width.\n      expand_tabs (default: true)\n        Expand tabs in input text to spaces before further processing.\n        Each tab will become 0 .. 'tabsize' spaces, depending on its position\n        in its line.  If false, each tab is treated as a single character.\n      tabsize (default: 8)\n        Expand tabs in input text to 0 .. 'tabsize' spaces, unless\n        'expand_tabs' is false.\n      replace_whitespace (default: true)\n        Replace all whitespace characters in the input text by spaces\n        after tab expansion.  Note that if expand_tabs is false and\n        replace_whitespace is true, every tab will be converted to a\n        single space!\n      fix_sentence_endings (default: false)\n        Ensure that sentence-ending punctuation is always followed\n        by two spaces.  Off by default because the algorithm is\n        (unavoidably) imperfect.\n      break_long_words (default: true)\n        Break words longer than 'width'.  If false, those words will not\n        be broken, and some lines might be longer than 'width'.\n      break_on_hyphens (default: true)\n        Allow breaking hyphenated words. If true, wrapping will occur\n        preferably on whitespaces and right after hyphens part of\n        compound words.\n      drop_whitespace (default: true)\n        Drop leading and trailing whitespace from lines.\n      max_lines (default: None)\n        Truncate wrapped lines.\n      placeholder (default: ' [...]')\n        Append to the last line of truncated text.\n    \"\"\"\n\n    unicode_whitespace_trans = dict.fromkeys(map(ord, _whitespace), ord(' '))\n\n    # This funky little regex is just the trick for splitting\n    # text up into word-wrappable chunks.  E.g.\n    #   \"Hello there -- you goof-ball, use the -b option!\"\n    # splits into\n    #   Hello/ /there/ /--/ /you/ /goof-/ball,/ /use/ /the/ /-b/ /option!\n    # (after stripping out empty strings).\n    word_punct = r'[\\w!\"\\'&.,?]'\n    letter = r'[^\\d\\W]'\n    whitespace = r'[%s]' % re.escape(_whitespace)\n    nowhitespace = '[^' + whitespace[1:]\n    wordsep_re = re.compile(r'''\n        ( # any whitespace\n          %(ws)s+\n        | # em-dash between words\n          (?<=%(wp)s) -{2,} (?=\\w)\n        | # word, possibly hyphenated\n          %(nws)s+? (?:\n            # hyphenated word\n              -(?: (?<=%(lt)s{2}-) | (?<=%(lt)s-%(lt)s-))\n              (?= %(lt)s -? %(lt)s)\n            | # end of word\n              (?=%(ws)s|\\z)\n            | # em-dash\n              (?<=%(wp)s) (?=-{2,}\\w)\n            )\n        )''' % {'wp': word_punct, 'lt': letter,\n                'ws': whitespace, 'nws': nowhitespace},\n        re.VERBOSE)\n    del word_punct, letter, nowhitespace\n\n    # This less funky little regex just split on recognized spaces. E.g.\n    #   \"",
+          "server_acceptance": [
+            "0.86098",
+            "737",
+            "856",
+            "3.58"
+          ],
+          "server_spec_stats": null
+        },
+        {
+          "name": "edit1",
+          "kind": "edit",
+          "n_gen": 1024,
+          "gen_ms": 93272.744,
+          "tok_s": 10.967834290368897,
+          "prompt_n": 1725,
+          "prompt_ms": 28413.373,
+          "wall_s": 121.88,
+          "draft_n": 842,
+          "draft_accepted": 742,
+          "same_as_first_config": true,
+          "first_diff_char": null,
+          "chars": 4099,
+          "text": "```python\n\"\"\"Text wrapping and filling.\n\"\"\"\n\n# Copyright (C) 1999-2001 Gregory P. Ward.\n# Copyright (C) 2002 Python Software Foundation.\n# Written by Greg Ward <gward@python.net>\n\nimport re\n\nDEFAULT_WIDTH = 70\n\n__all__ = ['TextWrapper', 'wrap', 'fill', 'dedent', 'indent', 'shorten']\n\n# Hardcode the recognized whitespace characters to the US-ASCII\n# whitespace characters.  The main reason for doing this is that\n# some Unicode spaces (like \\u00a0) are non-breaking whitespaces.\n_whitespace = '\\t\\n\\x0b\\x0c\\r '\n\nclass TextWrapper:\n    \"\"\"\n    Object for wrapping/filling text.  The public interface consists of\n    the wrap() and fill() methods; the other methods are just there for\n    subclasses to override in order to tweak the default behaviour.\n    If you want to completely replace the main wrapping algorithm,\n    you'll probably have to override _wrap_chunks().\n\n    Several instance attributes control various aspects of wrapping:\n      width (default: 70)\n        the maximum width of wrapped lines (unless break_long_words\n        is false)\n      initial_indent (default: \"\")\n        string that will be prepended to the first line of wrapped\n        output.  Counts towards the line's width.\n      subsequent_indent (default: \"\")\n        string that will be prepended to all lines save the first\n        of wrapped output; also counts towards each line's width.\n      expand_tabs (default: true)\n        Expand tabs in input text to spaces before further processing.\n        Each tab will become 0 .. 'tabsize' spaces, depending on its position\n        in its line.  If false, each tab is treated as a single character.\n      tabsize (default: 8)\n        Expand tabs in input text to 0 .. 'tabsize' spaces, unless\n        'expand_tabs' is false.\n      replace_whitespace (default: true)\n        Replace all whitespace characters in the input text by spaces\n        after tab expansion.  Note that if expand_tabs is false and\n        replace_whitespace is true, every tab will be converted to a\n        single space!\n      fix_sentence_endings (default: false)\n        Ensure that sentence-ending punctuation is always followed\n        by two spaces.  Off by default because the algorithm is\n        (unavoidably) imperfect.\n      break_long_words (default: true)\n        Break words longer than 'width'.  If false, those words will not\n        be broken, and some lines might be longer than 'width'.\n      break_on_hyphens (default: true)\n        Allow breaking hyphenated words. If true, wrapping will occur\n        preferably on whitespaces and right after hyphens part of\n        compound words.\n      drop_whitespace (default: true)\n        Drop leading and trailing whitespace from lines.\n      max_lines (default: None)\n        Truncate wrapped lines.\n      placeholder (default: ' [...]')\n        Append to the last line of truncated text.\n    \"\"\"\n\n    unicode_whitespace_trans = dict.fromkeys(map(ord, _whitespace), ord(' '))\n\n    # This funky little regex is just the trick for splitting\n    # text up into word-wrappable chunks.  E.g.\n    #   \"Hello there -- you goof-ball, use the -b option!\"\n    # splits into\n    #   Hello/ /there/ /--/ /you/ /goof-/ball,/ /use/ /the/ /-b/ /option!\n    # (after stripping out empty strings).\n    word_punct = r'[\\w!\"\\'&.,?]'\n    letter = r'[^\\d\\W]'\n    whitespace = r'[%s]' % re.escape(_whitespace)\n    nowhitespace = '[^' + whitespace[1:]\n    wordsep_re = re.compile(r'''\n        ( # any whitespace\n          %(ws)s+\n        | # em-dash between words\n          (?<=%(wp)s) -{2,} (?=\\w)\n        | # word, possibly hyphenated\n          %(nws)s+? (?:\n            # hyphenated word\n              -(?: (?<=%(lt)s{2}-) | (?<=%(lt)s-%(lt)s-))\n              (?= %(lt)s -? %(lt)s)\n            | # end of word\n              (?=%(ws)s|\\z)\n            | # em-dash\n              (?<=%(wp)s) (?=-{2,}\\w)\n            )\n        )''' % {'wp': word_punct, 'lt': letter,\n                'ws': whitespace, 'nws': nowhitespace},\n        re.VERBOSE)\n    del word_punct, letter, nowhitespace\n\n    # This less funky little regex just split on recognized spaces.",
+          "server_acceptance": [
+            "0.88124",
+            "742",
+            "842",
+            "3.64"
+          ],
+          "server_spec_stats": null
+        },
+        {
+          "name": "he_000",
+          "kind": "fresh",
+          "n_gen": 191,
+          "gen_ms": 15634.594,
+          "tok_s": 12.152538147137047,
+          "prompt_n": 177,
+          "prompt_ms": 2707.233,
+          "wall_s": 18.53,
+          "draft_n": 162,
+          "draft_accepted": 136,
+          "same_as_first_config": true,
+          "first_diff_char": null,
+          "chars": 671,
+          "text": "```python\nfrom typing import List\n\n\ndef has_close_elements(numbers: List[float], threshold: float) -> bool:\n    \"\"\" Check if in given list of numbers, are any two numbers closer to each other than\n    given threshold.\n    >>> has_close_elements([1.0, 2.0, 3.0], 0.5)\n    False\n    >>> has_close_elements([1.0, 2.8, 3.0, 4.0, 5.0, 2.0], 0.3)\n    True\n    \"\"\"\n    # Sort the list to make it easier to check adjacent elements\n    numbers.sort()\n    # Iterate through the sorted list and check the difference between consecutive elements\n    for i in range(len(numbers) - 1):\n        if abs(numbers[i+1] - numbers[i]) < threshold:\n            return True\n    return False\n```",
+          "server_acceptance": [
+            "0.83951",
+            "136",
+            "162",
+            "3.52"
+          ],
+          "server_spec_stats": null
+        },
+        {
+          "name": "he_004",
+          "kind": "fresh",
+          "n_gen": 166,
+          "gen_ms": 13020.723,
+          "tok_s": 12.67210737836908,
+          "prompt_n": 170,
+          "prompt_ms": 2680.475,
+          "wall_s": 15.73,
+          "draft_n": 135,
+          "draft_accepted": 121,
+          "same_as_first_config": true,
+          "first_diff_char": null,
+          "chars": 621,
+          "text": "```python\nfrom typing import List\n\n\ndef mean_absolute_deviation(numbers: List[float]) -> float:\n    \"\"\" For a given list of input numbers, calculate Mean Absolute Deviation\n    around the mean of this dataset.\n    Mean Absolute Deviation is the average absolute difference between each\n    element and a centerpoint (mean in this case):\n    MAD = average | x - x_mean |\n    >>> mean_absolute_deviation([1.0, 2.0, 3.0, 4.0])\n    1.0\n    \"\"\"\n    if not numbers:\n        return 0.0\n    mean = sum(numbers) / len(numbers)\n    absolute_diffs = [abs(x - mean) for x in numbers]\n    return sum(absolute_diffs) / len(numbers)\n```",
+          "server_acceptance": [
+            "0.89630",
+            "121",
+            "135",
+            "3.69"
+          ],
+          "server_spec_stats": null
+        },
+        {
+          "name": "he_008",
+          "kind": "fresh",
+          "n_gen": 152,
+          "gen_ms": 12991.924,
+          "tok_s": 11.622604935188967,
+          "prompt_n": 165,
+          "prompt_ms": 2658.807,
+          "wall_s": 15.68,
+          "draft_n": 135,
+          "draft_accepted": 106,
+          "same_as_first_config": true,
+          "first_diff_char": null,
+          "chars": 555,
+          "text": "```python\nfrom typing import List, Tuple\nfrom functools import reduce\nfrom operator import add, mul\n\n\ndef sum_product(numbers: List[int]) -> Tuple[int, int]:\n    \"\"\" For a given list of integers, return a tuple consisting of a sum and a product of all the integers in a list.\n    Empty sum should be equal to 0 and empty product should be equal to 1.\n    >>> sum_product([])\n    (0, 1)\n    >>> sum_product([1, 2, 3, 4])\n    (10, 24)\n    \"\"\"\n    total_sum = sum(numbers)\n    total_product = reduce(mul, numbers, 1)\n    return (total_sum, total_product)\n```",
+          "server_acceptance": [
+            "0.78519",
+            "106",
+            "135",
+            "3.36"
+          ],
+          "server_spec_stats": null
+        },
+        {
+          "name": "c_ring_buffer",
+          "kind": "think",
+          "n_gen": 768,
+          "gen_ms": 98402.59,
+          "tok_s": 7.794510286771923,
+          "prompt_n": 46,
+          "prompt_ms": 868.714,
+          "wall_s": 99.3,
+          "draft_n": 1013,
+          "draft_accepted": 429,
+          "same_as_first_config": false,
+          "first_diff_char": 925,
+          "chars": 3216,
+          "text": "<think>\nOkay, I need to write a C ring buffer for bytes. Let me think about what a ring buffer is. It's a fixed-size buffer that wraps around when it reaches the end. So, it has a head and a tail pointer, right? The invariant here would be that the buffer has a certain capacity, and the head and tail track the next positions to read and write. Also, the count of elements in the buffer should be maintained.\n\nFirst, the structure. I'll need a struct that holds the buffer data, head, tail, and capacity. Wait, but in C, arrays are fixed size, so maybe the buffer is an array of bytes. The capacity is the size of the array. Then, the head and tail indices. Also, the count of elements. Wait, but maybe the count can be derived from head and tail? Like, if the buffer is not full, count is tail - head. But when it's full, it's capacity. Hmm, but maybe keeping a separate count variable is easier for the functions.\n\nSo the invariant would be that the buffer's head and tail are always within the array bounds, and the count is between 0 and capacity. Also, when the buffer is full, head and tail are equal, but the count is capacity. Wait, but how do we differentiate between empty and full? Because if head equals tail, it could be either. So maybe we need to track the count separately. That way, when count is zero, it's empty, and when count equals capacity, it's full.\n\nSo the struct would have:\n\n- data: a byte array (unsigned char*)\n- capacity: size_t\n- head: size_t\n- tail: size_t\n- count: size_t\n\nWait, but maybe the count can be calculated as (tail - head + capacity) % capacity? Or maybe not. Let me think. If the buffer is not full, then count is tail - head. But when it's full, tail - head would be negative, so adding capacity and modding by capacity gives the correct count. But maybe keeping a separate count variable is better for performance, since we don't have to compute it each time.\n\nSo the invariant is that the count is always between 0 and capacity. Also, the head and tail are always within the array indices. So when pushing, if count is equal to capacity, we return failure. When popping, if count is zero, return failure.\n\nNow, the functions:\n\ninit: initializes the buffer, sets head and tail to 0, count to 0.\n\npush: adds a byte to the buffer. If count == capacity, return failure. Else, data[head] = byte, increment head (mod capacity), increment count.\n\npop: removes a byte from the buffer. If count == 0, return failure. Else, byte = data[tail], increment tail (mod capacity), decrement count.\n\ncount: returns the count.\n\nWait, but when head and tail are equal, if count is zero, it's empty. If count is capacity, it's full. So the invariant is that the count is correct, and head and tail are within the array.\n\nNow, code structure.\n\nFirst, define the struct:\n\ntypedef struct {\n    unsigned char *data;\n    size_t capacity;\n    size_t head;\n    size_t tail;\n    size_t count;\n} ring_buffer;\n\nThen, the init function:\n\nring_buffer* ring_buffer_init(size_t capacity) {\n    ring_buffer *rb = malloc(sizeof(ring_buffer));\n    if (!rb) return NULL;\n    rb->data = malloc(capacity);\n    if (!rb->data) {\n        free(rb);\n        return NULL;\n    }\n    rb->capacity = capacity;\n    rb",
+          "server_acceptance": [
+            "0.42349",
+            "429",
+            "1013",
+            "2.27"
+          ],
+          "server_spec_stats": null
+        },
+        {
+          "name": "cpp_lru",
+          "kind": "think",
+          "n_gen": 768,
+          "gen_ms": 95750.637,
+          "tok_s": 8.010390573171852,
+          "prompt_n": 56,
+          "prompt_ms": 893.22,
+          "wall_s": 96.69,
+          "draft_n": 953,
+          "draft_accepted": 449,
+          "same_as_first_config": true,
+          "first_diff_char": null,
+          "chars": 3148,
+          "text": "<think>\nOkay, I need to implement an LRU cache in C++17 as a class template LRU<K, V>. The requirements are that get(key) returns std::optional<V> and put(key, value) should both be O(1). The capacity is given in the constructor. Let me think about how to approach this.\n\nFirst, I remember that an LRU cache uses a combination of a hash map and a doubly linked list. The hash map allows O(1) access to the nodes, and the doubly linked list allows O(1) insertion and deletion. So, the idea is to have a hash map that maps keys to nodes in the linked list. When a key is accessed, it's moved to the front of the list (since it's now the most recently used). When the cache is full and a new element is added, the least recently used (which is at the end of the list) is removed.\n\nSo, I need to create a doubly linked list structure. Each node will have a key, value, and pointers to previous and next nodes. Then, the LRU cache class will have a hash map (probably std::unordered_map) that maps keys to pointers to these nodes. Also, we need to track the head and tail of the linked list.\n\nLet me outline the steps:\n\n1. Define a Node structure inside the LRU class. Each node has key, value, prev, next.\n2. The LRU class will have:\n   - A hash map (unordered_map) that maps keys to Node pointers.\n   - A capacity variable.\n   - Pointers to head and tail of the doubly linked list.\n3. For the get operation:\n   - Check if the key exists in the hash map.\n   - If it does, move the corresponding node to the front of the list (since it's now MRU).\n   - Return the value as optional.\n   - If not, return nullopt.\n4. For the put operation:\n   - If the key already exists, update the value and move the node to the front.\n   - If the key doesn't exist, check if the cache is full. If yes, remove the tail node (LRU) from the list and the hash map.\n   - Then add the new node to the front of the list and insert it into the hash map.\n5. Need helper functions to add a node to the front, remove a node from the list, and handle the moving of nodes.\n\nWait, how to handle moving a node to the front? Let's think. Suppose we have a node that's in the middle of the list. To move it to the front, we need to remove it from its current position and add it to the front. So, the steps would be: remove the node from the list, then add it to the front.\n\nAlso, when adding a new node, we add it to the front. When removing the tail, we remove it from the list and delete it from the hash map.\n\nNow, let's think about the data structures. The hash map will store key to Node*, and the linked list nodes will be managed by the LRU class.\n\nImplementing the Node structure as a private struct inside the LRU class makes sense.\n\nNow, for the helper functions:\n\n- add_to_front(Node* node): This function adds the node to the front of the list. If the list is empty, head and tail point to this node. Otherwise, adjust the pointers.\n\n- remove_node(Node* node): Removes the node from the list. If the node is the head, then head moves to next. Similarly for tail. Adjust the prev and next pointers accordingly.\n\nAlso, when moving a node to front, we first remove it from its",
+          "server_acceptance": [
+            "0.47114",
+            "449",
+            "953",
+            "2.41"
+          ],
+          "server_spec_stats": null
+        },
+        {
+          "name": "explain",
+          "kind": "explain",
+          "n_gen": 256,
+          "gen_ms": 38779.981,
+          "tok_s": 6.575557631139634,
+          "prompt_n": 1692,
+          "prompt_ms": 28223.362,
+          "wall_s": 67.07,
+          "draft_n": 349,
+          "draft_accepted": 138,
+          "same_as_first_config": false,
+          "first_diff_char": 911,
+          "chars": 1186,
+          "text": "### Summary of the Code\n\nThis code defines a `TextWrapper` class that is used to wrap and fill text according to specified formatting rules. The class provides methods to:\n\n- **Wrap** text into lines of a specified maximum width.\n- **Fill** text into a single paragraph with line breaks.\n- **Dedent** and **indent** text to adjust indentation levels.\n- **Shorten** text if it exceeds a maximum number of lines.\n\nKey features include:\n- Handling of tabs, whitespace, and hyphens.\n- Options to control indentation, line breaks, and sentence spacing.\n- Support for replacing whitespace characters and expanding tabs.\n\n---\n\n### Possible Bugs\n\n1. **Incomplete `_split` Method**  \n   The `_split` method is cut off in the provided code (`if self.break_on_hyph...`). This could lead to incorrect splitting of text, especially when handling hyphenated words.\n\n2. **Incorrect Handling of Unicode Whitespace**  \n   While the code uses `_whitespace` to define recognized whitespace characters, it only replaces them with spaces. If the input contains Unicode whitespace (like `\\u00a0`), it may not be handled correctly unless explicitly mapped.\n\n3. **Sentence Ending Regex May Not Handle All Cases",
+          "server_acceptance": [
+            "0.39542",
+            "138",
+            "349",
+            "2.18"
+          ],
+          "server_spec_stats": null
+        }
+      ],
+      "by_kind": {
+        "edit": {
+          "tokens": 2048,
+          "gen_s": 188.2,
+          "tok_s": 10.881,
+          "drafted": 1698,
+          "accepted": 1479
+        },
+        "explain": {
+          "tokens": 256,
+          "gen_s": 38.8,
+          "tok_s": 6.601,
+          "drafted": 349,
+          "accepted": 138
+        },
+        "fresh": {
+          "tokens": 509,
+          "gen_s": 41.6,
+          "tok_s": 12.222,
+          "drafted": 432,
+          "accepted": 363
+        },
+        "think": {
+          "tokens": 1536,
+          "gen_s": 194.2,
+          "tok_s": 7.911,
+          "drafted": 1966,
+          "accepted": 878
+        }
+      },
+      "total_tokens": 4349,
+      "total_gen_s": 462.8,
+      "tok_s": 9.397,
+      "median_row_tok_s": 10.871621285715658,
+      "lossless": false,
+      "memory": {
+        "rss": 1077739520,
+        "uss": 1021689856,
+        "swap": 0,
+        "gtt_used": 7501549568
+      }
+    },
+    {
+      "spec": "-md models/drafts/qwen3-8b-dflash-q4_k_m.gguf -ngld 99 -ctkd q8_0 -ctvd q8_0 --spec-type draft-dflash --spec-draft-n-max 3",
+      "rows": [
+        {
+          "name": "edit0",
+          "kind": "edit",
+          "n_gen": 1024,
+          "gen_ms": 94871.061,
+          "tok_s": 10.783056384285613,
+          "prompt_n": 1719,
+          "prompt_ms": 28649.339,
+          "wall_s": 123.53,
+          "draft_n": 856,
+          "draft_accepted": 737,
+          "same_as_first_config": true,
+          "first_diff_char": null,
+          "chars": 4094,
+          "text": "```python\n\"\"\"Text wrapping and filling.\n\"\"\"\n\n# Copyright (C) 1999-2001 Gregory P. Ward.\n# Copyright (C) 2002 Python Software Foundation.\n# Written by Greg Ward <gward@python.net>\n\nimport re\n\n__all__ = ['TextWrapper', 'wrap', 'fill', 'dedent', 'indent', 'shorten']\n\n# Hardcode the recognized whitespace characters to the US-ASCII\n# whitespace characters.  The main reason for doing this is that\n# some Unicode spaces (like \\u00a0) are non-breaking whitespaces.\n_whitespace = '\\t\\n\\x0b\\x0c\\r '\n\nclass TextWrapper:\n    \"\"\"\n    Object for wrapping/filling text.  The public interface consists of\n    the wrap() and fill() methods; the other methods are just there for\n    subclasses to override in order to tweak the default behaviour.\n    If you want to completely replace the main wrapping algorithm,\n    you'll probably have to override _wrap_chunks().\n\n    Several instance attributes control various aspects of wrapping:\n      width (default: 70)\n        the maximum width of wrapped lines (unless break_long_words\n        is false)\n      initial_indent (default: \"\")\n        string that will be prepended to the first line of wrapped\n        output.  Counts towards the line's width.\n      subsequent_indent (default: \"\")\n        string that will be prepended to all lines save the first\n        of wrapped output; also counts towards each line's width.\n      expand_tabs (default: true)\n        Expand tabs in input text to spaces before further processing.\n        Each tab will become 0 .. 'tabsize' spaces, depending on its position\n        in its line.  If false, each tab is treated as a single character.\n      tabsize (default: 8)\n        Expand tabs in input text to 0 .. 'tabsize' spaces, unless\n        'expand_tabs' is false.\n      replace_whitespace (default: true)\n        Replace all whitespace characters in the input text by spaces\n        after tab expansion.  Note that if expand_tabs is false and\n        replace_whitespace is true, every tab will be converted to a\n        single space!\n      fix_sentence_endings (default: false)\n        Ensure that sentence-ending punctuation is always followed\n        by two spaces.  Off by default because the algorithm is\n        (unavoidably) imperfect.\n      break_long_words (default: true)\n        Break words longer than 'width'.  If false, those words will not\n        be broken, and some lines might be longer than 'width'.\n      break_on_hyphens (default: true)\n        Allow breaking hyphenated words. If true, wrapping will occur\n        preferably on whitespaces and right after hyphens part of\n        compound words.\n      drop_whitespace (default: true)\n        Drop leading and trailing whitespace from lines.\n      max_lines (default: None)\n        Truncate wrapped lines.\n      placeholder (default: ' [...]')\n        Append to the last line of truncated text.\n    \"\"\"\n\n    unicode_whitespace_trans = dict.fromkeys(map(ord, _whitespace), ord(' '))\n\n    # This funky little regex is just the trick for splitting\n    # text up into word-wrappable chunks.  E.g.\n    #   \"Hello there -- you goof-ball, use the -b option!\"\n    # splits into\n    #   Hello/ /there/ /--/ /you/ /goof-/ball,/ /use/ /the/ /-b/ /option!\n    # (after stripping out empty strings).\n    word_punct = r'[\\w!\"\\'&.,?]'\n    letter = r'[^\\d\\W]'\n    whitespace = r'[%s]' % re.escape(_whitespace)\n    nowhitespace = '[^' + whitespace[1:]\n    wordsep_re = re.compile(r'''\n        ( # any whitespace\n          %(ws)s+\n        | # em-dash between words\n          (?<=%(wp)s) -{2,} (?=\\w)\n        | # word, possibly hyphenated\n          %(nws)s+? (?:\n            # hyphenated word\n              -(?: (?<=%(lt)s{2}-) | (?<=%(lt)s-%(lt)s-))\n              (?= %(lt)s -? %(lt)s)\n            | # end of word\n              (?=%(ws)s|\\z)\n            | # em-dash\n              (?<=%(wp)s) (?=-{2,}\\w)\n            )\n        )''' % {'wp': word_punct, 'lt': letter,\n                'ws': whitespace, 'nws': nowhitespace},\n        re.VERBOSE)\n    del word_punct, letter, nowhitespace\n\n    # This less funky little regex just split on recognized spaces. E.g.\n    #   \"",
+          "server_acceptance": [
+            "0.86098",
+            "737",
+            "856",
+            "3.58"
+          ],
+          "server_spec_stats": null
+        },
+        {
+          "name": "edit1",
+          "kind": "edit",
+          "n_gen": 1024,
+          "gen_ms": 93992.31,
+          "tok_s": 10.883869116526661,
+          "prompt_n": 1725,
+          "prompt_ms": 29139.998,
+          "wall_s": 123.33,
+          "draft_n": 842,
+          "draft_accepted": 742,
+          "same_as_first_config": true,
+          "first_diff_char": null,
+          "chars": 4099,
+          "text": "```python\n\"\"\"Text wrapping and filling.\n\"\"\"\n\n# Copyright (C) 1999-2001 Gregory P. Ward.\n# Copyright (C) 2002 Python Software Foundation.\n# Written by Greg Ward <gward@python.net>\n\nimport re\n\nDEFAULT_WIDTH = 70\n\n__all__ = ['TextWrapper', 'wrap', 'fill', 'dedent', 'indent', 'shorten']\n\n# Hardcode the recognized whitespace characters to the US-ASCII\n# whitespace characters.  The main reason for doing this is that\n# some Unicode spaces (like \\u00a0) are non-breaking whitespaces.\n_whitespace = '\\t\\n\\x0b\\x0c\\r '\n\nclass TextWrapper:\n    \"\"\"\n    Object for wrapping/filling text.  The public interface consists of\n    the wrap() and fill() methods; the other methods are just there for\n    subclasses to override in order to tweak the default behaviour.\n    If you want to completely replace the main wrapping algorithm,\n    you'll probably have to override _wrap_chunks().\n\n    Several instance attributes control various aspects of wrapping:\n      width (default: 70)\n        the maximum width of wrapped lines (unless break_long_words\n        is false)\n      initial_indent (default: \"\")\n        string that will be prepended to the first line of wrapped\n        output.  Counts towards the line's width.\n      subsequent_indent (default: \"\")\n        string that will be prepended to all lines save the first\n        of wrapped output; also counts towards each line's width.\n      expand_tabs (default: true)\n        Expand tabs in input text to spaces before further processing.\n        Each tab will become 0 .. 'tabsize' spaces, depending on its position\n        in its line.  If false, each tab is treated as a single character.\n      tabsize (default: 8)\n        Expand tabs in input text to 0 .. 'tabsize' spaces, unless\n        'expand_tabs' is false.\n      replace_whitespace (default: true)\n        Replace all whitespace characters in the input text by spaces\n        after tab expansion.  Note that if expand_tabs is false and\n        replace_whitespace is true, every tab will be converted to a\n        single space!\n      fix_sentence_endings (default: false)\n        Ensure that sentence-ending punctuation is always followed\n        by two spaces.  Off by default because the algorithm is\n        (unavoidably) imperfect.\n      break_long_words (default: true)\n        Break words longer than 'width'.  If false, those words will not\n        be broken, and some lines might be longer than 'width'.\n      break_on_hyphens (default: true)\n        Allow breaking hyphenated words. If true, wrapping will occur\n        preferably on whitespaces and right after hyphens part of\n        compound words.\n      drop_whitespace (default: true)\n        Drop leading and trailing whitespace from lines.\n      max_lines (default: None)\n        Truncate wrapped lines.\n      placeholder (default: ' [...]')\n        Append to the last line of truncated text.\n    \"\"\"\n\n    unicode_whitespace_trans = dict.fromkeys(map(ord, _whitespace), ord(' '))\n\n    # This funky little regex is just the trick for splitting\n    # text up into word-wrappable chunks.  E.g.\n    #   \"Hello there -- you goof-ball, use the -b option!\"\n    # splits into\n    #   Hello/ /there/ /--/ /you/ /goof-/ball,/ /use/ /the/ /-b/ /option!\n    # (after stripping out empty strings).\n    word_punct = r'[\\w!\"\\'&.,?]'\n    letter = r'[^\\d\\W]'\n    whitespace = r'[%s]' % re.escape(_whitespace)\n    nowhitespace = '[^' + whitespace[1:]\n    wordsep_re = re.compile(r'''\n        ( # any whitespace\n          %(ws)s+\n        | # em-dash between words\n          (?<=%(wp)s) -{2,} (?=\\w)\n        | # word, possibly hyphenated\n          %(nws)s+? (?:\n            # hyphenated word\n              -(?: (?<=%(lt)s{2}-) | (?<=%(lt)s-%(lt)s-))\n              (?= %(lt)s -? %(lt)s)\n            | # end of word\n              (?=%(ws)s|\\z)\n            | # em-dash\n              (?<=%(wp)s) (?=-{2,}\\w)\n            )\n        )''' % {'wp': word_punct, 'lt': letter,\n                'ws': whitespace, 'nws': nowhitespace},\n        re.VERBOSE)\n    del word_punct, letter, nowhitespace\n\n    # This less funky little regex just split on recognized spaces.",
+          "server_acceptance": [
+            "0.88124",
+            "742",
+            "842",
+            "3.64"
+          ],
+          "server_spec_stats": null
+        },
+        {
+          "name": "he_000",
+          "kind": "fresh",
+          "n_gen": 191,
+          "gen_ms": 15614.661,
+          "tok_s": 12.168051551039117,
+          "prompt_n": 177,
+          "prompt_ms": 2710.625,
+          "wall_s": 18.51,
+          "draft_n": 162,
+          "draft_accepted": 136,
+          "same_as_first_config": true,
+          "first_diff_char": null,
+          "chars": 671,
+          "text": "```python\nfrom typing import List\n\n\ndef has_close_elements(numbers: List[float], threshold: float) -> bool:\n    \"\"\" Check if in given list of numbers, are any two numbers closer to each other than\n    given threshold.\n    >>> has_close_elements([1.0, 2.0, 3.0], 0.5)\n    False\n    >>> has_close_elements([1.0, 2.8, 3.0, 4.0, 5.0, 2.0], 0.3)\n    True\n    \"\"\"\n    # Sort the list to make it easier to check adjacent elements\n    numbers.sort()\n    # Iterate through the sorted list and check the difference between consecutive elements\n    for i in range(len(numbers) - 1):\n        if abs(numbers[i+1] - numbers[i]) < threshold:\n            return True\n    return False\n```",
+          "server_acceptance": [
+            "0.83951",
+            "136",
+            "162",
+            "3.52"
+          ],
+          "server_spec_stats": null
+        },
+        {
+          "name": "he_004",
+          "kind": "fresh",
+          "n_gen": 166,
+          "gen_ms": 13004.576,
+          "tok_s": 12.687841572074323,
+          "prompt_n": 170,
+          "prompt_ms": 2686.733,
+          "wall_s": 15.72,
+          "draft_n": 135,
+          "draft_accepted": 121,
+          "same_as_first_config": true,
+          "first_diff_char": null,
+          "chars": 621,
+          "text": "```python\nfrom typing import List\n\n\ndef mean_absolute_deviation(numbers: List[float]) -> float:\n    \"\"\" For a given list of input numbers, calculate Mean Absolute Deviation\n    around the mean of this dataset.\n    Mean Absolute Deviation is the average absolute difference between each\n    element and a centerpoint (mean in this case):\n    MAD = average | x - x_mean |\n    >>> mean_absolute_deviation([1.0, 2.0, 3.0, 4.0])\n    1.0\n    \"\"\"\n    if not numbers:\n        return 0.0\n    mean = sum(numbers) / len(numbers)\n    absolute_diffs = [abs(x - mean) for x in numbers]\n    return sum(absolute_diffs) / len(numbers)\n```",
+          "server_acceptance": [
+            "0.89630",
+            "121",
+            "135",
+            "3.69"
+          ],
+          "server_spec_stats": null
+        },
+        {
+          "name": "he_008",
+          "kind": "fresh",
+          "n_gen": 152,
+          "gen_ms": 12980.158,
+          "tok_s": 11.633140367012484,
+          "prompt_n": 165,
+          "prompt_ms": 2653.433,
+          "wall_s": 15.66,
+          "draft_n": 135,
+          "draft_accepted": 106,
+          "same_as_first_config": true,
+          "first_diff_char": null,
+          "chars": 555,
+          "text": "```python\nfrom typing import List, Tuple\nfrom functools import reduce\nfrom operator import add, mul\n\n\ndef sum_product(numbers: List[int]) -> Tuple[int, int]:\n    \"\"\" For a given list of integers, return a tuple consisting of a sum and a product of all the integers in a list.\n    Empty sum should be equal to 0 and empty product should be equal to 1.\n    >>> sum_product([])\n    (0, 1)\n    >>> sum_product([1, 2, 3, 4])\n    (10, 24)\n    \"\"\"\n    total_sum = sum(numbers)\n    total_product = reduce(mul, numbers, 1)\n    return (total_sum, total_product)\n```",
+          "server_acceptance": [
+            "0.78519",
+            "106",
+            "135",
+            "3.36"
+          ],
+          "server_spec_stats": null
+        },
+        {
+          "name": "c_ring_buffer",
+          "kind": "think",
+          "n_gen": 768,
+          "gen_ms": 98350.081,
+          "tok_s": 7.79867176723525,
+          "prompt_n": 46,
+          "prompt_ms": 865.608,
+          "wall_s": 99.24,
+          "draft_n": 1013,
+          "draft_accepted": 429,
+          "same_as_first_config": false,
+          "first_diff_char": 925,
+          "chars": 3216,
+          "text": "<think>\nOkay, I need to write a C ring buffer for bytes. Let me think about what a ring buffer is. It's a fixed-size buffer that wraps around when it reaches the end. So, it has a head and a tail pointer, right? The invariant here would be that the buffer has a certain capacity, and the head and tail track the next positions to read and write. Also, the count of elements in the buffer should be maintained.\n\nFirst, the structure. I'll need a struct that holds the buffer data, head, tail, and capacity. Wait, but in C, arrays are fixed size, so maybe the buffer is an array of bytes. The capacity is the size of the array. Then, the head and tail indices. Also, the count of elements. Wait, but maybe the count can be derived from head and tail? Like, if the buffer is not full, count is tail - head. But when it's full, it's capacity. Hmm, but maybe keeping a separate count variable is easier for the functions.\n\nSo the invariant would be that the buffer's head and tail are always within the array bounds, and the count is between 0 and capacity. Also, when the buffer is full, head and tail are equal, but the count is capacity. Wait, but how do we differentiate between empty and full? Because if head equals tail, it could be either. So maybe we need to track the count separately. That way, when count is zero, it's empty, and when count equals capacity, it's full.\n\nSo the struct would have:\n\n- data: a byte array (unsigned char*)\n- capacity: size_t\n- head: size_t\n- tail: size_t\n- count: size_t\n\nWait, but maybe the count can be calculated as (tail - head + capacity) % capacity? Or maybe not. Let me think. If the buffer is not full, then count is tail - head. But when it's full, tail - head would be negative, so adding capacity and modding by capacity gives the correct count. But maybe keeping a separate count variable is better for performance, since we don't have to compute it each time.\n\nSo the invariant is that the count is always between 0 and capacity. Also, the head and tail are always within the array indices. So when pushing, if count is equal to capacity, we return failure. When popping, if count is zero, return failure.\n\nNow, the functions:\n\ninit: initializes the buffer, sets head and tail to 0, count to 0.\n\npush: adds a byte to the buffer. If count == capacity, return failure. Else, data[head] = byte, increment head (mod capacity), increment count.\n\npop: removes a byte from the buffer. If count == 0, return failure. Else, byte = data[tail], increment tail (mod capacity), decrement count.\n\ncount: returns the count.\n\nWait, but when head and tail are equal, if count is zero, it's empty. If count is capacity, it's full. So the invariant is that the count is correct, and head and tail are within the array.\n\nNow, code structure.\n\nFirst, define the struct:\n\ntypedef struct {\n    unsigned char *data;\n    size_t capacity;\n    size_t head;\n    size_t tail;\n    size_t count;\n} ring_buffer;\n\nThen, the init function:\n\nring_buffer* ring_buffer_init(size_t capacity) {\n    ring_buffer *rb = malloc(sizeof(ring_buffer));\n    if (!rb) return NULL;\n    rb->data = malloc(capacity);\n    if (!rb->data) {\n        free(rb);\n        return NULL;\n    }\n    rb->capacity = capacity;\n    rb",
+          "server_acceptance": [
+            "0.42349",
+            "429",
+            "1013",
+            "2.27"
+          ],
+          "server_spec_stats": null
+        },
+        {
+          "name": "cpp_lru",
+          "kind": "think",
+          "n_gen": 768,
+          "gen_ms": 92714.882,
+          "tok_s": 8.272674067578492,
+          "prompt_n": 56,
+          "prompt_ms": 888.648,
+          "wall_s": 93.66,
+          "draft_n": 953,
+          "draft_accepted": 449,
+          "same_as_first_config": true,
+          "first_diff_char": null,
+          "chars": 3148,
+          "text": "<think>\nOkay, I need to implement an LRU cache in C++17 as a class template LRU<K, V>. The requirements are that get(key) returns std::optional<V> and put(key, value) should both be O(1). The capacity is given in the constructor. Let me think about how to approach this.\n\nFirst, I remember that an LRU cache uses a combination of a hash map and a doubly linked list. The hash map allows O(1) access to the nodes, and the doubly linked list allows O(1) insertion and deletion. So, the idea is to have a hash map that maps keys to nodes in the linked list. When a key is accessed, it's moved to the front of the list (since it's now the most recently used). When the cache is full and a new element is added, the least recently used (which is at the end of the list) is removed.\n\nSo, I need to create a doubly linked list structure. Each node will have a key, value, and pointers to previous and next nodes. Then, the LRU cache class will have a hash map (probably std::unordered_map) that maps keys to pointers to these nodes. Also, we need to track the head and tail of the linked list.\n\nLet me outline the steps:\n\n1. Define a Node structure inside the LRU class. Each node has key, value, prev, next.\n2. The LRU class will have:\n   - A hash map (unordered_map) that maps keys to Node pointers.\n   - A capacity variable.\n   - Pointers to head and tail of the doubly linked list.\n3. For the get operation:\n   - Check if the key exists in the hash map.\n   - If it does, move the corresponding node to the front of the list (since it's now MRU).\n   - Return the value as optional.\n   - If not, return nullopt.\n4. For the put operation:\n   - If the key already exists, update the value and move the node to the front.\n   - If the key doesn't exist, check if the cache is full. If yes, remove the tail node (LRU) from the list and the hash map.\n   - Then add the new node to the front of the list and insert it into the hash map.\n5. Need helper functions to add a node to the front, remove a node from the list, and handle the moving of nodes.\n\nWait, how to handle moving a node to the front? Let's think. Suppose we have a node that's in the middle of the list. To move it to the front, we need to remove it from its current position and add it to the front. So, the steps would be: remove the node from the list, then add it to the front.\n\nAlso, when adding a new node, we add it to the front. When removing the tail, we remove it from the list and delete it from the hash map.\n\nNow, let's think about the data structures. The hash map will store key to Node*, and the linked list nodes will be managed by the LRU class.\n\nImplementing the Node structure as a private struct inside the LRU class makes sense.\n\nNow, for the helper functions:\n\n- add_to_front(Node* node): This function adds the node to the front of the list. If the list is empty, head and tail point to this node. Otherwise, adjust the pointers.\n\n- remove_node(Node* node): Removes the node from the list. If the node is the head, then head moves to next. Similarly for tail. Adjust the prev and next pointers accordingly.\n\nAlso, when moving a node to front, we first remove it from its",
+          "server_acceptance": [
+            "0.47114",
+            "449",
+            "953",
+            "2.41"
+          ],
+          "server_spec_stats": null
+        },
+        {
+          "name": "explain",
+          "kind": "explain",
+          "n_gen": 256,
+          "gen_ms": 37646.563,
+          "tok_s": 6.77352670946349,
+          "prompt_n": 1692,
+          "prompt_ms": 28046.328,
+          "wall_s": 65.75,
+          "draft_n": 349,
+          "draft_accepted": 138,
+          "same_as_first_config": false,
+          "first_diff_char": 911,
+          "chars": 1186,
+          "text": "### Summary of the Code\n\nThis code defines a `TextWrapper` class that is used to wrap and fill text according to specified formatting rules. The class provides methods to:\n\n- **Wrap** text into lines of a specified maximum width.\n- **Fill** text into a single paragraph with line breaks.\n- **Dedent** and **indent** text to adjust indentation levels.\n- **Shorten** text if it exceeds a maximum number of lines.\n\nKey features include:\n- Handling of tabs, whitespace, and hyphens.\n- Options to control indentation, line breaks, and sentence spacing.\n- Support for replacing whitespace characters and expanding tabs.\n\n---\n\n### Possible Bugs\n\n1. **Incomplete `_split` Method**  \n   The `_split` method is cut off in the provided code (`if self.break_on_hyph...`). This could lead to incorrect splitting of text, especially when handling hyphenated words.\n\n2. **Incorrect Handling of Unicode Whitespace**  \n   While the code uses `_whitespace` to define recognized whitespace characters, it only replaces them with spaces. If the input contains Unicode whitespace (like `\\u00a0`), it may not be handled correctly unless explicitly mapped.\n\n3. **Sentence Ending Regex May Not Handle All Cases",
+          "server_acceptance": [
+            "0.39542",
+            "138",
+            "349",
+            "2.18"
+          ],
+          "server_spec_stats": null
+        }
+      ],
+      "by_kind": {
+        "edit": {
+          "tokens": 2048,
+          "gen_s": 188.9,
+          "tok_s": 10.844,
+          "drafted": 1698,
+          "accepted": 1479
+        },
+        "explain": {
+          "tokens": 256,
+          "gen_s": 37.6,
+          "tok_s": 6.8,
+          "drafted": 349,
+          "accepted": 138
+        },
+        "fresh": {
+          "tokens": 509,
+          "gen_s": 41.6,
+          "tok_s": 12.236,
+          "drafted": 432,
+          "accepted": 363
+        },
+        "think": {
+          "tokens": 1536,
+          "gen_s": 191.1,
+          "tok_s": 8.039,
+          "drafted": 1966,
+          "accepted": 878
+        }
+      },
+      "total_tokens": 4349,
+      "total_gen_s": 459.2,
+      "tok_s": 9.471,
+      "median_row_tok_s": 10.833462750406138,
+      "lossless": false,
+      "memory": {
+        "rss": 1078018048,
+        "uss": 1022038016,
+        "swap": 0,
+        "gtt_used": 7482671104
+      }
+    },
+    {
+      "spec": "-md models/drafts/qwen3-8b-dflash-q4_k_m.gguf -ngld 99 -ctkd q8_0 -ctvd q8_0 --spec-type draft-dflash --spec-draft-n-max 5",
+      "rows": [
+        {
+          "name": "edit0",
+          "kind": "edit",
+          "n_gen": 1024,
+          "gen_ms": 117385.116,
+          "tok_s": 8.714903855442799,
+          "prompt_n": 1719,
+          "prompt_ms": 27649.105,
+          "wall_s": 145.05,
+          "draft_n": 1019,
+          "draft_accepted": 818,
+          "same_as_first_config": true,
+          "first_diff_char": null,
+          "chars": 4094,
+          "text": "```python\n\"\"\"Text wrapping and filling.\n\"\"\"\n\n# Copyright (C) 1999-2001 Gregory P. Ward.\n# Copyright (C) 2002 Python Software Foundation.\n# Written by Greg Ward <gward@python.net>\n\nimport re\n\n__all__ = ['TextWrapper', 'wrap', 'fill', 'dedent', 'indent', 'shorten']\n\n# Hardcode the recognized whitespace characters to the US-ASCII\n# whitespace characters.  The main reason for doing this is that\n# some Unicode spaces (like \\u00a0) are non-breaking whitespaces.\n_whitespace = '\\t\\n\\x0b\\x0c\\r '\n\nclass TextWrapper:\n    \"\"\"\n    Object for wrapping/filling text.  The public interface consists of\n    the wrap() and fill() methods; the other methods are just there for\n    subclasses to override in order to tweak the default behaviour.\n    If you want to completely replace the main wrapping algorithm,\n    you'll probably have to override _wrap_chunks().\n\n    Several instance attributes control various aspects of wrapping:\n      width (default: 70)\n        the maximum width of wrapped lines (unless break_long_words\n        is false)\n      initial_indent (default: \"\")\n        string that will be prepended to the first line of wrapped\n        output.  Counts towards the line's width.\n      subsequent_indent (default: \"\")\n        string that will be prepended to all lines save the first\n        of wrapped output; also counts towards each line's width.\n      expand_tabs (default: true)\n        Expand tabs in input text to spaces before further processing.\n        Each tab will become 0 .. 'tabsize' spaces, depending on its position\n        in its line.  If false, each tab is treated as a single character.\n      tabsize (default: 8)\n        Expand tabs in input text to 0 .. 'tabsize' spaces, unless\n        'expand_tabs' is false.\n      replace_whitespace (default: true)\n        Replace all whitespace characters in the input text by spaces\n        after tab expansion.  Note that if expand_tabs is false and\n        replace_whitespace is true, every tab will be converted to a\n        single space!\n      fix_sentence_endings (default: false)\n        Ensure that sentence-ending punctuation is always followed\n        by two spaces.  Off by default because the algorithm is\n        (unavoidably) imperfect.\n      break_long_words (default: true)\n        Break words longer than 'width'.  If false, those words will not\n        be broken, and some lines might be longer than 'width'.\n      break_on_hyphens (default: true)\n        Allow breaking hyphenated words. If true, wrapping will occur\n        preferably on whitespaces and right after hyphens part of\n        compound words.\n      drop_whitespace (default: true)\n        Drop leading and trailing whitespace from lines.\n      max_lines (default: None)\n        Truncate wrapped lines.\n      placeholder (default: ' [...]')\n        Append to the last line of truncated text.\n    \"\"\"\n\n    unicode_whitespace_trans = dict.fromkeys(map(ord, _whitespace), ord(' '))\n\n    # This funky little regex is just the trick for splitting\n    # text up into word-wrappable chunks.  E.g.\n    #   \"Hello there -- you goof-ball, use the -b option!\"\n    # splits into\n    #   Hello/ /there/ /--/ /you/ /goof-/ball,/ /use/ /the/ /-b/ /option!\n    # (after stripping out empty strings).\n    word_punct = r'[\\w!\"\\'&.,?]'\n    letter = r'[^\\d\\W]'\n    whitespace = r'[%s]' % re.escape(_whitespace)\n    nowhitespace = '[^' + whitespace[1:]\n    wordsep_re = re.compile(r'''\n        ( # any whitespace\n          %(ws)s+\n        | # em-dash between words\n          (?<=%(wp)s) -{2,} (?=\\w)\n        | # word, possibly hyphenated\n          %(nws)s+? (?:\n            # hyphenated word\n              -(?: (?<=%(lt)s{2}-) | (?<=%(lt)s-%(lt)s-))\n              (?= %(lt)s -? %(lt)s)\n            | # end of word\n              (?=%(ws)s|\\z)\n            | # em-dash\n              (?<=%(wp)s) (?=-{2,}\\w)\n            )\n        )''' % {'wp': word_punct, 'lt': letter,\n                'ws': whitespace, 'nws': nowhitespace},\n        re.VERBOSE)\n    del word_punct, letter, nowhitespace\n\n    # This less funky little regex just split on recognized spaces. E.g.\n    #   \"",
+          "server_acceptance": [
+            "0.80275",
+            "818",
+            "1019",
+            "4.99"
+          ],
+          "server_spec_stats": null
+        },
+        {
+          "name": "edit1",
+          "kind": "edit",
+          "n_gen": 1024,
+          "gen_ms": 117867.635,
+          "tok_s": 8.679227338361375,
+          "prompt_n": 1725,
+          "prompt_ms": 27635.658,
+          "wall_s": 145.71,
+          "draft_n": 1024,
+          "draft_accepted": 818,
+          "same_as_first_config": true,
+          "first_diff_char": null,
+          "chars": 4099,
+          "text": "```python\n\"\"\"Text wrapping and filling.\n\"\"\"\n\n# Copyright (C) 1999-2001 Gregory P. Ward.\n# Copyright (C) 2002 Python Software Foundation.\n# Written by Greg Ward <gward@python.net>\n\nimport re\n\nDEFAULT_WIDTH = 70\n\n__all__ = ['TextWrapper', 'wrap', 'fill', 'dedent', 'indent', 'shorten']\n\n# Hardcode the recognized whitespace characters to the US-ASCII\n# whitespace characters.  The main reason for doing this is that\n# some Unicode spaces (like \\u00a0) are non-breaking whitespaces.\n_whitespace = '\\t\\n\\x0b\\x0c\\r '\n\nclass TextWrapper:\n    \"\"\"\n    Object for wrapping/filling text.  The public interface consists of\n    the wrap() and fill() methods; the other methods are just there for\n    subclasses to override in order to tweak the default behaviour.\n    If you want to completely replace the main wrapping algorithm,\n    you'll probably have to override _wrap_chunks().\n\n    Several instance attributes control various aspects of wrapping:\n      width (default: 70)\n        the maximum width of wrapped lines (unless break_long_words\n        is false)\n      initial_indent (default: \"\")\n        string that will be prepended to the first line of wrapped\n        output.  Counts towards the line's width.\n      subsequent_indent (default: \"\")\n        string that will be prepended to all lines save the first\n        of wrapped output; also counts towards each line's width.\n      expand_tabs (default: true)\n        Expand tabs in input text to spaces before further processing.\n        Each tab will become 0 .. 'tabsize' spaces, depending on its position\n        in its line.  If false, each tab is treated as a single character.\n      tabsize (default: 8)\n        Expand tabs in input text to 0 .. 'tabsize' spaces, unless\n        'expand_tabs' is false.\n      replace_whitespace (default: true)\n        Replace all whitespace characters in the input text by spaces\n        after tab expansion.  Note that if expand_tabs is false and\n        replace_whitespace is true, every tab will be converted to a\n        single space!\n      fix_sentence_endings (default: false)\n        Ensure that sentence-ending punctuation is always followed\n        by two spaces.  Off by default because the algorithm is\n        (unavoidably) imperfect.\n      break_long_words (default: true)\n        Break words longer than 'width'.  If false, those words will not\n        be broken, and some lines might be longer than 'width'.\n      break_on_hyphens (default: true)\n        Allow breaking hyphenated words. If true, wrapping will occur\n        preferably on whitespaces and right after hyphens part of\n        compound words.\n      drop_whitespace (default: true)\n        Drop leading and trailing whitespace from lines.\n      max_lines (default: None)\n        Truncate wrapped lines.\n      placeholder (default: ' [...]')\n        Append to the last line of truncated text.\n    \"\"\"\n\n    unicode_whitespace_trans = dict.fromkeys(map(ord, _whitespace), ord(' '))\n\n    # This funky little regex is just the trick for splitting\n    # text up into word-wrappable chunks.  E.g.\n    #   \"Hello there -- you goof-ball, use the -b option!\"\n    # splits into\n    #   Hello/ /there/ /--/ /you/ /goof-/ball,/ /use/ /the/ /-b/ /option!\n    # (after stripping out empty strings).\n    word_punct = r'[\\w!\"\\'&.,?]'\n    letter = r'[^\\d\\W]'\n    whitespace = r'[%s]' % re.escape(_whitespace)\n    nowhitespace = '[^' + whitespace[1:]\n    wordsep_re = re.compile(r'''\n        ( # any whitespace\n          %(ws)s+\n        | # em-dash between words\n          (?<=%(wp)s) -{2,} (?=\\w)\n        | # word, possibly hyphenated\n          %(nws)s+? (?:\n            # hyphenated word\n              -(?: (?<=%(lt)s{2}-) | (?<=%(lt)s-%(lt)s-))\n              (?= %(lt)s -? %(lt)s)\n            | # end of word\n              (?=%(ws)s|\\z)\n            | # em-dash\n              (?<=%(wp)s) (?=-{2,}\\w)\n            )\n        )''' % {'wp': word_punct, 'lt': letter,\n                'ws': whitespace, 'nws': nowhitespace},\n        re.VERBOSE)\n    del word_punct, letter, nowhitespace\n\n    # This less funky little regex just split on recognized spaces.",
+          "server_acceptance": [
+            "0.79883",
+            "818",
+            "1024",
+            "4.99"
+          ],
+          "server_spec_stats": null
+        },
+        {
+          "name": "he_000",
+          "kind": "fresh",
+          "n_gen": 191,
+          "gen_ms": 20689.749,
+          "tok_s": 9.183291687105532,
+          "prompt_n": 177,
+          "prompt_ms": 2623.094,
+          "wall_s": 23.51,
+          "draft_n": 200,
+          "draft_accepted": 150,
+          "same_as_first_config": true,
+          "first_diff_char": null,
+          "chars": 671,
+          "text": "```python\nfrom typing import List\n\n\ndef has_close_elements(numbers: List[float], threshold: float) -> bool:\n    \"\"\" Check if in given list of numbers, are any two numbers closer to each other than\n    given threshold.\n    >>> has_close_elements([1.0, 2.0, 3.0], 0.5)\n    False\n    >>> has_close_elements([1.0, 2.8, 3.0, 4.0, 5.0, 2.0], 0.3)\n    True\n    \"\"\"\n    # Sort the list to make it easier to check adjacent elements\n    numbers.sort()\n    # Iterate through the sorted list and check the difference between consecutive elements\n    for i in range(len(numbers) - 1):\n        if abs(numbers[i+1] - numbers[i]) < threshold:\n            return True\n    return False\n```",
+          "server_acceptance": [
+            "0.75000",
+            "150",
+            "200",
+            "4.75"
+          ],
+          "server_spec_stats": null
+        },
+        {
+          "name": "he_004",
+          "kind": "fresh",
+          "n_gen": 166,
+          "gen_ms": 18244.365,
+          "tok_s": 9.043888345798825,
+          "prompt_n": 170,
+          "prompt_ms": 2624.05,
+          "wall_s": 20.9,
+          "draft_n": 175,
+          "draft_accepted": 130,
+          "same_as_first_config": true,
+          "first_diff_char": null,
+          "chars": 621,
+          "text": "```python\nfrom typing import List\n\n\ndef mean_absolute_deviation(numbers: List[float]) -> float:\n    \"\"\" For a given list of input numbers, calculate Mean Absolute Deviation\n    around the mean of this dataset.\n    Mean Absolute Deviation is the average absolute difference between each\n    element and a centerpoint (mean in this case):\n    MAD = average | x - x_mean |\n    >>> mean_absolute_deviation([1.0, 2.0, 3.0, 4.0])\n    1.0\n    \"\"\"\n    if not numbers:\n        return 0.0\n    mean = sum(numbers) / len(numbers)\n    absolute_diffs = [abs(x - mean) for x in numbers]\n    return sum(absolute_diffs) / len(numbers)\n```",
+          "server_acceptance": [
+            "0.74286",
+            "130",
+            "175",
+            "4.71"
+          ],
+          "server_spec_stats": null
+        },
+        {
+          "name": "he_008",
+          "kind": "fresh",
+          "n_gen": 152,
+          "gen_ms": 17151.52,
+          "tok_s": 8.80388443706447,
+          "prompt_n": 165,
+          "prompt_ms": 2663.657,
+          "wall_s": 19.84,
+          "draft_n": 165,
+          "draft_accepted": 118,
+          "same_as_first_config": true,
+          "first_diff_char": null,
+          "chars": 555,
+          "text": "```python\nfrom typing import List, Tuple\nfrom functools import reduce\nfrom operator import add, mul\n\n\ndef sum_product(numbers: List[int]) -> Tuple[int, int]:\n    \"\"\" For a given list of integers, return a tuple consisting of a sum and a product of all the integers in a list.\n    Empty sum should be equal to 0 and empty product should be equal to 1.\n    >>> sum_product([])\n    (0, 1)\n    >>> sum_product([1, 2, 3, 4])\n    (10, 24)\n    \"\"\"\n    total_sum = sum(numbers)\n    total_product = reduce(mul, numbers, 1)\n    return (total_sum, total_product)\n```",
+          "server_acceptance": [
+            "0.71515",
+            "118",
+            "165",
+            "4.58"
+          ],
+          "server_spec_stats": null
+        },
+        {
+          "name": "c_ring_buffer",
+          "kind": "think",
+          "n_gen": 768,
+          "gen_ms": 158507.667,
+          "tok_s": 4.838882651651166,
+          "prompt_n": 46,
+          "prompt_ms": 899.072,
+          "wall_s": 159.43,
+          "draft_n": 1520,
+          "draft_accepted": 462,
+          "same_as_first_config": false,
+          "first_diff_char": 925,
+          "chars": 3216,
+          "text": "<think>\nOkay, I need to write a C ring buffer for bytes. Let me think about what a ring buffer is. It's a fixed-size buffer that wraps around when it reaches the end. So, it has a head and a tail pointer, right? The invariant here would be that the buffer has a certain capacity, and the head and tail track the next positions to read and write. Also, the count of elements in the buffer should be maintained.\n\nFirst, the structure. I'll need a struct that holds the buffer data, head, tail, and capacity. Wait, but in C, arrays are fixed size, so maybe the buffer is an array of bytes. The capacity is the size of the array. Then, the head and tail indices. Also, the count of elements. Wait, but maybe the count can be derived from head and tail? Like, if the buffer is not full, count is tail - head. But when it's full, it's capacity. Hmm, but maybe keeping a separate count variable is easier for the functions.\n\nSo the invariant would be that the buffer's head and tail are always within the array bounds, and the count is between 0 and capacity. Also, when the buffer is full, head and tail are equal, but the count is capacity. Wait, but how do we differentiate between empty and full? Because if head equals tail, it could be either. So maybe we need to track the count separately. That way, when count is zero, it's empty, and when count equals capacity, it's full.\n\nSo the struct would have:\n\n- data: a byte array (unsigned char*)\n- capacity: size_t\n- head: size_t\n- tail: size_t\n- count: size_t\n\nWait, but maybe the count can be calculated as (tail - head + capacity) % capacity? Or maybe not. Let me think. If the buffer is not full, then count is tail - head. But when it's full, tail - head would be negative, so adding capacity and modding by capacity gives the correct count. But maybe keeping a separate count variable is better for performance, since we don't have to compute it each time.\n\nSo the invariant is that the count is always between 0 and capacity. Also, the head and tail are always within the array indices. So when pushing, if count is equal to capacity, we return failure. When popping, if count is zero, return failure.\n\nNow, the functions:\n\ninit: initializes the buffer, sets head and tail to 0, count to 0.\n\npush: adds a byte to the buffer. If count == capacity, return failure. Else, data[head] = byte, increment head (mod capacity), increment count.\n\npop: removes a byte from the buffer. If count == 0, return failure. Else, byte = data[tail], increment tail (mod capacity), decrement count.\n\ncount: returns the count.\n\nWait, but when head and tail are equal, if count is zero, it's empty. If count is capacity, it's full. So the invariant is that the count is correct, and head and tail are within the array.\n\nNow, code structure.\n\nFirst, define the struct:\n\ntypedef struct {\n    unsigned char *data;\n    size_t capacity;\n    size_t head;\n    size_t tail;\n    size_t count;\n} ring_buffer;\n\nThen, the init function:\n\nring_buffer* ring_buffer_init(size_t capacity) {\n    ring_buffer *rb = malloc(sizeof(ring_buffer));\n    if (!rb) return NULL;\n    rb->data = malloc(capacity);\n    if (!rb->data) {\n        free(rb);\n        return NULL;\n    }\n    rb->capacity = capacity;\n    rb",
+          "server_acceptance": [
+            "0.30395",
+            "462",
+            "1520",
+            "2.52"
+          ],
+          "server_spec_stats": null
+        },
+        {
+          "name": "cpp_lru",
+          "kind": "think",
+          "n_gen": 768,
+          "gen_ms": 153913.537,
+          "tok_s": 4.983317354340313,
+          "prompt_n": 56,
+          "prompt_ms": 881.108,
+          "wall_s": 154.85,
+          "draft_n": 1476,
+          "draft_accepted": 471,
+          "same_as_first_config": true,
+          "first_diff_char": null,
+          "chars": 3148,
+          "text": "<think>\nOkay, I need to implement an LRU cache in C++17 as a class template LRU<K, V>. The requirements are that get(key) returns std::optional<V> and put(key, value) should both be O(1). The capacity is given in the constructor. Let me think about how to approach this.\n\nFirst, I remember that an LRU cache uses a combination of a hash map and a doubly linked list. The hash map allows O(1) access to the nodes, and the doubly linked list allows O(1) insertion and deletion. So, the idea is to have a hash map that maps keys to nodes in the linked list. When a key is accessed, it's moved to the front of the list (since it's now the most recently used). When the cache is full and a new element is added, the least recently used (which is at the end of the list) is removed.\n\nSo, I need to create a doubly linked list structure. Each node will have a key, value, and pointers to previous and next nodes. Then, the LRU cache class will have a hash map (probably std::unordered_map) that maps keys to pointers to these nodes. Also, we need to track the head and tail of the linked list.\n\nLet me outline the steps:\n\n1. Define a Node structure inside the LRU class. Each node has key, value, prev, next.\n2. The LRU class will have:\n   - A hash map (unordered_map) that maps keys to Node pointers.\n   - A capacity variable.\n   - Pointers to head and tail of the doubly linked list.\n3. For the get operation:\n   - Check if the key exists in the hash map.\n   - If it does, move the corresponding node to the front of the list (since it's now MRU).\n   - Return the value as optional.\n   - If not, return nullopt.\n4. For the put operation:\n   - If the key already exists, update the value and move the node to the front.\n   - If the key doesn't exist, check if the cache is full. If yes, remove the tail node (LRU) from the list and the hash map.\n   - Then add the new node to the front of the list and insert it into the hash map.\n5. Need helper functions to add a node to the front, remove a node from the list, and handle the moving of nodes.\n\nWait, how to handle moving a node to the front? Let's think. Suppose we have a node that's in the middle of the list. To move it to the front, we need to remove it from its current position and add it to the front. So, the steps would be: remove the node from the list, then add it to the front.\n\nAlso, when adding a new node, we add it to the front. When removing the tail, we remove it from the list and delete it from the hash map.\n\nNow, let's think about the data structures. The hash map will store key to Node*, and the linked list nodes will be managed by the LRU class.\n\nImplementing the Node structure as a private struct inside the LRU class makes sense.\n\nNow, for the helper functions:\n\n- add_to_front(Node* node): This function adds the node to the front of the list. If the list is empty, head and tail point to this node. Otherwise, adjust the pointers.\n\n- remove_node(Node* node): Removes the node from the list. If the node is the head, then head moves to next. Similarly for tail. Adjust the prev and next pointers accordingly.\n\nAlso, when moving a node to front, we first remove it from its",
+          "server_acceptance": [
+            "0.31911",
+            "471",
+            "1476",
+            "2.59"
+          ],
+          "server_spec_stats": null
+        },
+        {
+          "name": "explain",
+          "kind": "explain",
+          "n_gen": 256,
+          "gen_ms": 60648.113,
+          "tok_s": 4.204582589403895,
+          "prompt_n": 1692,
+          "prompt_ms": 27531.731,
+          "wall_s": 88.25,
+          "draft_n": 538,
+          "draft_accepted": 146,
+          "same_as_first_config": false,
+          "first_diff_char": 911,
+          "chars": 1186,
+          "text": "### Summary of the Code\n\nThis code defines a `TextWrapper` class that is used to wrap and fill text according to specified formatting rules. The class provides methods to:\n\n- **Wrap** text into lines of a specified maximum width.\n- **Fill** text into a single paragraph with line breaks.\n- **Dedent** and **indent** text to adjust indentation levels.\n- **Shorten** text if it exceeds a maximum number of lines.\n\nKey features include:\n- Handling of tabs, whitespace, and hyphens.\n- Options to control indentation, line breaks, and sentence spacing.\n- Support for replacing whitespace characters and expanding tabs.\n\n---\n\n### Possible Bugs\n\n1. **Incomplete `_split` Method**  \n   The `_split` method is cut off in the provided code (`if self.break_on_hyph...`). This could lead to incorrect splitting of text, especially when handling hyphenated words.\n\n2. **Incorrect Handling of Unicode Whitespace**  \n   While the code uses `_whitespace` to define recognized whitespace characters, it only replaces them with spaces. If the input contains Unicode whitespace (like `\\u00a0`), it may not be handled correctly unless explicitly mapped.\n\n3. **Sentence Ending Regex May Not Handle All Cases",
+          "server_acceptance": [
+            "0.27138",
+            "146",
+            "538",
+            "2.34"
+          ],
+          "server_spec_stats": null
+        }
+      ],
+      "by_kind": {
+        "edit": {
+          "tokens": 2048,
+          "gen_s": 235.3,
+          "tok_s": 8.706,
+          "drafted": 2043,
+          "accepted": 1636
+        },
+        "explain": {
+          "tokens": 256,
+          "gen_s": 60.6,
+          "tok_s": 4.221,
+          "drafted": 538,
+          "accepted": 146
+        },
+        "fresh": {
+          "tokens": 509,
+          "gen_s": 56.1,
+          "tok_s": 9.075,
+          "drafted": 540,
+          "accepted": 398
+        },
+        "think": {
+          "tokens": 1536,
+          "gen_s": 312.4,
+          "tok_s": 4.916,
+          "drafted": 2996,
+          "accepted": 933
+        }
+      },
+      "total_tokens": 4349,
+      "total_gen_s": 664.4,
+      "tok_s": 6.546,
+      "median_row_tok_s": 8.697065596902087,
+      "lossless": false,
+      "memory": {
+        "rss": 1079140352,
+        "uss": 1023037440,
+        "swap": 0,
+        "gtt_used": 7515525120
+      }
+    },
+    {
+      "spec": "-md models/drafts/qwen3-8b-dflash-q4_k_m.gguf -ngld 99 -ctkd q8_0 -ctvd q8_0 --spec-type draft-dflash --spec-draft-n-max 8",
+      "rows": [
+        {
+          "name": "edit0",
+          "kind": "edit",
+          "n_gen": 1024,
+          "gen_ms": 135044.516,
+          "tok_s": 7.575279843277753,
+          "prompt_n": 1719,
+          "prompt_ms": 27954.024,
+          "wall_s": 163.02,
+          "draft_n": 1280,
+          "draft_accepted": 862,
+          "same_as_first_config": true,
+          "first_diff_char": null,
+          "chars": 4094,
+          "text": "```python\n\"\"\"Text wrapping and filling.\n\"\"\"\n\n# Copyright (C) 1999-2001 Gregory P. Ward.\n# Copyright (C) 2002 Python Software Foundation.\n# Written by Greg Ward <gward@python.net>\n\nimport re\n\n__all__ = ['TextWrapper', 'wrap', 'fill', 'dedent', 'indent', 'shorten']\n\n# Hardcode the recognized whitespace characters to the US-ASCII\n# whitespace characters.  The main reason for doing this is that\n# some Unicode spaces (like \\u00a0) are non-breaking whitespaces.\n_whitespace = '\\t\\n\\x0b\\x0c\\r '\n\nclass TextWrapper:\n    \"\"\"\n    Object for wrapping/filling text.  The public interface consists of\n    the wrap() and fill() methods; the other methods are just there for\n    subclasses to override in order to tweak the default behaviour.\n    If you want to completely replace the main wrapping algorithm,\n    you'll probably have to override _wrap_chunks().\n\n    Several instance attributes control various aspects of wrapping:\n      width (default: 70)\n        the maximum width of wrapped lines (unless break_long_words\n        is false)\n      initial_indent (default: \"\")\n        string that will be prepended to the first line of wrapped\n        output.  Counts towards the line's width.\n      subsequent_indent (default: \"\")\n        string that will be prepended to all lines save the first\n        of wrapped output; also counts towards each line's width.\n      expand_tabs (default: true)\n        Expand tabs in input text to spaces before further processing.\n        Each tab will become 0 .. 'tabsize' spaces, depending on its position\n        in its line.  If false, each tab is treated as a single character.\n      tabsize (default: 8)\n        Expand tabs in input text to 0 .. 'tabsize' spaces, unless\n        'expand_tabs' is false.\n      replace_whitespace (default: true)\n        Replace all whitespace characters in the input text by spaces\n        after tab expansion.  Note that if expand_tabs is false and\n        replace_whitespace is true, every tab will be converted to a\n        single space!\n      fix_sentence_endings (default: false)\n        Ensure that sentence-ending punctuation is always followed\n        by two spaces.  Off by default because the algorithm is\n        (unavoidably) imperfect.\n      break_long_words (default: true)\n        Break words longer than 'width'.  If false, those words will not\n        be broken, and some lines might be longer than 'width'.\n      break_on_hyphens (default: true)\n        Allow breaking hyphenated words. If true, wrapping will occur\n        preferably on whitespaces and right after hyphens part of\n        compound words.\n      drop_whitespace (default: true)\n        Drop leading and trailing whitespace from lines.\n      max_lines (default: None)\n        Truncate wrapped lines.\n      placeholder (default: ' [...]')\n        Append to the last line of truncated text.\n    \"\"\"\n\n    unicode_whitespace_trans = dict.fromkeys(map(ord, _whitespace), ord(' '))\n\n    # This funky little regex is just the trick for splitting\n    # text up into word-wrappable chunks.  E.g.\n    #   \"Hello there -- you goof-ball, use the -b option!\"\n    # splits into\n    #   Hello/ /there/ /--/ /you/ /goof-/ball,/ /use/ /the/ /-b/ /option!\n    # (after stripping out empty strings).\n    word_punct = r'[\\w!\"\\'&.,?]'\n    letter = r'[^\\d\\W]'\n    whitespace = r'[%s]' % re.escape(_whitespace)\n    nowhitespace = '[^' + whitespace[1:]\n    wordsep_re = re.compile(r'''\n        ( # any whitespace\n          %(ws)s+\n        | # em-dash between words\n          (?<=%(wp)s) -{2,} (?=\\w)\n        | # word, possibly hyphenated\n          %(nws)s+? (?:\n            # hyphenated word\n              -(?: (?<=%(lt)s{2}-) | (?<=%(lt)s-%(lt)s-))\n              (?= %(lt)s -? %(lt)s)\n            | # end of word\n              (?=%(ws)s|\\z)\n            | # em-dash\n              (?<=%(wp)s) (?=-{2,}\\w)\n            )\n        )''' % {'wp': word_punct, 'lt': letter,\n                'ws': whitespace, 'nws': nowhitespace},\n        re.VERBOSE)\n    del word_punct, letter, nowhitespace\n\n    # This less funky little regex just split on recognized spaces. E.g.\n    #   \"",
+          "server_acceptance": [
+            "0.67344",
+            "862",
+            "1280",
+            "6.39"
+          ],
+          "server_spec_stats": null
+        },
+        {
+          "name": "edit1",
+          "kind": "edit",
+          "n_gen": 1024,
+          "gen_ms": 131935.706,
+          "tok_s": 7.753776676648852,
+          "prompt_n": 1725,
+          "prompt_ms": 27876.772,
+          "wall_s": 160.02,
+          "draft_n": 1258,
+          "draft_accepted": 865,
+          "same_as_first_config": true,
+          "first_diff_char": null,
+          "chars": 4099,
+          "text": "```python\n\"\"\"Text wrapping and filling.\n\"\"\"\n\n# Copyright (C) 1999-2001 Gregory P. Ward.\n# Copyright (C) 2002 Python Software Foundation.\n# Written by Greg Ward <gward@python.net>\n\nimport re\n\nDEFAULT_WIDTH = 70\n\n__all__ = ['TextWrapper', 'wrap', 'fill', 'dedent', 'indent', 'shorten']\n\n# Hardcode the recognized whitespace characters to the US-ASCII\n# whitespace characters.  The main reason for doing this is that\n# some Unicode spaces (like \\u00a0) are non-breaking whitespaces.\n_whitespace = '\\t\\n\\x0b\\x0c\\r '\n\nclass TextWrapper:\n    \"\"\"\n    Object for wrapping/filling text.  The public interface consists of\n    the wrap() and fill() methods; the other methods are just there for\n    subclasses to override in order to tweak the default behaviour.\n    If you want to completely replace the main wrapping algorithm,\n    you'll probably have to override _wrap_chunks().\n\n    Several instance attributes control various aspects of wrapping:\n      width (default: 70)\n        the maximum width of wrapped lines (unless break_long_words\n        is false)\n      initial_indent (default: \"\")\n        string that will be prepended to the first line of wrapped\n        output.  Counts towards the line's width.\n      subsequent_indent (default: \"\")\n        string that will be prepended to all lines save the first\n        of wrapped output; also counts towards each line's width.\n      expand_tabs (default: true)\n        Expand tabs in input text to spaces before further processing.\n        Each tab will become 0 .. 'tabsize' spaces, depending on its position\n        in its line.  If false, each tab is treated as a single character.\n      tabsize (default: 8)\n        Expand tabs in input text to 0 .. 'tabsize' spaces, unless\n        'expand_tabs' is false.\n      replace_whitespace (default: true)\n        Replace all whitespace characters in the input text by spaces\n        after tab expansion.  Note that if expand_tabs is false and\n        replace_whitespace is true, every tab will be converted to a\n        single space!\n      fix_sentence_endings (default: false)\n        Ensure that sentence-ending punctuation is always followed\n        by two spaces.  Off by default because the algorithm is\n        (unavoidably) imperfect.\n      break_long_words (default: true)\n        Break words longer than 'width'.  If false, those words will not\n        be broken, and some lines might be longer than 'width'.\n      break_on_hyphens (default: true)\n        Allow breaking hyphenated words. If true, wrapping will occur\n        preferably on whitespaces and right after hyphens part of\n        compound words.\n      drop_whitespace (default: true)\n        Drop leading and trailing whitespace from lines.\n      max_lines (default: None)\n        Truncate wrapped lines.\n      placeholder (default: ' [...]')\n        Append to the last line of truncated text.\n    \"\"\"\n\n    unicode_whitespace_trans = dict.fromkeys(map(ord, _whitespace), ord(' '))\n\n    # This funky little regex is just the trick for splitting\n    # text up into word-wrappable chunks.  E.g.\n    #   \"Hello there -- you goof-ball, use the -b option!\"\n    # splits into\n    #   Hello/ /there/ /--/ /you/ /goof-/ball,/ /use/ /the/ /-b/ /option!\n    # (after stripping out empty strings).\n    word_punct = r'[\\w!\"\\'&.,?]'\n    letter = r'[^\\d\\W]'\n    whitespace = r'[%s]' % re.escape(_whitespace)\n    nowhitespace = '[^' + whitespace[1:]\n    wordsep_re = re.compile(r'''\n        ( # any whitespace\n          %(ws)s+\n        | # em-dash between words\n          (?<=%(wp)s) -{2,} (?=\\w)\n        | # word, possibly hyphenated\n          %(nws)s+? (?:\n            # hyphenated word\n              -(?: (?<=%(lt)s{2}-) | (?<=%(lt)s-%(lt)s-))\n              (?= %(lt)s -? %(lt)s)\n            | # end of word\n              (?=%(ws)s|\\z)\n            | # em-dash\n              (?<=%(wp)s) (?=-{2,}\\w)\n            )\n        )''' % {'wp': word_punct, 'lt': letter,\n                'ws': whitespace, 'nws': nowhitespace},\n        re.VERBOSE)\n    del word_punct, letter, nowhitespace\n\n    # This less funky little regex just split on recognized spaces.",
+          "server_acceptance": [
+            "0.68760",
+            "865",
+            "1258",
+            "6.47"
+          ],
+          "server_spec_stats": null
+        },
+        {
+          "name": "he_000",
+          "kind": "fresh",
+          "n_gen": 191,
+          "gen_ms": 19165.905,
+          "tok_s": 9.913437429643944,
+          "prompt_n": 177,
+          "prompt_ms": 2671.089,
+          "wall_s": 22.02,
+          "draft_n": 216,
+          "draft_accepted": 163,
+          "same_as_first_config": true,
+          "first_diff_char": null,
+          "chars": 671,
+          "text": "```python\nfrom typing import List\n\n\ndef has_close_elements(numbers: List[float], threshold: float) -> bool:\n    \"\"\" Check if in given list of numbers, are any two numbers closer to each other than\n    given threshold.\n    >>> has_close_elements([1.0, 2.0, 3.0], 0.5)\n    False\n    >>> has_close_elements([1.0, 2.8, 3.0, 4.0, 5.0, 2.0], 0.3)\n    True\n    \"\"\"\n    # Sort the list to make it easier to check adjacent elements\n    numbers.sort()\n    # Iterate through the sorted list and check the difference between consecutive elements\n    for i in range(len(numbers) - 1):\n        if abs(numbers[i+1] - numbers[i]) < threshold:\n            return True\n    return False\n```",
+          "server_acceptance": [
+            "0.75463",
+            "163",
+            "216",
+            "7.04"
+          ],
+          "server_spec_stats": null
+        },
+        {
+          "name": "he_004",
+          "kind": "fresh",
+          "n_gen": 166,
+          "gen_ms": 15601.679,
+          "tok_s": 10.575784824184629,
+          "prompt_n": 170,
+          "prompt_ms": 2627.047,
+          "wall_s": 18.26,
+          "draft_n": 176,
+          "draft_accepted": 143,
+          "same_as_first_config": true,
+          "first_diff_char": null,
+          "chars": 621,
+          "text": "```python\nfrom typing import List\n\n\ndef mean_absolute_deviation(numbers: List[float]) -> float:\n    \"\"\" For a given list of input numbers, calculate Mean Absolute Deviation\n    around the mean of this dataset.\n    Mean Absolute Deviation is the average absolute difference between each\n    element and a centerpoint (mean in this case):\n    MAD = average | x - x_mean |\n    >>> mean_absolute_deviation([1.0, 2.0, 3.0, 4.0])\n    1.0\n    \"\"\"\n    if not numbers:\n        return 0.0\n    mean = sum(numbers) / len(numbers)\n    absolute_diffs = [abs(x - mean) for x in numbers]\n    return sum(absolute_diffs) / len(numbers)\n```",
+          "server_acceptance": [
+            "0.81250",
+            "143",
+            "176",
+            "7.50"
+          ],
+          "server_spec_stats": null
+        },
+        {
+          "name": "he_008",
+          "kind": "fresh",
+          "n_gen": 152,
+          "gen_ms": 17685.283,
+          "tok_s": 8.538172671593664,
+          "prompt_n": 165,
+          "prompt_ms": 2607.385,
+          "wall_s": 20.32,
+          "draft_n": 200,
+          "draft_accepted": 126,
+          "same_as_first_config": true,
+          "first_diff_char": null,
+          "chars": 555,
+          "text": "```python\nfrom typing import List, Tuple\nfrom functools import reduce\nfrom operator import add, mul\n\n\ndef sum_product(numbers: List[int]) -> Tuple[int, int]:\n    \"\"\" For a given list of integers, return a tuple consisting of a sum and a product of all the integers in a list.\n    Empty sum should be equal to 0 and empty product should be equal to 1.\n    >>> sum_product([])\n    (0, 1)\n    >>> sum_product([1, 2, 3, 4])\n    (10, 24)\n    \"\"\"\n    total_sum = sum(numbers)\n    total_product = reduce(mul, numbers, 1)\n    return (total_sum, total_product)\n```",
+          "server_acceptance": [
+            "0.63000",
+            "126",
+            "200",
+            "6.04"
+          ],
+          "server_spec_stats": null
+        },
+        {
+          "name": "c_ring_buffer",
+          "kind": "think",
+          "n_gen": 768,
+          "gen_ms": 246268.331,
+          "tok_s": 3.1144889677268326,
+          "prompt_n": 46,
+          "prompt_ms": 862.196,
+          "wall_s": 247.16,
+          "draft_n": 2750,
+          "draft_accepted": 422,
+          "same_as_first_config": false,
+          "first_diff_char": 226,
+          "chars": 3438,
+          "text": "<think>\nOkay, I need to write a C ring buffer for bytes. Let me think about what a ring buffer is. It's a fixed-size buffer that wraps around when it reaches the end. So, it has a head and a tail pointer, right? The invariant I need to maintain is that the buffer has a certain capacity, and the number of elements in it is tracked. Also, when it's full, pushing should fail, and when empty, popping should fail.\n\nFirst, I'll define a structure. The ring buffer should have a buffer array, head and tail indices, and a count of elements. Wait, maybe the count can be derived from head and tail, but keeping it as a separate variable might be easier for checking full/empty conditions. Let me think: if the buffer is full, then (head + 1) % capacity == tail. But if I have a count variable, then when count == capacity, it's full. So maybe including count is better for simplicity.\n\nSo the structure would be something like:\n\ntypedef struct {\n    uint8_t buffer[capacity];\n    size_t head;\n    size_t tail;\n    size_t count;\n} RingBuffer;\n\nBut wait, the capacity needs to be a parameter. Maybe the RingBuffer struct should have a capacity field. Or perhaps the capacity is fixed when initializing. Hmm. The user probably wants the buffer to be initialized with a specific size. So maybe the struct should have a capacity member, and the buffer array is of that size.\n\nWait, but in C, the array size has to be known at compile time. So if the capacity is variable, we can't have a fixed-size array. So maybe the RingBuffer struct should have a buffer array of size capacity, but how to handle that? Oh, right, in C, you can have a struct with a variable-length array (VLA) if you use a size_t for the capacity. But VLAs are not always supported, or might have stack limitations. Alternatively, the user can pass the buffer array as a parameter when initializing. Hmm.\n\nAlternatively, maybe the RingBuffer struct has a pointer to the buffer, and the capacity. So:\n\ntypedef struct {\n    uint8_t *buffer;\n    size_t capacity;\n    size_t head;\n    size_t tail;\n    size_t count;\n} RingBuffer;\n\nThen, when initializing, the user allocates the buffer array and passes it to the init function. That way, the buffer can be dynamically allocated. That's probably better for flexibility.\n\nSo the init function would take a RingBuffer pointer, and the capacity. Then, allocate the buffer array of size capacity. But wait, in C, you can't have a struct with a pointer to an array unless you allocate it. So the init function would need to allocate memory for the buffer.\n\nWait, but maybe the user can pass the buffer array as a parameter. Let me think. For example, the init function could take a RingBuffer pointer, a buffer array, and the capacity. Then, the buffer is assigned to the struct's buffer pointer. But then, the user has to manage the memory. Alternatively, the init function can allocate the buffer internally.\n\nBut for simplicity, maybe the Ring buffer struct has a buffer array of fixed size. Wait, but the capacity can vary. So perhaps the RingBuffer struct is defined with a buffer array of size MAX_CAPACITY, but that's not flexible. So maybe the best approach is to have the buffer as a pointer, and the capacity as a member. Then, the init function allocates the buffer.\n\nSo, the steps:\n\n1. Define the RingBuffer struct with buffer, capacity, head, tail, count.\n\n2. The init function initializes the buffer, sets head and tail to ",
+          "server_acceptance": [
+            "0.15345",
+            "422",
+            "2750",
+            "2.22"
+          ],
+          "server_spec_stats": null
+        },
+        {
+          "name": "cpp_lru",
+          "kind": "think",
+          "n_gen": 768,
+          "gen_ms": 192171.98,
+          "tok_s": 3.9912166175318586,
+          "prompt_n": 56,
+          "prompt_ms": 881.52,
+          "wall_s": 193.11,
+          "draft_n": 2145,
+          "draft_accepted": 498,
+          "same_as_first_config": false,
+          "first_diff_char": 337,
+          "chars": 3136,
+          "text": "<think>\nOkay, I need to implement an LRU cache in C++17 as a class template LRU<K, V>. The requirements are that get(key) returns std::optional<V> and put(key, value) should both be O(1). The capacity is given in the constructor. Let me think about how to approach this.\n\nFirst, I remember that an LRU cache uses a combination of a hash table and a doubly linked list. The hash table allows O(1) access to check if a key exists and get its value. The doubly linked list keeps track of the order of usage, with the most recently used (MRU) at the front and the least recently used (LRU) at the back. When the cache is full and a new element is added, the LRU element is removed.\n\nSo, for the data structures, I'll need:\n\n1. A hash map (unordered_map) that maps keys to nodes in the linked list. This allows O(1) access to the node for a given key.\n2. A doubly linked list to maintain the order of elements. Each node will contain the key and value, and pointers to previous and next nodes.\n\nLet me outline the steps:\n\n- The class LRU<K, V> will have a constructor that takes the capacity.\n- The hash map (let's call it cache) will store key to node pointers.\n- The doubly linked list will have a head and tail pointer. The head is the MRU, tail is the LRU.\n- For get(key): Check if the key exists in the cache. If it does, move the corresponding node to the front of the list (since it's now MRU), and return the value. If not, return std::nullopt.\n- For put(key, value): If the key exists, update the value and move the node to the front. If not, check if the cache is full. If full, remove the tail node (LRU) from the list and the cache. Then add the new node to the front of the list and the cache.\n\nNow, I need to implement the doubly linked list operations. Let's define a Node struct inside the LRU class. Each Node has key, value, prev, next.\n\nThe linked list operations needed are:\n\n- Adding a node to the front.\n- Removing a node from the list.\n- Moving a node to the front (which involves removing it from its current position and adding to front).\n\nLet me think about the helper functions. Maybe functions like move_to_front(node), remove_node(node), and add_to_front(node).\n\nAlso, when the cache is full, we need to remove the LRU node (tail) from the list and the hash map.\n\nNow, for the constructor, initialize the capacity, the hash map, and the head and tail pointers. Initially, the list is empty.\n\nLet me sketch the class structure:\n\ntemplate <typename K, typename V>\nclass LRU {\nprivate:\n    struct Node {\n        K key;\n        V value;\n        Node* prev;\n        Node* next;\n        Node(K k, V v) : key(k), value(v), prev(nullptr), next(nullptr) {}\n    };\n\n    std::unordered_map<K, Node*> cache;\n    Node* head;\n    Node* tail;\n    size_t capacity;\n\npublic:\n    LRU(size_t cap) : capacity(cap), head(nullptr), tail(nullptr) {}\n\n    std::optional<V> get(K key) {\n        // Check if key exists\n        if (cache.find(key) != cache.end()) {\n            Node* node = cache[key];\n            // Move to front\n            move_to_front(node);\n            return node->value;\n        }\n        return std::nullopt;\n   ",
+          "server_acceptance": [
+            "0.23217",
+            "498",
+            "2145",
+            "2.85"
+          ],
+          "server_spec_stats": null
+        },
+        {
+          "name": "explain",
+          "kind": "explain",
+          "n_gen": 256,
+          "gen_ms": 84847.121,
+          "tok_s": 3.005405451529699,
+          "prompt_n": 1692,
+          "prompt_ms": 27651.66,
+          "wall_s": 112.56,
+          "draft_n": 836,
+          "draft_accepted": 150,
+          "same_as_first_config": false,
+          "first_diff_char": 23,
+          "chars": 1187,
+          "text": "### Summary of the Code:\nThis code defines a `TextWrapper` class that wraps and fills text according to specified formatting rules. It allows customization of line width, indentation, tab expansion, whitespace handling, and more. The class provides methods like `wrap()` and `fill()` to generate wrapped text, and supports features like sentence-ending punctuation spacing and truncation with placeholders.\n\n---\n\n### Possible Bugs:\n\n1. **Incomplete `_split` Method**:\n   - The `_split` method is cut off in the provided code (`if self.break_on_hyph...`). This could lead to incorrect splitting of text, especially for hyphenated words.\n\n2. **Incorrect Handling of Unicode Whitespace**:\n   - The `_whitespace` variable only includes ASCII whitespace characters. If the input contains Unicode whitespace (e.g., `\\u00a0`), it may not be properly handled unless explicitly converted.\n\n3. **`_munge_whitespace` Could Lose Leading/Trailing Whitespace**:\n   - If `drop_whitespace` is `True`, leading/trailing whitespace is removed. However, if `replace_whitespace` is `True`, it may convert all whitespace to spaces, which could affect the original structure.\n\n4. **`fix_sentence_endings` Might",
+          "server_acceptance": [
+            "0.17943",
+            "150",
+            "836",
+            "2.43"
+          ],
+          "server_spec_stats": null
+        }
+      ],
+      "by_kind": {
+        "edit": {
+          "tokens": 2048,
+          "gen_s": 267.0,
+          "tok_s": 7.671,
+          "drafted": 2538,
+          "accepted": 1727
+        },
+        "explain": {
+          "tokens": 256,
+          "gen_s": 84.8,
+          "tok_s": 3.017,
+          "drafted": 836,
+          "accepted": 150
+        },
+        "fresh": {
+          "tokens": 509,
+          "gen_s": 52.5,
+          "tok_s": 9.704,
+          "drafted": 592,
+          "accepted": 432
+        },
+        "think": {
+          "tokens": 1536,
+          "gen_s": 438.4,
+          "tok_s": 3.503,
+          "drafted": 4895,
+          "accepted": 920
+        }
+      },
+      "total_tokens": 4349,
+      "total_gen_s": 842.7,
+      "tok_s": 5.161,
+      "median_row_tok_s": 7.664528259963302,
+      "lossless": false,
+      "memory": {
+        "rss": 1087184896,
+        "uss": 1053634560,
+        "swap": 0,
+        "gtt_used": 7520952320
+      }
+    },
+    {
+      "spec": "-md models/drafts/qwen3-8b-dflash-q8_0.gguf -ngld 99 -ctkd q8_0 -ctvd q8_0 --spec-type draft-dflash --spec-draft-n-max 5",
+      "rows": [
+        {
+          "name": "edit0",
+          "kind": "edit",
+          "n_gen": 1024,
+          "gen_ms": 114102.31,
+          "tok_s": 8.965637943701578,
+          "prompt_n": 1719,
+          "prompt_ms": 28024.844,
+          "wall_s": 142.14,
+          "draft_n": 1009,
+          "draft_accepted": 821,
+          "same_as_first_config": true,
+          "first_diff_char": null,
+          "chars": 4094,
+          "text": "```python\n\"\"\"Text wrapping and filling.\n\"\"\"\n\n# Copyright (C) 1999-2001 Gregory P. Ward.\n# Copyright (C) 2002 Python Software Foundation.\n# Written by Greg Ward <gward@python.net>\n\nimport re\n\n__all__ = ['TextWrapper', 'wrap', 'fill', 'dedent', 'indent', 'shorten']\n\n# Hardcode the recognized whitespace characters to the US-ASCII\n# whitespace characters.  The main reason for doing this is that\n# some Unicode spaces (like \\u00a0) are non-breaking whitespaces.\n_whitespace = '\\t\\n\\x0b\\x0c\\r '\n\nclass TextWrapper:\n    \"\"\"\n    Object for wrapping/filling text.  The public interface consists of\n    the wrap() and fill() methods; the other methods are just there for\n    subclasses to override in order to tweak the default behaviour.\n    If you want to completely replace the main wrapping algorithm,\n    you'll probably have to override _wrap_chunks().\n\n    Several instance attributes control various aspects of wrapping:\n      width (default: 70)\n        the maximum width of wrapped lines (unless break_long_words\n        is false)\n      initial_indent (default: \"\")\n        string that will be prepended to the first line of wrapped\n        output.  Counts towards the line's width.\n      subsequent_indent (default: \"\")\n        string that will be prepended to all lines save the first\n        of wrapped output; also counts towards each line's width.\n      expand_tabs (default: true)\n        Expand tabs in input text to spaces before further processing.\n        Each tab will become 0 .. 'tabsize' spaces, depending on its position\n        in its line.  If false, each tab is treated as a single character.\n      tabsize (default: 8)\n        Expand tabs in input text to 0 .. 'tabsize' spaces, unless\n        'expand_tabs' is false.\n      replace_whitespace (default: true)\n        Replace all whitespace characters in the input text by spaces\n        after tab expansion.  Note that if expand_tabs is false and\n        replace_whitespace is true, every tab will be converted to a\n        single space!\n      fix_sentence_endings (default: false)\n        Ensure that sentence-ending punctuation is always followed\n        by two spaces.  Off by default because the algorithm is\n        (unavoidably) imperfect.\n      break_long_words (default: true)\n        Break words longer than 'width'.  If false, those words will not\n        be broken, and some lines might be longer than 'width'.\n      break_on_hyphens (default: true)\n        Allow breaking hyphenated words. If true, wrapping will occur\n        preferably on whitespaces and right after hyphens part of\n        compound words.\n      drop_whitespace (default: true)\n        Drop leading and trailing whitespace from lines.\n      max_lines (default: None)\n        Truncate wrapped lines.\n      placeholder (default: ' [...]')\n        Append to the last line of truncated text.\n    \"\"\"\n\n    unicode_whitespace_trans = dict.fromkeys(map(ord, _whitespace), ord(' '))\n\n    # This funky little regex is just the trick for splitting\n    # text up into word-wrappable chunks.  E.g.\n    #   \"Hello there -- you goof-ball, use the -b option!\"\n    # splits into\n    #   Hello/ /there/ /--/ /you/ /goof-/ball,/ /use/ /the/ /-b/ /option!\n    # (after stripping out empty strings).\n    word_punct = r'[\\w!\"\\'&.,?]'\n    letter = r'[^\\d\\W]'\n    whitespace = r'[%s]' % re.escape(_whitespace)\n    nowhitespace = '[^' + whitespace[1:]\n    wordsep_re = re.compile(r'''\n        ( # any whitespace\n          %(ws)s+\n        | # em-dash between words\n          (?<=%(wp)s) -{2,} (?=\\w)\n        | # word, possibly hyphenated\n          %(nws)s+? (?:\n            # hyphenated word\n              -(?: (?<=%(lt)s{2}-) | (?<=%(lt)s-%(lt)s-))\n              (?= %(lt)s -? %(lt)s)\n            | # end of word\n              (?=%(ws)s|\\z)\n            | # em-dash\n              (?<=%(wp)s) (?=-{2,}\\w)\n            )\n        )''' % {'wp': word_punct, 'lt': letter,\n                'ws': whitespace, 'nws': nowhitespace},\n        re.VERBOSE)\n    del word_punct, letter, nowhitespace\n\n    # This less funky little regex just split on recognized spaces. E.g.\n    #   \"",
+          "server_acceptance": [
+            "0.81368",
+            "821",
+            "1009",
+            "5.06"
+          ],
+          "server_spec_stats": null
+        },
+        {
+          "name": "edit1",
+          "kind": "edit",
+          "n_gen": 1024,
+          "gen_ms": 115315.828,
+          "tok_s": 8.871288683804966,
+          "prompt_n": 1725,
+          "prompt_ms": 27952.081,
+          "wall_s": 143.47,
+          "draft_n": 1019,
+          "draft_accepted": 819,
+          "same_as_first_config": true,
+          "first_diff_char": null,
+          "chars": 4099,
+          "text": "```python\n\"\"\"Text wrapping and filling.\n\"\"\"\n\n# Copyright (C) 1999-2001 Gregory P. Ward.\n# Copyright (C) 2002 Python Software Foundation.\n# Written by Greg Ward <gward@python.net>\n\nimport re\n\nDEFAULT_WIDTH = 70\n\n__all__ = ['TextWrapper', 'wrap', 'fill', 'dedent', 'indent', 'shorten']\n\n# Hardcode the recognized whitespace characters to the US-ASCII\n# whitespace characters.  The main reason for doing this is that\n# some Unicode spaces (like \\u00a0) are non-breaking whitespaces.\n_whitespace = '\\t\\n\\x0b\\x0c\\r '\n\nclass TextWrapper:\n    \"\"\"\n    Object for wrapping/filling text.  The public interface consists of\n    the wrap() and fill() methods; the other methods are just there for\n    subclasses to override in order to tweak the default behaviour.\n    If you want to completely replace the main wrapping algorithm,\n    you'll probably have to override _wrap_chunks().\n\n    Several instance attributes control various aspects of wrapping:\n      width (default: 70)\n        the maximum width of wrapped lines (unless break_long_words\n        is false)\n      initial_indent (default: \"\")\n        string that will be prepended to the first line of wrapped\n        output.  Counts towards the line's width.\n      subsequent_indent (default: \"\")\n        string that will be prepended to all lines save the first\n        of wrapped output; also counts towards each line's width.\n      expand_tabs (default: true)\n        Expand tabs in input text to spaces before further processing.\n        Each tab will become 0 .. 'tabsize' spaces, depending on its position\n        in its line.  If false, each tab is treated as a single character.\n      tabsize (default: 8)\n        Expand tabs in input text to 0 .. 'tabsize' spaces, unless\n        'expand_tabs' is false.\n      replace_whitespace (default: true)\n        Replace all whitespace characters in the input text by spaces\n        after tab expansion.  Note that if expand_tabs is false and\n        replace_whitespace is true, every tab will be converted to a\n        single space!\n      fix_sentence_endings (default: false)\n        Ensure that sentence-ending punctuation is always followed\n        by two spaces.  Off by default because the algorithm is\n        (unavoidably) imperfect.\n      break_long_words (default: true)\n        Break words longer than 'width'.  If false, those words will not\n        be broken, and some lines might be longer than 'width'.\n      break_on_hyphens (default: true)\n        Allow breaking hyphenated words. If true, wrapping will occur\n        preferably on whitespaces and right after hyphens part of\n        compound words.\n      drop_whitespace (default: true)\n        Drop leading and trailing whitespace from lines.\n      max_lines (default: None)\n        Truncate wrapped lines.\n      placeholder (default: ' [...]')\n        Append to the last line of truncated text.\n    \"\"\"\n\n    unicode_whitespace_trans = dict.fromkeys(map(ord, _whitespace), ord(' '))\n\n    # This funky little regex is just the trick for splitting\n    # text up into word-wrappable chunks.  E.g.\n    #   \"Hello there -- you goof-ball, use the -b option!\"\n    # splits into\n    #   Hello/ /there/ /--/ /you/ /goof-/ball,/ /use/ /the/ /-b/ /option!\n    # (after stripping out empty strings).\n    word_punct = r'[\\w!\"\\'&.,?]'\n    letter = r'[^\\d\\W]'\n    whitespace = r'[%s]' % re.escape(_whitespace)\n    nowhitespace = '[^' + whitespace[1:]\n    wordsep_re = re.compile(r'''\n        ( # any whitespace\n          %(ws)s+\n        | # em-dash between words\n          (?<=%(wp)s) -{2,} (?=\\w)\n        | # word, possibly hyphenated\n          %(nws)s+? (?:\n            # hyphenated word\n              -(?: (?<=%(lt)s{2}-) | (?<=%(lt)s-%(lt)s-))\n              (?= %(lt)s -? %(lt)s)\n            | # end of word\n              (?=%(ws)s|\\z)\n            | # em-dash\n              (?<=%(wp)s) (?=-{2,}\\w)\n            )\n        )''' % {'wp': word_punct, 'lt': letter,\n                'ws': whitespace, 'nws': nowhitespace},\n        re.VERBOSE)\n    del word_punct, letter, nowhitespace\n\n    # This less funky little regex just split on recognized spaces.",
+          "server_acceptance": [
+            "0.80373",
+            "819",
+            "1019",
+            "5.01"
+          ],
+          "server_spec_stats": null
+        },
+        {
+          "name": "he_000",
+          "kind": "fresh",
+          "n_gen": 191,
+          "gen_ms": 20380.677,
+          "tok_s": 9.322555869954664,
+          "prompt_n": 177,
+          "prompt_ms": 2674.742,
+          "wall_s": 23.23,
+          "draft_n": 200,
+          "draft_accepted": 150,
+          "same_as_first_config": true,
+          "first_diff_char": null,
+          "chars": 671,
+          "text": "```python\nfrom typing import List\n\n\ndef has_close_elements(numbers: List[float], threshold: float) -> bool:\n    \"\"\" Check if in given list of numbers, are any two numbers closer to each other than\n    given threshold.\n    >>> has_close_elements([1.0, 2.0, 3.0], 0.5)\n    False\n    >>> has_close_elements([1.0, 2.8, 3.0, 4.0, 5.0, 2.0], 0.3)\n    True\n    \"\"\"\n    # Sort the list to make it easier to check adjacent elements\n    numbers.sort()\n    # Iterate through the sorted list and check the difference between consecutive elements\n    for i in range(len(numbers) - 1):\n        if abs(numbers[i+1] - numbers[i]) < threshold:\n            return True\n    return False\n```",
+          "server_acceptance": [
+            "0.75000",
+            "150",
+            "200",
+            "4.75"
+          ],
+          "server_spec_stats": null
+        },
+        {
+          "name": "he_004",
+          "kind": "fresh",
+          "n_gen": 166,
+          "gen_ms": 16788.372,
+          "tok_s": 9.82823111139067,
+          "prompt_n": 170,
+          "prompt_ms": 2629.68,
+          "wall_s": 19.45,
+          "draft_n": 165,
+          "draft_accepted": 132,
+          "same_as_first_config": true,
+          "first_diff_char": null,
+          "chars": 621,
+          "text": "```python\nfrom typing import List\n\n\ndef mean_absolute_deviation(numbers: List[float]) -> float:\n    \"\"\" For a given list of input numbers, calculate Mean Absolute Deviation\n    around the mean of this dataset.\n    Mean Absolute Deviation is the average absolute difference between each\n    element and a centerpoint (mean in this case):\n    MAD = average | x - x_mean |\n    >>> mean_absolute_deviation([1.0, 2.0, 3.0, 4.0])\n    1.0\n    \"\"\"\n    if not numbers:\n        return 0.0\n    mean = sum(numbers) / len(numbers)\n    absolute_diffs = [abs(x - mean) for x in numbers]\n    return sum(absolute_diffs) / len(numbers)\n```",
+          "server_acceptance": [
+            "0.80000",
+            "132",
+            "165",
+            "5.00"
+          ],
+          "server_spec_stats": null
+        },
+        {
+          "name": "he_008",
+          "kind": "fresh",
+          "n_gen": 152,
+          "gen_ms": 16749.793,
+          "tok_s": 9.01503678284263,
+          "prompt_n": 165,
+          "prompt_ms": 2621.726,
+          "wall_s": 19.4,
+          "draft_n": 165,
+          "draft_accepted": 118,
+          "same_as_first_config": true,
+          "first_diff_char": null,
+          "chars": 555,
+          "text": "```python\nfrom typing import List, Tuple\nfrom functools import reduce\nfrom operator import add, mul\n\n\ndef sum_product(numbers: List[int]) -> Tuple[int, int]:\n    \"\"\" For a given list of integers, return a tuple consisting of a sum and a product of all the integers in a list.\n    Empty sum should be equal to 0 and empty product should be equal to 1.\n    >>> sum_product([])\n    (0, 1)\n    >>> sum_product([1, 2, 3, 4])\n    (10, 24)\n    \"\"\"\n    total_sum = sum(numbers)\n    total_product = reduce(mul, numbers, 1)\n    return (total_sum, total_product)\n```",
+          "server_acceptance": [
+            "0.71515",
+            "118",
+            "165",
+            "4.58"
+          ],
+          "server_spec_stats": null
+        },
+        {
+          "name": "c_ring_buffer",
+          "kind": "think",
+          "n_gen": 768,
+          "gen_ms": 159363.969,
+          "tok_s": 4.812882138998432,
+          "prompt_n": 46,
+          "prompt_ms": 864.241,
+          "wall_s": 160.25,
+          "draft_n": 1560,
+          "draft_accepted": 454,
+          "same_as_first_config": false,
+          "first_diff_char": 925,
+          "chars": 3216,
+          "text": "<think>\nOkay, I need to write a C ring buffer for bytes. Let me think about what a ring buffer is. It's a fixed-size buffer that wraps around when it reaches the end. So, it has a head and a tail pointer, right? The invariant here would be that the buffer has a certain capacity, and the head and tail track the next positions to read and write. Also, the count of elements in the buffer should be maintained.\n\nFirst, the structure. I'll need a struct that holds the buffer data, head, tail, and capacity. Wait, but in C, arrays are fixed size, so maybe the buffer is an array of bytes. The capacity is the size of the array. Then, the head and tail indices. Also, the count of elements. Wait, but maybe the count can be derived from head and tail? Like, if the buffer is not full, count is tail - head. But when it's full, it's capacity. Hmm, but maybe keeping a separate count variable is easier for the functions.\n\nSo the invariant would be that the buffer's head and tail are always within the array bounds, and the count is between 0 and capacity. Also, when the buffer is full, head and tail are equal, but the count is capacity. Wait, but how do we differentiate between empty and full? Because if head equals tail, it could be either. So maybe we need to track the count separately. That way, when count is zero, it's empty, and when count equals capacity, it's full.\n\nSo the struct would have:\n\n- data: a byte array (unsigned char*)\n- capacity: size_t\n- head: size_t\n- tail: size_t\n- count: size_t\n\nWait, but maybe the count can be calculated as (tail - head + capacity) % capacity? Or maybe not. Let me think. If the buffer is not full, then count is tail - head. But when it's full, tail - head would be negative, so adding capacity and modding by capacity gives the correct count. But maybe keeping a separate count variable is better for performance, since we don't have to compute it each time.\n\nSo the invariant is that the count is always between 0 and capacity. Also, the head and tail are always within the array indices. So when pushing, if count is equal to capacity, we return failure. When popping, if count is zero, return failure.\n\nNow, the functions:\n\ninit: initializes the buffer, sets head and tail to 0, count to 0.\n\npush: adds a byte to the buffer. If count == capacity, return failure. Else, data[head] = byte, increment head (mod capacity), increment count.\n\npop: removes a byte from the buffer. If count == 0, return failure. Else, byte = data[tail], increment tail (mod capacity), decrement count.\n\ncount: returns the count.\n\nWait, but when head and tail are equal, if count is zero, it's empty. If count is capacity, it's full. So the invariant is that the count is correct, and head and tail are within the array.\n\nNow, code structure.\n\nFirst, define the struct:\n\ntypedef struct {\n    unsigned char *data;\n    size_t capacity;\n    size_t head;\n    size_t tail;\n    size_t count;\n} ring_buffer;\n\nThen, the init function:\n\nring_buffer* ring_buffer_init(size_t capacity) {\n    ring_buffer *rb = malloc(sizeof(ring_buffer));\n    if (!rb) return NULL;\n    rb->data = malloc(capacity);\n    if (!rb->data) {\n        free(rb);\n        return NULL;\n    }\n    rb->capacity = capacity;\n    rb",
+          "server_acceptance": [
+            "0.29103",
+            "454",
+            "1560",
+            "2.46"
+          ],
+          "server_spec_stats": null
+        },
+        {
+          "name": "cpp_lru",
+          "kind": "think",
+          "n_gen": 768,
+          "gen_ms": 148082.121,
+          "tok_s": 5.179558442440191,
+          "prompt_n": 56,
+          "prompt_ms": 881.873,
+          "wall_s": 149.02,
+          "draft_n": 1446,
+          "draft_accepted": 477,
+          "same_as_first_config": true,
+          "first_diff_char": null,
+          "chars": 3148,
+          "text": "<think>\nOkay, I need to implement an LRU cache in C++17 as a class template LRU<K, V>. The requirements are that get(key) returns std::optional<V> and put(key, value) should both be O(1). The capacity is given in the constructor. Let me think about how to approach this.\n\nFirst, I remember that an LRU cache uses a combination of a hash map and a doubly linked list. The hash map allows O(1) access to the nodes, and the doubly linked list allows O(1) insertion and deletion. So, the idea is to have a hash map that maps keys to nodes in the linked list. When a key is accessed, it's moved to the front of the list (since it's now the most recently used). When the cache is full and a new element is added, the least recently used (which is at the end of the list) is removed.\n\nSo, I need to create a doubly linked list structure. Each node will have a key, value, and pointers to previous and next nodes. Then, the LRU cache class will have a hash map (probably std::unordered_map) that maps keys to pointers to these nodes. Also, we need to track the head and tail of the linked list.\n\nLet me outline the steps:\n\n1. Define a Node structure inside the LRU class. Each node has key, value, prev, next.\n2. The LRU class will have:\n   - A hash map (unordered_map) that maps keys to Node pointers.\n   - A capacity variable.\n   - Pointers to head and tail of the doubly linked list.\n3. For the get operation:\n   - Check if the key exists in the hash map.\n   - If it does, move the corresponding node to the front of the list (since it's now MRU).\n   - Return the value as optional.\n   - If not, return nullopt.\n4. For the put operation:\n   - If the key already exists, update the value and move the node to the front.\n   - If the key doesn't exist, check if the cache is full. If yes, remove the tail node (LRU) from the list and the hash map.\n   - Then add the new node to the front of the list and insert it into the hash map.\n5. Need helper functions to add a node to the front, remove a node from the list, and handle the moving of nodes.\n\nWait, how to handle moving a node to the front? Let's think. Suppose we have a node that's in the middle of the list. To move it to the front, we need to remove it from its current position and add it to the front. So, the steps would be: remove the node from the list, then add it to the front.\n\nAlso, when adding a new node, we add it to the front. When removing the tail, we remove it from the list and delete it from the hash map.\n\nNow, let's think about the data structures. The hash map will store key to Node*, and the linked list nodes will be managed by the LRU class.\n\nImplementing the Node structure as a private struct inside the LRU class makes sense.\n\nNow, for the helper functions:\n\n- add_to_front(Node* node): This function adds the node to the front of the list. If the list is empty, head and tail point to this node. Otherwise, adjust the pointers.\n\n- remove_node(Node* node): Removes the node from the list. If the node is the head, then head moves to next. Similarly for tail. Adjust the prev and next pointers accordingly.\n\nAlso, when moving a node to front, we first remove it from its",
+          "server_acceptance": [
+            "0.32988",
+            "477",
+            "1446",
+            "2.64"
+          ],
+          "server_spec_stats": null
+        },
+        {
+          "name": "explain",
+          "kind": "explain",
+          "n_gen": 256,
+          "gen_ms": 61044.809,
+          "tok_s": 4.17725936369135,
+          "prompt_n": 1692,
+          "prompt_ms": 27680.096,
+          "wall_s": 88.79,
+          "draft_n": 548,
+          "draft_accepted": 143,
+          "same_as_first_config": false,
+          "first_diff_char": 911,
+          "chars": 1186,
+          "text": "### Summary of the Code\n\nThis code defines a `TextWrapper` class that is used to wrap and fill text according to specified formatting rules. The class provides methods to:\n\n- **Wrap** text into lines of a specified maximum width.\n- **Fill** text into a single paragraph with line breaks.\n- **Dedent** and **indent** text to adjust indentation levels.\n- **Shorten** text if it exceeds a maximum number of lines.\n\nKey features include:\n- Handling of tabs, whitespace, and hyphens.\n- Options to control indentation, line breaks, and sentence spacing.\n- Support for replacing whitespace characters and expanding tabs.\n\n---\n\n### Possible Bugs\n\n1. **Incomplete `_split` Method**  \n   The `_split` method is cut off in the provided code (`if self.break_on_hyph...`). This could lead to incorrect splitting of text, especially when handling hyphenated words.\n\n2. **Incorrect Handling of Unicode Whitespace**  \n   While the code uses `_whitespace` to define recognized whitespace characters, it only replaces them with spaces. If the input contains Unicode whitespace (like `\\u00a0`), it may not be handled correctly unless explicitly mapped.\n\n3. **Sentence Ending Regex May Not Handle All Cases",
+          "server_acceptance": [
+            "0.26095",
+            "143",
+            "548",
+            "2.29"
+          ],
+          "server_spec_stats": null
+        }
+      ],
+      "by_kind": {
+        "edit": {
+          "tokens": 2048,
+          "gen_s": 229.4,
+          "tok_s": 8.927,
+          "drafted": 2028,
+          "accepted": 1640
+        },
+        "explain": {
+          "tokens": 256,
+          "gen_s": 61.0,
+          "tok_s": 4.194,
+          "drafted": 548,
+          "accepted": 143
+        },
+        "fresh": {
+          "tokens": 509,
+          "gen_s": 53.9,
+          "tok_s": 9.44,
+          "drafted": 530,
+          "accepted": 400
+        },
+        "think": {
+          "tokens": 1536,
+          "gen_s": 307.4,
+          "tok_s": 4.996,
+          "drafted": 3006,
+          "accepted": 931
+        }
+      },
+      "total_tokens": 4349,
+      "total_gen_s": 651.8,
+      "tok_s": 6.672,
+      "median_row_tok_s": 8.918463313753271,
+      "lossless": false,
+      "memory": {
+        "rss": 1078747136,
+        "uss": 1045233664,
+        "swap": 0,
+        "gtt_used": 7945113600
+      }
+    }
+  ]
+}

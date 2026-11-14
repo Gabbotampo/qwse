@@ -1,0 +1,44 @@
+From 1b02d452438eebdbc03376a7d7aea93ad5402b0f Mon Sep 17 00:00:00 2001
+From: Gabbotampo <173694085+Gabbotampo@users.noreply.github.com>
+Date: Mon, 9 Nov 2026 22:32:17 +0100
+Subject: [PATCH 4/6] qwse-hidden: record the next 3 tokens per mark
+
+---
+ tools/qwse-hidden/qwse-hidden.cpp | 10 ++++++----
+ 1 file changed, 6 insertions(+), 4 deletions(-)
+
+diff --git a/tools/qwse-hidden/qwse-hidden.cpp b/tools/qwse-hidden/qwse-hidden.cpp
+index 6c1925f2b..a4da605e4 100644
+--- a/tools/qwse-hidden/qwse-hidden.cpp
++++ b/tools/qwse-hidden/qwse-hidden.cpp
+@@ -3,8 +3,8 @@
+ // usage: llama-qwse-hidden -m model.gguf -ngl 99 -c 16384 -b 512 -ub 512 -f input.txt -o out.hid
+ //        [--parse-special]   (env QWSE_MARK_IDS="271,198": capture only positions whose token is in the set;
+ //                             unset: capture every position)
+-// Output (little endian): "QWSEHID1", int32 n_marks, int32 n_layers_captured, int32 n_embd, int32 n_tokens,
+-//   int32 positions[n_marks], int32 token_at[n_marks], int32 next_token[n_marks] (-1 at the end),
++// Output (little endian): "QWSEHID2", int32 n_marks, int32 n_layers_captured, int32 n_embd, int32 n_tokens,
++//   int32 positions[n_marks], int32 token_at[n_marks], int32 next_tokens[n_marks][3] (-1 past the end),
+ //   float16 data[n_marks][n_layers_captured][n_embd]
+ // The state at position p is the residual AFTER layer l for token p, i.e. what predicts token p+1.
+ // The last layer is skipped: with only the final token marked as output its l_out has 1 row.
+@@ -124,12 +124,14 @@ int main(int argc, char ** argv) {
+ 
+     std::ofstream out(params.out_file, std::ios::binary);
+     const int32_t hdr[4] = {(int32_t) st.mark_pos.size(), st.n_layers, st.n_embd, n_tok};
+-    out.write("QWSEHID1", 8);
++    out.write("QWSEHID2", 8);
+     out.write((const char *) hdr, sizeof(hdr));
+     std::vector<int32_t> pos(st.mark_pos.begin(), st.mark_pos.end()), at, next;
+     for (int p : st.mark_pos) {
+         at.push_back(tokens[p]);
+-        next.push_back(p + 1 < n_tok ? tokens[p + 1] : -1);
++        for (int k = 1; k <= 3; ++k) {
++            next.push_back(p + k < n_tok ? tokens[p + k] : -1);
++        }
+     }
+     out.write((const char *) pos.data(), pos.size() * 4);
+     out.write((const char *) at.data(), at.size() * 4);
+-- 
+2.56.1
+

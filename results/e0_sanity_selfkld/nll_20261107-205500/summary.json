@@ -1,0 +1,86 @@
+{
+  "tag": "e0_sanity_selfkld",
+  "model": "models/working/qwen3-8b-uncensored-Q4_K_M.gguf",
+  "set": "nll-v1",
+  "settings": [
+    "-c",
+    "1024",
+    "-b",
+    "1024",
+    "--chunks",
+    "8",
+    "-ngl",
+    "99",
+    "-fa",
+    "on"
+  ],
+  "make_base": false,
+  "corpora": {
+    "code_python": {
+      "seconds": 128.8,
+      "mean_ppl_q": {
+        "value": 3.585993,
+        "err": 0.161146
+      },
+      "mean_ppl_base": {
+        "value": 3.497434,
+        "err": 0.147255
+      },
+      "ln_ppl_ratio": {
+        "value": 0.025006,
+        "err": 0.008085
+      },
+      "kld_mean": {
+        "value": -3e-06,
+        "err": 0.0
+      },
+      "kld_p99": 4e-06,
+      "kld_max": 4e-06,
+      "same_top_p": {
+        "value": 100.0,
+        "err": 0.0
+      },
+      "mean_dp": {
+        "value": 0.0,
+        "err": 0.0
+      },
+      "rms_dp": {
+        "value": 0.0,
+        "err": 0.0
+      }
+    },
+    "ui_ja": {
+      "seconds": 133.7,
+      "mean_ppl_q": {
+        "value": 6.049112,
+        "err": 0.282545
+      },
+      "mean_ppl_base": {
+        "value": 6.029045,
+        "err": 0.279782
+      },
+      "ln_ppl_ratio": {
+        "value": 0.003323,
+        "err": 0.002056
+      },
+      "kld_mean": {
+        "value": -7e-06,
+        "err": 0.0
+      },
+      "kld_p99": 0.0,
+      "kld_max": 4e-06,
+      "same_top_p": {
+        "value": 100.0,
+        "err": 0.0
+      },
+      "mean_dp": {
+        "value": 0.0,
+        "err": 0.0
+      },
+      "rms_dp": {
+        "value": 0.0,
+        "err": 0.0
+      }
+    }
+  }
+}

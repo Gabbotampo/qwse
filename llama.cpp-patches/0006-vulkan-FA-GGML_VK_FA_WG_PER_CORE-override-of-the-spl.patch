@@ -1,0 +1,57 @@
+From 591fe141213e0490a0a62d0d3bb90e619ba37245 Mon Sep 17 00:00:00 2001
+From: Gabbotampo <173694085+Gabbotampo@users.noreply.github.com>
+Date: Thu, 12 Nov 2026 10:38:56 +0100
+Subject: [PATCH 6/6] vulkan FA: GGML_VK_FA_WG_PER_CORE override of the split_k
+ workgroup target (QWSE Phase 3, small iGPU decode)
+
+---
+ ggml/src/ggml-vulkan/ggml-vulkan.cpp | 18 +++++++++++++-----
+ 1 file changed, 13 insertions(+), 5 deletions(-)
+
+diff --git a/ggml/src/ggml-vulkan/ggml-vulkan.cpp b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+index c0943689f..89899a2cc 100644
+--- a/ggml/src/ggml-vulkan/ggml-vulkan.cpp
++++ b/ggml/src/ggml-vulkan/ggml-vulkan.cpp
+@@ -8339,6 +8339,14 @@ void ggml_vk_flash_attn(ggml_backend_vk_context * ctx, vk_context& subctx, const
+     const uint32_t Br = fa_pipeline_state.Br;
+     const uint32_t Bc = fa_pipeline_state.Bc;
+ 
++    // QWSE: target number of FA workgroups per shader core (default 2 = upstream behaviour). Small iGPUs
++    // (Renoir: 7 CUs, 8 KV heads) get split_k = 1 during decode, i.e. 8 workgroups that each scan the whole
++    // KV cache; a larger target spreads the KV scan over more workgroups.
++    static const uint32_t fa_wg_per_core = [] {
++        const char * e = getenv("GGML_VK_FA_WG_PER_CORE");
++        return e ? std::max(1, atoi(e)) : 2;
++    }();
++
+     GGML_ASSERT(Br == pipeline->wg_denoms[0]);
+     const uint32_t Tr = CEIL_DIV(N, Br);
+ 
+@@ -8348,19 +8356,19 @@ void ggml_vk_flash_attn(ggml_backend_vk_context * ctx, vk_context& subctx, const
+         split_kv = (uint32_t)n_kv_max;
+         const uint32_t total_blocks = CEIL_DIV((uint32_t)n_kv_max, Bc);
+         const uint32_t base_wgs = (gqa_ratio > 1 ? workgroups_x : Tr) * workgroups_y * workgroups_z;
+-        if (base_wgs < shader_core_count * 2) {
+-            split_k = shader_core_count * 2 / base_wgs;
++        if (base_wgs < shader_core_count * fa_wg_per_core) {
++            split_k = shader_core_count * fa_wg_per_core / base_wgs;
+         }
+         split_k = std::max(1u, std::min(split_k, total_blocks));
+         // Match the shader's per-split block count so no split is empty.
+         const uint32_t per_blocks = CEIL_DIV(total_blocks, split_k);
+         split_k = CEIL_DIV(total_blocks, per_blocks);
+     } else if (gqa_ratio > 1 && workgroups_x <= Br) {
+-        split_k = shader_core_count * 2 / (workgroups_x * workgroups_y * workgroups_z);
++        split_k = shader_core_count * fa_wg_per_core / (workgroups_x * workgroups_y * workgroups_z);
+     } else if (gqa_ratio <= 1) {
+         uint32_t total_wgs_no_split = Tr * workgroups_y * workgroups_z;
+-        if (total_wgs_no_split < shader_core_count * 2) {
+-            split_k = shader_core_count * 2 / total_wgs_no_split;
++        if (total_wgs_no_split < shader_core_count * fa_wg_per_core) {
++            split_k = shader_core_count * fa_wg_per_core / total_wgs_no_split;
+         }
+     }
+ 
+-- 
+2.56.1
+

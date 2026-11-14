@@ -1,0 +1,41 @@
+{
+  "tag": "baseline",
+  "model": "models/working/qwen3-8b-uncensored-Q4_K_M.gguf",
+  "set": "nll-heldout-v1",
+  "settings": [
+    "-c",
+    "1024",
+    "-b",
+    "1024",
+    "--chunks",
+    "8",
+    "-ngl",
+    "99",
+    "-fa",
+    "on"
+  ],
+  "make_base": true,
+  "corpora": {
+    "docs_ja": {
+      "seconds": 129.2,
+      "ppl": {
+        "value": 5.2694,
+        "err": 0.22735
+      }
+    },
+    "docs_ko": {
+      "seconds": 130.5,
+      "ppl": {
+        "value": 5.9224,
+        "err": 0.25591
+      }
+    },
+    "docs_zh": {
+      "seconds": 131.5,
+      "ppl": {
+        "value": 6.4283,
+        "err": 0.3079
+      }
+    }
+  }
+}
