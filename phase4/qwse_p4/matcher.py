@@ -89,7 +89,12 @@ def compare_experts(a: Expert, b: Expert, probe: np.ndarray, parent: Expert | No
     out = {"shape_compatible": True, "norm_a": float(np.linalg.norm(fa)), "norm_b": float(np.linalg.norm(fb)),
            "weight_cos": cos(fa, fb), "rel_diff": float(np.linalg.norm(fa - fb) / np.linalg.norm(fa)),
            "output_cos": float(np.mean([cos(x, y) for x, y in zip(oa, ob)])),
-           "output_rel_diff": float(np.linalg.norm(oa - ob) / max(np.linalg.norm(oa), 1e-12))}
+           "output_rel_diff": float(np.linalg.norm(oa - ob) / max(np.linalg.norm(oa), 1e-12)),
+           # per token: | ||out_a|| - ||out_b|| | / ||out_b||, mean and max (the merge check of PHASE4_REAP_PLAN §4)
+           "output_norm_rel_err_mean": float(np.mean(np.abs(np.linalg.norm(oa, axis=1) - np.linalg.norm(ob, axis=1))
+                                                     / np.maximum(np.linalg.norm(ob, axis=1), 1e-12))),
+           "output_norm_rel_err_max": float(np.max(np.abs(np.linalg.norm(oa, axis=1) - np.linalg.norm(ob, axis=1))
+                                                   / np.maximum(np.linalg.norm(ob, axis=1), 1e-12)))}
     if parent is not None:
         fp = parent.flat()
         da, db = fa - fp, fb - fp

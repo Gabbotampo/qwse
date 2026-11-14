@@ -44,6 +44,6 @@ differ, this file wins.
 
 Fixed numbers carried forward:
 - **Agentic results:** original 2/24, E16 8/24, E17 5/24.
-- **Composite (/152):** original 77, E16 87, E17 82. The goal is 100.
+- **Composite (/152):** original 77, E16 87, E17 82. The goal is **≥ 101** (+30 % of 77 = 100.1; integer scores; fixed 2026-11-14, before any result).
 - **Targets:** at least 7 tokens/s (10–13 desired), 32 768 tokens of context, thinking always available.
 - **No Nemotron**, and no weights derived from E16.

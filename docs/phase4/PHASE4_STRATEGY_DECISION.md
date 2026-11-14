@@ -37,7 +37,7 @@ No number below is invented. "—" means not measured yet; ranges in brackets ar
 - **Which uses Janas?** C on the 35B. Janas is built for MoE experts streamed from SSD, and pruning helps it directly.
 - **Best size-to-capability ratio?** C: an A3B model with pruned experts keeps about 3B active parameters and loses the experts that coding, reasoning and the kept languages do not use.
 - **32k?** All Qwen3.5/3.6 options: hybrid attention costs 10.6–17 KiB per token at q8_0.
-- **Least work?** A on the 9B, if the 9B alone passes 100.
+- **Least work?** A on the 9B, if the 9B alone reaches 101.
 - **Most original?** C: measured lineage-internal expert merging with HARC calibration, plus pruning targeted at coding, all on a laptop. B2 would be more original but is not supported by the evidence.
 
 ## 3. Decision
@@ -45,7 +45,7 @@ No number below is invented. "—" means not measured yet; ranges in brackets ar
 **Recommended: strategy C (hybrid), with a gate on the pending Phase 3 composite.**
 
 1. Wait for the composite of both bases. Apply the frozen rule:
-   - the composite must be ≥ 100;
+   - the composite must be ≥ 101 (+30 % of 77 = 100.1);
    - then rank by composite;
    - then require ≥ 7 tokens/s at 32k, and running on this machine.
 2. **If Qwen3.6-35B-A3B qualifies**, the plan is C:
@@ -62,7 +62,7 @@ No number below is invented. "—" means not measured yet; ranges in brackets ar
    - steering;
    - Qwen-Scope SAEs (they exist for Qwen3.5-9B);
    - quantisation and speculative decoding (a DFlash draft for Qwen3.5-9B exists).
-4. **If neither reaches 100**, report it. The remaining options are:
+4. **If neither reaches 101**, report it. The remaining options are:
    - C anyway, if the 35B gets closer;
    - 32 GB of RAM;
    - a larger base on Janas.

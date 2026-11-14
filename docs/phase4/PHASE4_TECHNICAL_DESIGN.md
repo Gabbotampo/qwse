@@ -56,5 +56,5 @@ Starts when Phase 3 ends; each step gates the next.
 | 4 | Expert-level merge with AgentWorld (λ ∈ {0.15, 0.3, 0.5} on DEV), then HARC calibration if routing agreement drops | variants | DEV improvement over step 3 |
 | 5 | Steering and SAE features (Qwen-Scope for Qwen3.5-35B-A3B; check the reconstruction error on 3.6 first) | optional variant | causal effect on DEV, else skip |
 | 6 | Quantisation formats, Janas conversion, speed at 4k–32k (context profiler) | final file | ≥ 7 tokens/s at 32k |
-| 7 | One held-out validation: composite, languages, refusals, thinking | result | composite ≥ 100 = goal met |
+| 7 | One held-out validation: composite, languages, refusals, thinking | result | composite ≥ 101 = goal met |
 | 8 | Name `qwen3.6-QWSE-E18-35b-a3b` (or as the base dictates), install, publish to the private repositories | release | owner's decision |

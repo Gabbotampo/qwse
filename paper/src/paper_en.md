@@ -685,7 +685,7 @@ coding-v1 thinking (2 seeds, /32), coding-v2 (greedy + 2 seeds, /96) and agent-v
 | E16 (Nemotron, not distributed) | 22 | 57 | 8 | **87** | +13 % |
 | E17 λ = 0.15 (DeepSeek, MIT) | 21 | 56 | 5 | 82 | +6 % |
 
-Table: Held-out composite. The owner's goal for a distributable model is at least +30 %, i.e. 100.
+Table: Held-out composite. The owner's goal for a distributable model is at least +30 %, i.e. 1.3 × 77 = 100.1: 101 or more, since scores are integers.
 
 Closed-form edits of this 8B model reached +13 % at best. A distributable +30 % therefore needs a stronger
 permissively licensed base, which is what the next experiments measure (Qwen3.5-9B and Qwen3.6-35B-A3B,

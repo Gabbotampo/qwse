@@ -12,13 +12,13 @@
 
 ## 1. Gate: the Phase 3 composite (due 15–16 Nov)
 
-Frozen rule: composite ≥ 100 (+30 % over 77), then the higher composite, then ≥ 7 tokens/s at 32k on this machine.
+Frozen rule: composite ≥ 101 (+30 % over 77 = 100.1, integer scores), then the higher composite, then ≥ 7 tokens/s at 32k on this machine.
 
 | outcome | action |
 |---|---|
-| Qwen3.6-35B-A3B ≥ 100 (alone, or above the 9B) | strategy C, §2 |
-| only Qwen3.5-9B ≥ 100 | strategy A on the 9B, §3 |
-| both < 100, or within noise of each other | §4: analysis first; the per-seed spread of each suite decides whether the difference is real; recommendation to the owner, no automatic choice |
+| Qwen3.6-35B-A3B ≥ 101 (alone, or above the 9B) | strategy C, §2 |
+| only Qwen3.5-9B ≥ 101 | strategy A on the 9B, §3 |
+| both < 101, or within noise of each other | §4: analysis first; the per-seed spread of each suite decides whether the difference is real; recommendation to the owner, no automatic choice |
 
 ## 2. Strategy C on Qwen3.6-35B-A3B
 

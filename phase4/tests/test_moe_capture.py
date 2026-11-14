@@ -186,3 +186,18 @@ def _txt(td: Path) -> Path:
     if not p.exists():
         p.write_text("x = [i * i for i in range(20)]\nprint(sum(x))\n" * 8)
     return p
+
+
+@unittest.skipUnless(moe_capture.TOOL.is_file() and TOK.is_file() and QUANT.is_file(), "tools missing")
+class TestCheckSource(unittest.TestCase):
+    def test_structural_and_deep_check_on_quantised(self):
+        from qwse_p4 import gguf_prune
+        with tempfile.TemporaryDirectory() as tdn:
+            q = _quantised_tiny(Path(tdn))
+            c = gguf_prune.check_source(q)
+            self.assertTrue(c["ok"], c["problems"])
+            self.assertEqual(c["moe_layers"], 3)
+            d = gguf_prune.check_source(q, deep=True, expected_sha256=gguf_prune._sha256(q))
+            self.assertTrue(d["ok"], d["problems"])
+            self.assertEqual(d["nonfinite_block_scales"], 0)
+            self.assertFalse(gguf_prune.check_source(q, deep=True, expected_sha256="0" * 64)["ok"])

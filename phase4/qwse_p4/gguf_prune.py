@@ -53,6 +53,72 @@ def _check_keep(r, keep: dict) -> tuple[str, int, int, dict]:
     return arch, n_exp, n_new, keep
 
 
+def check_source(src: Path, deep: bool = False, expected_sha256: str | None = None) -> dict:
+    """Read-only integrity check of a source GGUF before any pruning; writes nothing.
+    Structural (reads headers and tensor table only): every MoE layer has gate/up/down expert tensors and a router,
+    all with the expert axis last and equal to expert_count; byte sizes divisible by the expert count; data offsets
+    aligned; tensors inside the file and not overlapping; metadata consistent (expert_used_count <= expert_count,
+    block_count = MoE layers). Deep (reads every byte once): sha256 of the file against the expected value, and every
+    f16 block scale of Q4_K/Q5_K/Q6_K expert blocks finite."""
+    from gguf import GGUFReader
+    src = Path(src)
+    r = GGUFReader(src, "r")
+    arch = r.fields["general.architecture"].contents()
+    kv = {k: r.fields[k].contents() for k in r.fields if k.startswith(arch + ".")}
+    n_exp, k_used = int(kv[f"{arch}.expert_count"]), int(kv[f"{arch}.expert_used_count"])
+    align = int(r.fields["general.alignment"].contents()) if "general.alignment" in r.fields else 32
+    size = src.stat().st_size
+    problems, per_layer, spans = [], {}, []
+    for t in r.tensors:
+        spans.append((int(t.data_offset), int(t.data_offset) + int(t.n_bytes), t.name))
+        if t.data_offset % align:
+            problems.append(f"{t.name}: offset not aligned to {align}")
+        m = EXPERT_T.match(t.name)
+        if m:
+            L = int(m.group(1))
+            per_layer.setdefault(L, {})[m.group(2).split(".")[0]] = t.tensor_type.name
+            if int(t.shape[-1]) != n_exp:
+                problems.append(f"{t.name}: expert axis {int(t.shape[-1])} != {n_exp}")
+            if t.n_bytes % n_exp:
+                problems.append(f"{t.name}: {t.n_bytes} bytes not divisible by {n_exp} experts")
+    spans.sort()
+    for (a0, a1, an), (b0, b1, bn) in zip(spans, spans[1:]):
+        if b0 < a1:
+            problems.append(f"{an} overlaps {bn}")
+    if spans and spans[-1][1] > size:
+        problems.append("tensor data beyond the end of the file")
+    need = {"ffn_gate_exps", "ffn_up_exps", "ffn_down_exps", "ffn_gate_inp"}
+    for L, d in per_layer.items():
+        if not need <= set(d):
+            problems.append(f"layer {L}: missing {sorted(need - set(d))}")
+    if k_used > n_exp:
+        problems.append("expert_used_count > expert_count")
+    if int(kv.get(f"{arch}.block_count", len(per_layer))) != len(per_layer):
+        problems.append(f"block_count {kv.get(f'{arch}.block_count')} != MoE layers {len(per_layer)}")
+    out = {"file": str(src), "bytes": size, "architecture": arch, "experts": n_exp, "experts_used": k_used,
+           "moe_layers": len(per_layer), "alignment": align, "tensors": len(r.tensors),
+           "expert_types": sorted({x for d in per_layer.values() for x in d.values()}), "deep": deep}
+    if deep:
+        out["sha256"] = _sha256(src)
+        if expected_sha256 and out["sha256"] != expected_sha256:
+            problems.append("sha256 differs from the expected value")
+        nonfinite = 0
+        for t in r.tensors:
+            if EXPERT_T.match(t.name) and t.tensor_type.name in ("Q4_K", "Q5_K", "Q6_K"):
+                b = np.asarray(t.data).reshape(-1)
+                bs = {"Q4_K": 144, "Q5_K": 176, "Q6_K": 210}[t.tensor_type.name]
+                blocks = b.view(np.uint8).reshape(-1, bs)
+                # d (and dmin) f16 scales: first 4 bytes for Q4_K/Q5_K, last 2 bytes for Q6_K
+                sc = blocks[:, :4].copy().view(np.float16) if t.tensor_type.name != "Q6_K" else blocks[:, -2:].copy().view(np.float16)
+                nonfinite += int((~np.isfinite(sc.astype(np.float32))).sum())
+        out["nonfinite_block_scales"] = nonfinite
+        if nonfinite:
+            problems.append(f"{nonfinite} non-finite block scales in expert tensors")
+    out["problems"] = problems
+    out["ok"] = not problems
+    return out
+
+
 def prune(src: Path, keep: dict, out: Path, hash_source: bool = True, scores: dict | None = None) -> dict:
     """Write a new GGUF with the kept experts. Streaming: one tensor in memory at a time. The file is written as
     <out>.partial and renamed only when complete; <out>.prune.json records indices, removed experts, hashes."""

@@ -1,6 +1,6 @@
 """Held-out composite of the 30 % goal (user, 2026-11-14): solved tasks on
   coding-v1 thinking (seeds 1-2, /32) + coding-v2 exec (greedy + sampled seeds 1-2, /96) + agent-v1 (seeds 1-2, /24).
-The original scores about 77; the goal is at least 1.3 x the original.
+The original scores 77; the goal is at least 1.3 x the original = 100.1, i.e. >= 101 (frozen 2026-11-14).
 
   python analysis/composite_score.py            # every model that has results
   python analysis/composite_score.py --json     # machine-readable
@@ -8,6 +8,7 @@ The original scores about 77; the goal is at least 1.3 x the original.
 from __future__ import annotations
 
 import argparse
+import math
 import glob
 import json
 from pathlib import Path
@@ -70,7 +71,7 @@ def main() -> None:
         print(f"| {m} | {r['v1_thinking'][0]} | {r['v2'][0]} | {r['agent'][0]} | {r['total']} | {rel} | "
               f"{'yes' if r['complete'] else 'partial'} |")
     if base:
-        print(f"\nGoal (+30 %): composite >= {1.3 * base:.0f}")
+        print(f"\nGoal (+30 %): composite >= {math.ceil(1.3 * base - 1e-9)} (1.3 x {base} = {1.3 * base:.1f}; integer scores)")
 
 
 if __name__ == "__main__":
