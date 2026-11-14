@@ -26,6 +26,8 @@ abstract: |
      0/12 for the original.
 
   Sample sizes are small, and we state where differences are not statistically significant.
+
+  **Code, benchmarks, results and this paper:** <https://github.com/Gabbotampo/qwse>. **Model weights:** <https://huggingface.co/Gabbotampo/qwse-variants>.
 ---
 
 # Introduction
@@ -775,7 +777,12 @@ This paper is updated as those results arrive.
 
 # Appendix: reproduction
 
-Every command, path, checksum and intermediate result is recorded in `claude.md` at the repository root.
+- Code, frozen benchmarks, every result file (model answers, executed code, agent transcripts) and this paper:
+  <https://github.com/Gabbotampo/qwse>.
+- Model weights of every distributable variant, with build manifests and sha256: <https://huggingface.co/Gabbotampo/qwse-variants>.
+- Every command, path, checksum and intermediate result is also recorded in the project log kept on the machine.
+
+Paths below are those of the GitHub repository; the paper sources are under `paper/` there.
 
 | purpose | entry point |
 |---|---|
@@ -786,8 +793,8 @@ Every command, path, checksum and intermediate result is recorded in `claude.md`
 | other quantisations | `scripts/quant_from_f16.py` |
 | DFlash conversion | `scripts/convert_dflash_numpy.py` |
 | agentic benchmark | `benchmarks/agent/harness.py --self-test`, then `--model M --tag T --seed S`; `benchmarks/agent/analyze.py` |
-| runtime patch | branch `qwse-p3` of `tools/llama.cpp` (checkout `tools/llama.cpp-p3`) |
-| figures and this paper | `bash docs/paper/build_pdf.sh` |
+| runtime patches | `llama.cpp-patches/` on top of llama.cpp commit 39febd2ad (`git am`) |
+| figures and this paper | `bash paper/build_pdf.sh` |
 
 # Authorship and the use of AI
 

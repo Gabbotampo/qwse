@@ -78,6 +78,8 @@ def card(rows: list[dict]) -> str:
         "tags:", "- gguf", "- qwen3", "- abliterated", "- weight-space-editing", "---", "",
         "# QWSE variants",
         "",
+        "**Code, benchmarks, results and paper:** " + PAPER + " (paper: `paper/QWSE_paper_en.pdf`).",
+        "",
         "GGUF Q4_K_M (and two Q3_K) models built in the QWSE study: improving a local 8B coding model on a laptop",
         "through closed-form weight edits and runtime changes, **without any training**. Every file is a",
         "research artefact; the code, benchmarks, results and paper are at " + PAPER + ".",
