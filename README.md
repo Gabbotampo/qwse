@@ -67,7 +67,9 @@ across tests matters more than any single difference.
 - `analysis/` — architecture, tensors, languages, reasoning directions, donors and task vectors, SAE pipeline.
 - `llama.cpp-patches/` — the project's patches on top of llama.cpp (per-layer FFN width, baked steering bias,
   hidden-state dump, flash-attention split override for small GPUs).
-- `results/` — summaries, generations and agent transcripts of every run.
+- `results/` — every benchmark run: summaries (`summary.json`), the full answer of the model for each task
+  (`<task>.md`), the code extracted from it and executed against the tests (`workdirs/`), and for agent-v1 the
+  transcript of every episode and the repository as the agent left it (`work/`).
 
 ## Reproducing
 
