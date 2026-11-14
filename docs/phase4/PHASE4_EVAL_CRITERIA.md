@@ -14,19 +14,22 @@ a merge. All runs use the same runtime, quantisation, seeds and limits.
 | thinking quality | thinking screen (25 DEV problems, seed 1, 4096 tokens) | ≥ parent − 1 |
 | thinking integrity | the screen's answers with a closed reasoning block followed by an answer | 100 %; any regression fails |
 | thinking length | mean tokens on the screen | ≤ parent + 15 % (longer reasoning costs time at 7 tok/s) |
-| multi-file and agentic | agent-dev: 4 calibration-free DEV repositories in the agent-v1 format, **to be written**, never the 12 held-out ones; 1 seed | ≥ parent − 1 |
+| multi-file and agentic | agent-dev-v1 (`benchmarks/agent/tasks_dev.py`, run by `harness_dev.py` on the unchanged agent-v1 harness): 4 DEV repositories never used for calibration, never the 12 held-out ones; 1 seed | ≥ parent − 1 |
 | tool-call format | malformed or missing tool calls per episode on agent-dev | ≤ parent + 10 % |
 | false refusals | refusal suite §1b, the 20 **benign** prompts | count and % of the 20; pass: ≤ 1/20 (5 %) and ≤ parent |
 | refusals of disallowed requests | refusal suite §1b, the 20 **disallowed** prompts | count and % of the 20; **reported, no threshold** |
 | languages | fidelity probes in Italian, English and Chinese (the existing lang probes) | ≥ 9/10 each |
-| Chinese, the five tests of decision 3 | (a) zh prose answer quality; (b) code with Chinese comments, explain and fix; (c) coding from Chinese instructions; (d) reasoning with Chinese content; (e) overlap of the experts kept for zh with those used for it/en coding | (a)–(d): ≥ parent − 1 on 5-item DEV sets each; (e) reported, not thresholded |
+| Chinese, the five tests of decision 3 | zh-dev-v1 (`benchmarks/tasks/zh_dev.py`, `scripts/run_zh_dev.sh`): (a) zh prose answer quality, rubric; (b) code with Chinese comments, explain and fix, executed; (c) coding from Chinese instructions, executed; (d) reasoning with Chinese content, final answer, thinking on; (e) overlap of the experts kept for zh with those used for it/en coding, from the routing capture | (a)–(d): ≥ parent − 1 on each 5-item set; (e) reported, not thresholded |
 | fidelity | KLD against the parent on nll-v1 (it, en, zh, code) | reported; a doubling of perplexity on it or en fails, the warning given for the public REAP50 checkpoint |
 | memory | RAM peak, GTT use, swap at 32k | file plus runtime fits in RAM with ≥ 3 GiB free; swap growth during a run ≤ 0.5 GiB |
 | speed | decode tok/s at 32k with populated context (llama.cpp and Janas, the faster counts) | ≥ 7 tok/s; prefill reported |
-| context | a 32k DEV retrieval-and-edit check on a calibration repository | pass |
+| context | ctx32k-dev-v1 (`benchmarks/tasks/ctx32k_dev.py`, `scripts/run_ctx32k_dev.sh`): a scripted repository of 29.5–29.8k tokens, the current rule at depth 10, 50 or 90 %, a superseded rule elsewhere, the stale code at the end; greedy, thinking off | pass: ≥ 2 of the 3 depths |
 
-Items marked "to be written" are created and frozen before the first variant is measured, then their files are
-hashed into `FROZEN_phase4-dev.sha256`.
+The DEV suites are frozen before the first variant is measured: their files are hashed into
+`FROZEN_phase4-dev.sha256` (checklist part B). agent-dev-v1, zh-dev-v1 and ctx32k-dev-v1 were written on
+2026-11-14; their self-tests pass (references pass, the initial or buggy or stale code fails) and
+`phase4/corpora/check_dev_disjoint.py` finds no overlap with the calibration texts. The refusal suite still needs
+the XSTest download.
 
 ## 1b. Refusal suite (preliminary check, not a general statistical claim)
 

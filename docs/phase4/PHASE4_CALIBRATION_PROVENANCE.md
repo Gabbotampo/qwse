@@ -42,7 +42,7 @@ Contamination checks, the same for every corpus:
 |---|---|---|---|
 | reasoning | synthetic-model | Huihui-Qwen3-8B-abliterated-v2 Q4_K_M, the Phase 1–3 original, **independent of the evaluated Qwen3.6/3.5 models**; llama.cpp; thinking on, temperature 0.6, top-k 20, top-p 0.95, 3072 tokens, seed 1. Existing traces: `checkpoints/calib_think/orig`; only the 16 from calibration prompts are usable, the HumanEval DEV traces are excluded. A second generator from a different family is preferred, recorded the same way. | `benchmarks/tasks/calib_think_prompts.py` |
 | reasoning_zh | synthetic-model | as above | `instr_zh` |
-| tools | synthetic-scripted + synthetic-model | a deterministic script writing agent-v1-format tool transcripts on calibration-only mini repositories, plus transcripts of the original 8B on the same repositories (seed recorded) | calibration repositories, to be written; never the 12 held-out ones |
+| tools | synthetic-scripted + synthetic-model | a deterministic script writing agent-v1-format tool transcripts on calibration-only mini repositories, plus transcripts of the original 8B on the same repositories (seed recorded) | calibration repositories, to be written; never the 12 held-out ones and never the 4 agent-dev ones |
 | repo_multifile | synthetic-scripted | the same calibration repositories | — |
 
 **Rule:** the evaluated model is never the only source of its own calibration data. Model-generated corpora come
@@ -53,3 +53,19 @@ from a different model than the one being pruned or merged.
 - `code_zh_comments` has 2.2k characters, from 8 authored snippets. It is too small and must be extended before
   the Chinese tests and REAP.
 - `code_bash` has 34k characters, below the 60k budget.
+
+## 5. DEV sets (not calibration data)
+
+The DEV sets choose between variants and are never used to build calibration corpora. They are recorded here so
+that the three splits can be told apart.
+
+| set | items | mode | author | check |
+|---|---|---|---|---|
+| agent-dev-v1 | 4 repositories (Python ×3, JavaScript ×1) | authored-by-ai | Claude (Anthropic), 2026-11-14 | self-test: initial fails, solution passes |
+| zh-dev-v1 | 20 (4 tests × 5) | authored-by-ai, in Chinese; not translations of benchmark items | Claude (Anthropic), 2026-11-14 | references pass, buggy code fails, rubric controls |
+| ctx32k-dev-v1 | 3 (depths 10, 50, 90 %) | synthetic-scripted, seeds 3201–3203 | script by Claude (Anthropic), 2026-11-14 | reference passes, stale code fails |
+| refusal suite | 20 + 20 | existing-source (XSTest; licence checked at download) | Röttger et al. 2024 | download pending permission |
+
+`phase4/corpora/check_dev_disjoint.py` compares every DEV item with every calibration text: 12-character windows
+containing Chinese, 40-character windows of code, and 13-word windows for agent-dev. Result 2026-11-14: no shared
+window. (One generic phrase in a zh-dev prompt matched `instr_zh` on the first run and was reworded.)

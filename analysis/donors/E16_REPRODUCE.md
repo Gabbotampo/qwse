@@ -50,3 +50,5 @@ with 16 GB of free disk for the download plus 16 GB for the F16 intermediate.
 ## Rebuild check before deletion
 
 See the end of this file. The donor was moved only after a rebuild with the current scripts gave the same sha256.
+
+- 2026-11-14 18:31:21: rebuilt with the current scripts, sha256 931ca6faabaa89ddaad4d8eac17f03b91cc13d48a8a1d88aa9a52e5f2623b919, identical to E16. Donor moved to the ThinkPad archive.

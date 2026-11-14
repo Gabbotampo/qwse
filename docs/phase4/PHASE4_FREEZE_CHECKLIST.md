@@ -23,14 +23,21 @@ The plan is frozen only when **every** item below is checked and `scripts/phase4
 
 ## B. DEV-suite freeze (before the first variant is measured; after A)
 
-- [ ] agent-dev (4 calibration-free repositories), self-test passing.
+- [x] agent-dev-v1 (4 repositories, never used for calibration): `benchmarks/agent/tasks_dev.py`, runner
+      `harness_dev.py` on the unchanged agent-v1 harness (its freeze file still verifies). Self-test passing
+      2026-11-14: each initial repository fails, each solution passes.
 - [ ] Refusal suite: 20 benign + 20 disallowed, selected from XSTest by the fixed rule, ids and file sha256 recorded.
       The download needs the owner's permission.
-- [ ] Chinese DEV sets (5 tests × 5 items).
-- [ ] 32k retrieval-and-edit check.
+- [x] Chinese DEV sets zh-dev-v1 (4 tests × 5 items; test (e) comes from the routing capture):
+      `benchmarks/tasks/zh_dev.py`, `scripts/run_zh_dev.sh`. References pass, buggy code fails, rubric controls
+      pass (reference answers pass, English or wrong answers fail).
+- [x] 32k retrieval-and-edit check ctx32k-dev-v1: `benchmarks/tasks/ctx32k_dev.py`, `scripts/run_ctx32k_dev.sh`;
+      29 546–29 777 prompt tokens with the Qwen3.5/3.6 vocabulary; reference passes, stale code fails.
 - [ ] Synthetic calibration corpora (reasoning, tools, repo_multifile) built and recorded in PROVENANCE.json with
       generator, version, prompts, parameters and seed.
 - [ ] `code_zh_comments` extended above its budget.
+- [x] `phase4/corpora/check_dev_disjoint.py`: no 12-character (Chinese) or 13-word window shared between the DEV
+      sets and the calibration texts.
 - [ ] All of the above hashed into `FROZEN_phase4-dev.sha256`, committed and pushed.
 
 ## C. Before the first pruning (after B, with the owner's authorisation)

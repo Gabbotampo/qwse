@@ -17,14 +17,18 @@ Use in QWSE: both are **references and controls**, not components.
 
 ## 2. Calibration corpora (DEV; disjoint from every held-out suite)
 
-These are built from existing project material: DEV tasks, calibration traces, nll-v1 builders.
+Three disjoint splits: **calibration** (these corpora; they drive the REAP scores), **DEV** (chooses between
+variants: HumanEval DEV, the thinking screen, agent-dev-v1, zh-dev-v1, ctx32k-dev-v1, the refusal suite) and
+**held-out** (validates once). No DEV or held-out item, solution or repository is used for calibration.
+(Amended 2026-11-14: an earlier draft of this table named DEV tasks as calibration sources; that would have let the
+pruning fit the data that choose the variant.)
 
 | corpus | content | protected |
 |---|---|---|
-| code_py, code_c_cpp, code_rs, code_java, code_ts_js, code_bash | sources and DEV solutions | yes (coding) |
-| repo_multifile | DEV multi-file tasks and their repositories | yes |
-| tools | agent-v1-style tool calls on DEV repositories (not the 12 held-out ones) | yes |
-| reasoning | model-generated thinking traces on DEV prompts (Phase 3 calibration traces) | yes |
+| code_py, code_c_cpp, code_rs, code_ts_js, code_bash | installed sources (pacman packages, crates, npm modules); no DEV solutions | yes (coding) |
+| repo_multifile | calibration-only scripted repositories, separate from agent-dev and the held-out ones | yes |
+| tools | agent-v1-style tool-call transcripts on the same calibration-only repositories | yes |
+| reasoning | thinking traces of the Phase 1–3 original on the 16 calibration prompts (the HumanEval DEV traces excluded) | yes |
 | prose_it, prose_en | documentation and UI text | **yes (mandatory languages)** |
 | prose_zh, code_zh_comments, instr_zh, reasoning_zh | Chinese prose; code with Chinese comments; coding from Chinese instructions; reasoning over Chinese content | **yes, provisionally** (decision 3) |
 | prose_ja, prose_ko, … | other languages | no: measured, candidates only after measurement |
