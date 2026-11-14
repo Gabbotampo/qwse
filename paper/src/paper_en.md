@@ -599,22 +599,26 @@ text, visible tests, hidden tests and a reference solution:
 - A self-test checks that every initial repository fails and every reference solution passes (12/12). A scripted
   fake model checks the agent loop itself.
 
-**Results, seed 1:**
+**Results, seeds 1–2 (24 episodes per model):**
 
-| | solved | generated tokens | wall time | tests run | failed edits | tests modified |
-|---|---:|---:|---:|---:|---:|---:|
-| original | 0/12 | 70 163 | 3.21 h | 31 | 48 | 0 |
-| **E16** | **4/12** | 57 123 | 2.59 h | 24 | 39 | 2 |
+| | seed 1 | seed 2 | total | generated tokens | wall time |
+|---|---:|---:|---:|---:|---:|
+| original | 0/12 | 2/12 | 2/24 | 137 189 | 6.7 h |
+| **E16** | **4/12** | **4/12** | **8/24** | 119 086 | 5.5 h |
+| E17 λ = 0.15 | 2/12 | 3/12 | 5/24 | 149 774 | 7.1 h |
 
-- E16 solves 4 tasks the original does not, and the original solves none that E16 misses (exact sign test
-  p = 0.125, not significant with one seed).
-- E16 uses 19 % fewer tokens and less time.
+Table: agent-v1, same harness, limits, sampling and runtime for every model.
+
+- E16 against the original: 7 episodes solved only by E16, 1 only by the original (exact sign test p = 0.07).
+- E17 against the original: 5 against 2 (p = 0.45). E16 against E17: 5 against 2 (p = 0.45).
+- E16 is consistent across seeds (4 and 4) and uses the fewest tokens and the least time.
 - The failures read by hand are genuine model errors:
   - truncation instead of half-up rounding;
   - reasoning that exhausts the per-turn budget before acting;
   - repeated inexact edits;
   - fixing one of two bugs.
-- A second seed is pending.
+- One episode of the original (seed 2) was interrupted by the GPU-memory watchdog while the machine was in use;
+  its two remaining tasks were re-run with the same per-task seeds (`benchmarks/agent/resume.py`).
 
 ![Agentic benchmark, seed 1.](build/figs/fig6_agent.pdf){width=100%}
 
@@ -671,6 +675,22 @@ Table: Held-out validation of E17.
 - Lower perplexity (Table above) did not turn into more solved tasks: the Nemotron task vector carries more
   useful coding behaviour per unit of displacement than DeepSeek's.
 
+**Held-out composite.** From here on, one number summarises the held-out coding results: solved tasks on
+coding-v1 thinking (2 seeds, /32), coding-v2 (greedy + 2 seeds, /96) and agent-v1 (2 seeds, /24), 152 in all
+(`analysis/composite_score.py`). The rule is fixed before any new candidate is measured.
+
+| | coding-v1 thinking | coding-v2 | agent-v1 | composite /152 | vs original |
+|---|---:|---:|---:|---:|---:|
+| original | 20 | 55 | 2 | 77 | — |
+| E16 (Nemotron, not distributed) | 22 | 57 | 8 | **87** | +13 % |
+| E17 λ = 0.15 (DeepSeek, MIT) | 21 | 56 | 5 | 82 | +6 % |
+
+Table: Held-out composite. The owner's goal for a distributable model is at least +30 %, i.e. 100.
+
+Closed-form edits of this 8B model reached +13 % at best. A distributable +30 % therefore needs a stronger
+permissively licensed base, which is what the next experiments measure (Qwen3.5-9B and Qwen3.6-35B-A3B,
+abliterated, same harnesses).
+
 ![Perplexity change relative to the original model.](build/figs/fig7_e17_perplexity.pdf){width=100%}
 
 ## Interpretability with sparse autoencoders (in progress)
@@ -692,6 +712,37 @@ We use the official Qwen-Scope sparse autoencoders for Qwen3-8B:
 
 Interventions (feature steering or ablation) will follow only where the analysis justifies them causally.
 *Pending.*
+
+# Phase 4 — preliminary research (no model modified)
+
+Before a new base is edited, we measured which kinds of transfer between models are justified. The tools
+(`phase4/qwse_p4`, 19 tests) read only checkpoint headers and single experts, by HTTP byte range: about 75 MB per
+model instead of 70 GB.
+
+| expert pairs (layers 0, 20, 39) | weight cosine | output cosine, same index | same-index best match |
+|---|---:|---:|---:|
+| Qwen-AgentWorld-35B-A3B vs Qwen3.6-35B-A3B | 0.997–0.999 | 0.993–0.996 | 100 % |
+| Qwen3.5-35B-A3B vs Qwen3.6-35B-A3B | 0.92–0.98 | — | 100 % |
+| Qwen3.6-35B-A3B vs Qwen3-Coder-Next (identical expert shape) | 0.000 | at most 0.011 (144 pairs) | chance |
+
+Table: Expert alignment between checkpoints, measured on 64 random probe inputs.
+
+- Inside one lineage, experts keep both index and function. The specialist AgentWorld is about 6 % away from
+  Qwen3.6 and far from Qwen3.5, so expert-level task arithmetic between AgentWorld and Qwen3.6 is justified.
+- Between independently trained models, experts of exactly the same shape compute unrelated functions on the same
+  inputs: their residual-stream bases differ. Grafting experts across models or architectures without training is
+  therefore not supported by the evidence, and we do not pursue it.
+- The hybrid attention of Qwen3.5/3.6 needs 10.6 KiB of KV cache per token at q8_0 (0.33 GiB at 32k). For the
+  35B-A3B the limit on this laptop is the 21 GB of weights, not the context, which points to expert pruning
+  (REAP, arXiv:2510.13999) as the main memory lever.
+
+The preliminary decision is a hybrid strategy:
+1. the Phase 3 winner as the base;
+2. expert pruning to fit in memory;
+3. a lineage-internal expert merge with training-free router calibration (HARC, arXiv:2606.03391);
+4. steering and SAE features only with causal evidence.
+
+Details are in `docs/phase4/`.
 
 # Comparison with published results
 

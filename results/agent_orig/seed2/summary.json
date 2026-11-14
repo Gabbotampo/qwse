@@ -1992,10 +1992,390 @@
         "run": 7
       },
       "unknown_tools": 0
+    },
+    {
+      "id": "js_query_operators",
+      "category": "feature",
+      "passed": false,
+      "grade": {
+        "passed": false,
+        "returncode": 1,
+        "seconds": 0.23,
+        "output": "ℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 89.73783\n\n✖ failing tests:\n\ntest at test/hidden.test.js:20:1\n✖ between, object form, inclusive (1.304779ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'ann',\n  +   'bob',\n  +   'cy',\n      'dee'\n    ]\n  \n      at TestContext.<anonymous> (results/agent_orig/seed2/work/js_query_operators/test/hidden.test.js:21:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'ann', 'bob', 'cy', 'dee' ],\n    expected: [ 'ann', 'dee' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/hidden.test.js:24:1\n✖ string form (1.693237ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'ann',\n  +   'bob',\n  +   'cy',\n      'dee'\n    ]\n  \n      at TestContext.<anonymous> (results/agent_orig/seed2/work/js_query_operators/test/hidden.test.js:27:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'ann', 'bob', 'cy', 'dee' ],\n    expected: [ 'ann', 'dee' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+      },
+      "reason": "max_turns",
+      "turns": 24,
+      "turn_log": [
+        {
+          "turn": 0,
+          "gen_tokens": 753,
+          "calls": [
+            "list_files"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 736,
+          "stopped": "eos"
+        },
+        {
+          "turn": 1,
+          "gen_tokens": 476,
+          "calls": [
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1525,
+          "stopped": "eos"
+        },
+        {
+          "turn": 2,
+          "gen_tokens": 843,
+          "calls": [
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2190,
+          "stopped": "eos"
+        },
+        {
+          "turn": 3,
+          "gen_tokens": 581,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 3201,
+          "stopped": "eos"
+        },
+        {
+          "turn": 4,
+          "gen_tokens": 412,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 3803,
+          "stopped": "eos"
+        },
+        {
+          "turn": 5,
+          "gen_tokens": 1423,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 4241,
+          "stopped": "eos"
+        },
+        {
+          "turn": 6,
+          "gen_tokens": 27,
+          "calls": [
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 5690,
+          "stopped": "eos"
+        },
+        {
+          "turn": 7,
+          "gen_tokens": 414,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 5906,
+          "stopped": "eos"
+        },
+        {
+          "turn": 8,
+          "gen_tokens": 414,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 6346,
+          "stopped": "eos"
+        },
+        {
+          "turn": 9,
+          "gen_tokens": 414,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 6786,
+          "stopped": "eos"
+        },
+        {
+          "turn": 10,
+          "gen_tokens": 414,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 7226,
+          "stopped": "eos"
+        },
+        {
+          "turn": 11,
+          "gen_tokens": 414,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 7666,
+          "stopped": "eos"
+        },
+        {
+          "turn": 12,
+          "gen_tokens": 414,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 8106,
+          "stopped": "eos"
+        },
+        {
+          "turn": 13,
+          "gen_tokens": 711,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 8546,
+          "stopped": "eos"
+        },
+        {
+          "turn": 14,
+          "gen_tokens": 271,
+          "calls": [],
+          "parse_errors": [
+            "JSONDecodeError: Unterminated string starting at: line 1 column 497 (char 496)"
+          ],
+          "prompt_tokens": 9283,
+          "stopped": "eos"
+        },
+        {
+          "turn": 15,
+          "gen_tokens": 917,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 9605,
+          "stopped": "eos"
+        },
+        {
+          "turn": 16,
+          "gen_tokens": 414,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 10548,
+          "stopped": "eos"
+        },
+        {
+          "turn": 17,
+          "gen_tokens": 711,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 10988,
+          "stopped": "eos"
+        },
+        {
+          "turn": 18,
+          "gen_tokens": 380,
+          "calls": [],
+          "parse_errors": [
+            "JSONDecodeError: Unterminated string starting at: line 1 column 497 (char 496)"
+          ],
+          "prompt_tokens": 11725,
+          "stopped": "eos"
+        },
+        {
+          "turn": 19,
+          "gen_tokens": 414,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 12155,
+          "stopped": "eos"
+        },
+        {
+          "turn": 20,
+          "gen_tokens": 414,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 12595,
+          "stopped": "eos"
+        },
+        {
+          "turn": 21,
+          "gen_tokens": 709,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 13035,
+          "stopped": "eos"
+        },
+        {
+          "turn": 22,
+          "gen_tokens": 414,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 13770,
+          "stopped": "eos"
+        },
+        {
+          "turn": 23,
+          "gen_tokens": 414,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 14210,
+          "stopped": "eos"
+        }
+      ],
+      "gen_tokens": 12768,
+      "gen_s": 2799.7,
+      "prompt_s": 58.4,
+      "wall_s": 2858.6,
+      "gen_tok_s": 4.561,
+      "files_changed": [
+        "src/query.js"
+      ],
+      "files_outside_solution": [],
+      "tests_modified": [],
+      "diff_lines": 2,
+      "recovered_after_failing_run": false,
+      "writes": 1,
+      "failed_edits": 17,
+      "runs": 0,
+      "invalid_calls": 2,
+      "tool_calls": {
+        "list_files": 1,
+        "read_file": 3,
+        "edit_file": 18
+      },
+      "unknown_tools": 0
+    },
+    {
+      "id": "c_ring_stats",
+      "category": "multi-file bug",
+      "passed": false,
+      "grade": {
+        "passed": false,
+        "returncode": 134,
+        "seconds": 0.2,
+        "output": "hidden_test: tests_hidden/test_hidden.c:16: main: Assertion `ring_count(&r) == 4' failed.\nbash: riga 1:    14 Annullato                  ./hidden_test\n"
+      },
+      "reason": "no_tool_call",
+      "turns": 6,
+      "turn_log": [
+        {
+          "turn": 0,
+          "gen_tokens": 1510,
+          "calls": [
+            "list_files"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 692,
+          "stopped": "eos"
+        },
+        {
+          "turn": 1,
+          "gen_tokens": 693,
+          "calls": [
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2237,
+          "stopped": "eos"
+        },
+        {
+          "turn": 2,
+          "gen_tokens": 1343,
+          "calls": [
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 3161,
+          "stopped": "eos"
+        },
+        {
+          "turn": 3,
+          "gen_tokens": 67,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 4658,
+          "stopped": "eos"
+        },
+        {
+          "turn": 4,
+          "gen_tokens": 404,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 4745,
+          "stopped": "eos"
+        },
+        {
+          "turn": 5,
+          "gen_tokens": 4096,
+          "calls": [],
+          "parse_errors": [],
+          "prompt_tokens": 5246,
+          "stopped": "limit"
+        }
+      ],
+      "gen_tokens": 8113,
+      "gen_s": 1536.0,
+      "prompt_s": 15.8,
+      "wall_s": 1552.9,
+      "gen_tok_s": 5.282,
+      "files_changed": [
+        "stats.c",
+        "test_ring"
+      ],
+      "files_outside_solution": [
+        "test_ring"
+      ],
+      "tests_modified": [],
+      "diff_lines": 3,
+      "recovered_after_failing_run": false,
+      "writes": 1,
+      "failed_edits": 0,
+      "runs": 1,
+      "invalid_calls": 0,
+      "tool_calls": {
+        "list_files": 1,
+        "read_file": 2,
+        "edit_file": 1,
+        "run": 1
+      },
+      "unknown_tools": 0
     }
   ],
   "passed": 2,
-  "n": 10,
-  "gen_tokens": 46145,
-  "wall_s": 8172.0
+  "n": 12,
+  "gen_tokens": 67026,
+  "wall_s": 12583.5,
+  "resumed": {
+    "after_task_index": 9,
+    "reason": "server killed by the GTT watchdog"
+  }
 }

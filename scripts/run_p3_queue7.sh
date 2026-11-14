@@ -3,6 +3,7 @@
 # downloads (qwse-p3dlc). 1) Huihui Qwen3.6-35B-A3B abliterated GGUF -> .jns for Janas (flat layout, no planes, to
 # save 21 GB of disk). 2) composite of Huihui Qwen3.5-9B abliterated (llama.cpp p3). 3) composite of the 35B (Janas).
 # Launch: systemd-run --user --unit=qwse-p3q7 --collect scripts/run_p3_queue7.sh
+# 2026-11-14 15:40: relaunched (was still waiting) with the Janas GPU benchmark before the 35B composite.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 source scripts/env.sh
@@ -23,5 +24,26 @@ if [ ! -f $J35 ]; then
 fi
 scripts/wait_idle.sh
 scripts/run_p3_composite.sh $G9 q35_9b_abl
-[ -f $J35 ] && scripts/run_p3_composite.sh $J35 q36_35b_abl
+if [ -f $J35 ]; then
+  # 2026-11-14: measure how Janas should use the iGPU first; take "reply on GPU" for the run if it is faster
+  # (exact, unlike JANAS_GPU_XFMA=0, which is measured but never chosen automatically)
+  scripts/run_p3_janas_gpu_bench.sh $J35
+  ARGS="--quality high --no-store --keep 2"
+  G=$(python3 - <<'PY'
+import re
+def best(f):  # janas-bench rows: "<n> threads[ + GPU]  <prefill> tok/s  <decode> tok/s  [MTP greedy]  [MTP sampled]  cache"
+    try:
+        rows = [l for l in open(f"results/p3_janas/{f}.txt") if re.match(r"\s*\d+ threads", l)]
+    except OSError:
+        return 0.0
+    v = [[float(x) for x in re.findall(r"([0-9.]+) tok/s", l)] for l in rows]
+    return max((x[3] if len(x) >= 4 else x[1]) for x in v if len(x) >= 2) if v else 0.0  # sampled replies count
+a, r = best("auto"), best("reply_gpu")
+print("gpu" if a and r > 1.05 * a else "auto")
+PY
+)
+  [ "$G" = gpu ] && ARGS="$ARGS --reply-on gpu"
+  echo "Janas args for the composite: $ARGS"
+  QWSE_JANAS_ARGS="$ARGS" scripts/run_p3_composite.sh $J35 q36_35b_abl
+fi
 echo "queue7 done $(date '+%F %T')"
