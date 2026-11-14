@@ -1,0 +1,303 @@
+From 2bcfeb9fb8f3a7710e961a9f2616edbe006fc277 Mon Sep 17 00:00:00 2001
+From: Gabbotampo <173694085+Gabbotampo@users.noreply.github.com>
+Date: Sat, 14 Nov 2026 17:32:57 +0100
+Subject: [PATCH 7/7] tools: qwse-moe, MoE routing capture for profiling (QWSE
+ Phase 4): selected experts, gate weights, expert output norms, optional
+ FFN-input states
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ tools/CMakeLists.txt          |   1 +
+ tools/qwse-moe/CMakeLists.txt |   4 +
+ tools/qwse-moe/qwse-moe.cpp   | 256 ++++++++++++++++++++++++++++++++++
+ 3 files changed, 261 insertions(+)
+ create mode 100644 tools/qwse-moe/CMakeLists.txt
+ create mode 100644 tools/qwse-moe/qwse-moe.cpp
+
+diff --git a/tools/CMakeLists.txt b/tools/CMakeLists.txt
+index 7cdc02214..432772c53 100644
+--- a/tools/CMakeLists.txt
++++ b/tools/CMakeLists.txt
+@@ -39,6 +39,7 @@ else()
+         # these tools use backends directly (no dynamic loading) and depend on CPU backend symbols
+         add_subdirectory(cvector-generator)
+         add_subdirectory(qwse-hidden)
++        add_subdirectory(qwse-moe)
+         add_subdirectory(export-lora)
+     endif()
+     add_subdirectory(fit-params)
+diff --git a/tools/qwse-moe/CMakeLists.txt b/tools/qwse-moe/CMakeLists.txt
+new file mode 100644
+index 000000000..f16900a4c
+--- /dev/null
++++ b/tools/qwse-moe/CMakeLists.txt
+@@ -0,0 +1,4 @@
++set(TARGET llama-qwse-moe)
++add_executable(${TARGET} qwse-moe.cpp)
++target_link_libraries(${TARGET} PRIVATE llama-common llama ${CMAKE_THREAD_LIBS_INIT})
++target_compile_features(${TARGET} PRIVATE cxx_std_17)
+diff --git a/tools/qwse-moe/qwse-moe.cpp b/tools/qwse-moe/qwse-moe.cpp
+new file mode 100644
+index 000000000..44f35aba3
+--- /dev/null
++++ b/tools/qwse-moe/qwse-moe.cpp
+@@ -0,0 +1,256 @@
++// QWSE: MoE routing capture for profiling (separate tool; normal inference is not affected).
++//
++// usage: llama-qwse-moe -m model.gguf -ngl 0 -c 8192 -b 512 -ub 512 -f corpus.txt -o out.moe [--parse-special]
++//        env QWSE_MOE_STATES=1   also store the FFN input (attn_post_norm / ffn_norm) of every token, float16
++//        env QWSE_MOE_LAYERS="0,20,39"  restrict to these layers (default: all MoE layers)
++//
++// Per MoE layer and token it records, from the graph tensors of build_moe_ffn:
++//   ffn_moe_topk-L          selected expert ids            int32 [k]
++//   ffn_moe_weights_norm-L  their gate weights (after top-k renormalisation; ffn_moe_weights-L if the model
++//                           does not renormalise)          float  [k]
++//   ffn_moe_down-L          per selected expert, the L2 norm of its output before weighting   float [k]
++// Output (little endian): "QWSEMOE1", int32 n_layers_captured, int32 k, int32 n_tokens, int32 n_embd,
++//   int32 store_states, int32 layer_ids[n_layers], int32 tokens[n_tokens],
++//   then per captured layer: int32 ids[n_tokens][k], float w[n_tokens][k], float norms[n_tokens][k],
++//   and if store_states: float16 states[n_tokens][n_embd].
++// Prompt processing only (teacher forcing on the given text); generated text is profiled by feeding it back.
++
++#include "arg.h"
++#include "common.h"
++#include "llama.h"
++#include "ggml.h"
++#include "ggml-backend.h"
++
++#include <cmath>
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++#include <fstream>
++#include <map>
++#include <set>
++#include <sstream>
++#include <string>
++#include <vector>
++
++struct layer_rec {
++    std::vector<int32_t> ids;
++    std::vector<float> w, norms;
++    std::vector<ggml_fp16_t> states;
++    bool have_norm_w = false;
++};
++
++struct cb_state {
++    int k = 0, n_embd = 0, offset = 0, n_cur = 0, n_tok = 0;
++    bool states = false;
++    std::set<int> only;
++    std::map<int, layer_rec> layers;
++    std::vector<float> buf;
++    std::vector<int32_t> ibuf;
++};
++
++static bool want(const char * name, const char * prefix, int & il) {
++    const size_t n = strlen(prefix);
++    if (strncmp(name, prefix, n) != 0 || name[n] != '-') {
++        return false;
++    }
++    il = atoi(name + n + 1);
++    return true;
++}
++
++// read a 2-D (or [1, k, T]) tensor that may be a strided view (ffn_moe_topk is a view of the argsort over all
++// experts): rows of ne0 elements of `es` bytes, row stride nb[1]
++template <typename T>
++static void get_rows(const ggml_tensor * t, int64_t ne0, int64_t nrows, size_t row_stride, std::vector<T> & out) {
++    out.resize((size_t) ne0 * nrows);
++    if (row_stride == ne0 * sizeof(T)) {
++        ggml_backend_tensor_get(t, out.data(), 0, out.size() * sizeof(T));
++        return;
++    }
++    std::vector<uint8_t> raw((size_t) (nrows - 1) * row_stride + ne0 * sizeof(T));
++    ggml_backend_tensor_get(t, raw.data(), 0, raw.size());
++    for (int64_t r = 0; r < nrows; ++r) {
++        memcpy(out.data() + r * ne0, raw.data() + r * row_stride, ne0 * sizeof(T));
++    }
++}
++
++static layer_rec & rec_for(cb_state * st, int il) {
++    auto & r = st->layers[il];
++    if (r.ids.empty()) {
++        r.ids.assign((size_t) st->n_tok * st->k, -1);
++        r.w.assign((size_t) st->n_tok * st->k, 0.0f);
++        r.norms.assign((size_t) st->n_tok * st->k, 0.0f);
++        if (st->states) {
++            r.states.assign((size_t) st->n_tok * st->n_embd, ggml_fp32_to_fp16(0.0f));
++        }
++    }
++    return r;
++}
++
++static bool cb_eval(struct ggml_tensor * t, bool ask, void * user_data) {
++    auto * st = (cb_state *) user_data;
++    int il = -1;
++    const bool topk = want(t->name, "ffn_moe_topk", il);
++    const bool wn = !topk && want(t->name, "ffn_moe_weights_norm", il);
++    const bool w0 = !topk && !wn && want(t->name, "ffn_moe_weights", il);
++    const bool dn = !topk && !wn && !w0 && want(t->name, "ffn_moe_down", il);
++    // FFN input: "attn_post_norm" in qwen35moe, "ffn_norm" in qwen3moe and most other MoE graphs
++    const bool sp = !topk && !wn && !w0 && !dn && st->states &&
++                    (want(t->name, "attn_post_norm", il) || want(t->name, "ffn_norm", il));
++    if (!(topk || wn || w0 || dn || sp)) {
++        return ask ? false : true;
++    }
++    if (!st->only.empty() && !st->only.count(il)) {
++        return ask ? false : true;
++    }
++    if (ask) {
++        return true;
++    }
++    const int T = st->n_cur, k = st->k, off = st->offset;
++    if (topk) {
++        if (t->type != GGML_TYPE_I32 || t->ne[0] != k || t->ne[1] != T) {
++            return true;
++        }
++        get_rows(t, k, T, t->nb[1], st->ibuf);
++        auto & r = rec_for(st, il);
++        memcpy(r.ids.data() + (size_t) off * k, st->ibuf.data(), st->ibuf.size() * 4);
++    } else if (wn || w0) {
++        // weights: [1, k, T] float
++        if (t->type != GGML_TYPE_F32 || ggml_nelements(t) != (int64_t) k * T) {
++            return true;
++        }
++        auto & r = rec_for(st, il);
++        if (w0 && r.have_norm_w) {
++            return true;              // the renormalised weights win over the raw ones
++        }
++        // [1, k, T]: rows of k along dim 1, token stride nb[2]
++        get_rows(t, k, T, t->ne[0] == 1 ? t->nb[2] : t->nb[1], st->buf);
++        memcpy(r.w.data() + (size_t) off * k, st->buf.data(), st->buf.size() * 4);
++        if (wn) {
++            r.have_norm_w = true;
++        }
++    } else if (dn) {
++        // experts output before weighting: [n_embd, k, T] float
++        if (t->type != GGML_TYPE_F32 || t->ne[0] != st->n_embd || t->ne[1] != k || t->ne[2] != T) {
++            return true;
++        }
++        if (t->nb[1] != (size_t) st->n_embd * 4 || t->nb[2] != (size_t) st->n_embd * k * 4) {
++            return true;  // not contiguous: never seen for ffn_moe_down; skip rather than misread
++        }
++        st->buf.resize((size_t) ggml_nelements(t));
++        ggml_backend_tensor_get(t, st->buf.data(), 0, st->buf.size() * 4);
++        auto & r = rec_for(st, il);
++        for (int j = 0; j < T; ++j) {
++            for (int e = 0; e < k; ++e) {
++                const float * v = st->buf.data() + ((size_t) j * k + e) * st->n_embd;
++                double s = 0;
++                for (int i = 0; i < st->n_embd; ++i) {
++                    s += (double) v[i] * v[i];
++                }
++                r.norms[(size_t) (off + j) * k + e] = (float) std::sqrt(s);
++            }
++        }
++    } else if (sp) {
++        if (t->type != GGML_TYPE_F32 || t->ne[0] != st->n_embd || t->ne[1] != T) {
++            return true;
++        }
++        get_rows(t, st->n_embd, T, t->nb[1], st->buf);
++        auto & r = rec_for(st, il);
++        ggml_fp32_to_fp16_row(st->buf.data(), r.states.data() + (size_t) off * st->n_embd, (int64_t) st->n_embd * T);
++    }
++    return true;
++}
++
++int main(int argc, char ** argv) {
++    common_params params;
++    common_init();
++    if (!common_params_parse(argc, argv, params, LLAMA_EXAMPLE_IMATRIX)) {
++        return 1;
++    }
++    if (params.out_file.empty() || params.prompt.empty()) {
++        fprintf(stderr, "need -f input and -o output\n");
++        return 1;
++    }
++    cb_state st;
++    st.states = getenv("QWSE_MOE_STATES") && atoi(getenv("QWSE_MOE_STATES")) > 0;
++    if (const char * env = getenv("QWSE_MOE_LAYERS")) {
++        std::stringstream ss(env);
++        std::string item;
++        while (std::getline(ss, item, ',')) {
++            st.only.insert(atoi(item.c_str()));
++        }
++    }
++    params.cb_eval = cb_eval;
++    params.cb_eval_user_data = &st;
++    params.warmup = false;
++
++    llama_backend_init();
++    auto init = common_init_from_params(params);
++    llama_model * model = init->model();
++    llama_context * ctx = init->context();
++    if (!model || !ctx) {
++        fprintf(stderr, "failed to load model\n");
++        return 1;
++    }
++    char buf[64] = {0};
++    std::string arch;
++    if (llama_model_meta_val_str(model, "general.architecture", buf, sizeof(buf)) > 0) {
++        arch = buf;
++    }
++    if (llama_model_meta_val_str(model, (arch + ".expert_used_count").c_str(), buf, sizeof(buf)) <= 0) {
++        fprintf(stderr, "not a MoE model (no %s.expert_used_count)\n", arch.c_str());
++        return 1;
++    }
++    st.k = atoi(buf);
++    st.n_embd = llama_model_n_embd(model);
++
++    std::vector<llama_token> tokens = common_tokenize(ctx, params.prompt, true, params.parse_special);
++    st.n_tok = (int) tokens.size();
++    if (st.n_tok > (int) llama_n_ctx(ctx)) {
++        fprintf(stderr, "input has %d tokens > n_ctx %d\n", st.n_tok, (int) llama_n_ctx(ctx));
++        return 1;
++    }
++    fprintf(stderr, "arch %s, k %d, n_embd %d, tokens %d, states %d\n", arch.c_str(), st.k, st.n_embd, st.n_tok,
++            (int) st.states);
++    llama_memory_clear(llama_get_memory(ctx), true);
++    const int n_ub = params.n_ubatch;
++    for (int off = 0; off < st.n_tok; off += n_ub) {
++        const int n = std::min(n_ub, st.n_tok - off);
++        st.offset = off;
++        st.n_cur = n;
++        // every token is an output, so that the last layer keeps all rows (llama.cpp prunes it to the outputs)
++        common_batch batch(ctx);
++        for (int i = 0; i < n; ++i) {
++            batch.add(tokens[off + i], off + i, 0, true);
++        }
++        if (llama_process(ctx, LLAMA_PROCESS_TYPE_DECODE, batch.get())) {
++            fprintf(stderr, "decode failed at %d\n", off);
++            return 1;
++        }
++    }
++    if (st.layers.empty()) {
++        fprintf(stderr, "no MoE routing tensor was seen: graph names differ for this architecture\n");
++        return 1;
++    }
++    std::ofstream out(params.out_file, std::ios::binary);
++    const int32_t hdr[5] = {(int32_t) st.layers.size(), st.k, st.n_tok, st.n_embd, (int32_t) st.states};
++    out.write("QWSEMOE1", 8);
++    out.write((const char *) hdr, sizeof(hdr));
++    for (auto & kv : st.layers) {
++        const int32_t L = kv.first;
++        out.write((const char *) &L, 4);
++    }
++    std::vector<int32_t> tok(tokens.begin(), tokens.end());
++    out.write((const char *) tok.data(), tok.size() * 4);
++    for (auto & kv : st.layers) {
++        auto & r = kv.second;
++        out.write((const char *) r.ids.data(), r.ids.size() * 4);
++        out.write((const char *) r.w.data(), r.w.size() * 4);
++        out.write((const char *) r.norms.data(), r.norms.size() * 4);
++        if (st.states) {
++            out.write((const char *) r.states.data(), r.states.size() * sizeof(ggml_fp16_t));
++        }
++    }
++    fprintf(stderr, "wrote %s: %zu layers\n", params.out_file.c_str(), st.layers.size());
++    llama_backend_free();
++    return 0;
++}
+-- 
+2.56.1
+

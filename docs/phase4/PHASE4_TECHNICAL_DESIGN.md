@@ -4,7 +4,7 @@
 
 Package `phase4/qwse_p4`, tests in `phase4/tests`.
 - **Dependencies:** numpy, requests, and the gguf-py of the project's llama.cpp. No PyTorch.
-- **Run the tests:** `cd phase4 && python -m unittest discover -s tests -v`. 19 tests pass, on synthetic data.
+- **Run the tests:** `cd phase4 && python -m unittest discover -s tests -v`. 28 tests pass (synthetic, real tensors with `QWSE_REAL_TESTS=1`, real llama.cpp runs).
 
 | tool | module | status | what it does |
 |---|---|---|---|
@@ -15,12 +15,17 @@ Package `phase4/qwse_p4`, tests in `phase4/tests`.
 | qwse-expert-profiler / router-analyzer | `router.py` | **prototype**, tested | Standard routing record (npz) and a numpy reference router. Gives frequency, mean gate, mass, REAP saliency, entropy, load spread, unused experts, task specificity (KL and share), pruning simulation, router agreement, and HARC calibration (base form, conjugate gradient). |
 | qwse-context-profiler | `context.py` | **working** (estimates and parsers) | KV and recurrent-state memory per context length against the GTT and RAM limits. Parsers for llama-bench JSONL and janas-bench tables. |
 | qwse-language-pruner | `langprune.py` | **prototype**, analysis only | Selectivity per corpus, removal candidates that must be unremarkable on code and reasoning, and agreement between independent statistics. Never removes anything. |
+| qwse-stream | `stream.py` | **working**, tested on synthetic checkpoints and on real Qwen3.6/AgentWorld tensors | BF16 streaming prune and expert-level merge into a new directory: dry-run plan with space check, streaming writer, manifest, verification (PHASE4_STREAMING_DESIGN.md). |
+| qwse-gguf-prune | `gguf_prune.py` | **working**, tested on F32 and Q4_K_M GGUFs run by llama.cpp | Lossless expert slicing on quantised GGUFs, for the DEV pruning curve. |
+| REAP selection | `reap.py` | **working**, tested | Per-corpus REAP saliency × frequency, max over corpora, protected corpora pin their top experts; writes a keep-list for stream or gguf_prune. |
+| routing capture | `moe_capture.py` + C++ `llama-qwse-moe` | **working**, verified end to end against numpy on a tiny qwen3moe | Selected experts, gate weights, expert output norms, optional FFN inputs (PHASE4_ROUTING_CAPTURE.md). |
 
 ## 2. Missing pieces
 
 To be built in Phase 4 proper, in this order:
 
-1. **Capture of FFN-input states and router outputs** for `qwen35moe` at chosen layers.
+1. ~~Capture of FFN-input states and router outputs~~: **done** (`llama-qwse-moe`, 2026-11-14). Originally:
+   capture of FFN-input states and router outputs for `qwen35moe` at chosen layers.
    - Extend the project's `llama-qwse-hidden` tool (llama.cpp fork, patches 0003/0004) with a `--moe` mode that writes the routing record. Gate weights and selected ids come from the `ffn_moe_*` graph tensors; expert output norms come from `ffn_moe_down`.
    - Alternatively, use Janas's own instrumentation if it exposes routing; check before building.
 2. **Corpora for profiling** (§5.3 of the brief):

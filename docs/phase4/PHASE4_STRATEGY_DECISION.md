@@ -68,7 +68,8 @@ No number below is invented. "—" means not measured yet; ranges in brackets ar
    - a larger base on Janas.
 5. **Rejected:** B2 (cross-architecture grafting) and B1 between unrelated models. The negative measurement is kept in the paper as a result.
 
-Decisions still open for the owner:
-- whether closed-form fitted maps (least squares) count as "no training";
-- which languages to keep when pruning (Italian and English are proposed; Chinese is shared with code comments in the data, so it is measured first);
-- disk and download budget for the BF16 checkpoints of the winner. Qwen3.6-35B-A3B in BF16 is about 72 GB; it can be streamed tensor by tensor, as was done for the 8B.
+Decisions taken by the owner on 2026-11-14 (see PHASE4_DECISIONS.md):
+- fitted maps between activation spaces count as training and are excluded;
+- Italian and English are mandatory, Chinese is kept until tested;
+- the BF16 streaming pipeline is authorised (design and implementation), and full rebuilds wait for the Phase 3
+  winner.
