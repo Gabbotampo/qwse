@@ -91,6 +91,13 @@ The scripts were written for one machine. Paths to model files and to an externa
 Some benchmark prompts are in Italian and Chinese **by design**: they test that the model answers in the user's
 language.
 
+## Authors and credits
+
+- **Gabbotampo**: idea, goals and constraints, every decision on models, licences and publication, the machine.
+- **Claude (Anthropic)**, Claude Opus 5.5 running in Claude Code: experiment design, all the code (weight editor,
+  builders, patches, harnesses, benchmarks), every closed-form weight edit (written as scripts and applied to
+  the GGUF/BF16 tensors, never by training), the runs and their analysis, and the paper.
+
 ## Licence
 
 Code: MIT ([LICENSE](LICENSE)). Paper, figures and results: CC BY 4.0 ([LICENSE-docs.md](LICENSE-docs.md)).

@@ -1,7 +1,7 @@
 ---
 title: "QWSE: Improving a Local 8B Coding Model on a Laptop Through Weight-Space Engineering and Runtime Optimisation, Without Training"
 subtitle: "A step-by-step account of three phases of experiments"
-author: "QWSE project"
+author: "Gabbotampo and Claude (Claude Opus 5.5, Anthropic)"
 lang: en-GB
 date: "Working paper — version of 13 November 2026 (Phases 1–2 complete, Phase 3 in progress)"
 abstract: |
@@ -788,6 +788,17 @@ Every command, path, checksum and intermediate result is recorded in `claude.md`
 | agentic benchmark | `benchmarks/agent/harness.py --self-test`, then `--model M --tag T --seed S`; `benchmarks/agent/analyze.py` |
 | runtime patch | branch `qwse-p3` of `tools/llama.cpp` (checkout `tools/llama.cpp-p3`) |
 | figures and this paper | `bash docs/paper/build_pdf.sh` |
+
+# Authorship and the use of AI
+
+This work was carried out by Gabbotampo together with Claude (Claude Opus 5.5, by Anthropic), working as an agent
+in Claude Code on the machine described above. Gabbotampo set the goals and the constraints and took every decision
+on models, licences, downloads, deletions and publication. Claude designed the experiments and wrote all the code:
+the GGUF weight editor, the model builders, the llama.cpp patches, the harnesses and the benchmarks. It applied
+every weight edit, always as a closed-form operation written as a script and run on the tensors (pruning,
+projection, interpolation, bias insertion, re-quantisation), never by training. It also ran the measurements,
+analysed them and wrote this paper. Numbers in this paper come from the result files in the repository, not from
+the model's memory.
 
 # References and sources
 

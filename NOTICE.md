@@ -1,5 +1,8 @@
 # Third-party material and model licences
 
+This project was carried out by Gabbotampo together with Claude (Claude Opus 5.5, Anthropic) in Claude Code,
+which wrote the code, applied the weight edits and wrote the paper under Gabbotampo's direction.
+
 ## Included in this repository
 
 | path | what | origin | licence |
