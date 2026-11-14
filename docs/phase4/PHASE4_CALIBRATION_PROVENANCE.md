@@ -36,14 +36,25 @@ Contamination checks, the same for every corpus:
   HumanEval DEV and held-out, the nll corpora);
 - authored texts pass the same check, which caught and replaced one C snippet.
 
-## 3. Synthetic corpora, planned (not built yet)
+## 3. Synthetic corpora
+
+Built 2026-11-14 by `phase4/corpora/build_calib_tools.py` (synthetic-scripted, no model, byte-identical on
+rebuild):
+- **tools**: 60 029 characters, 10 agent-v1-format episodes on calibration-only repositories, seeds 4100–4109.
+  - The assistant turns are scripted.
+  - Every tool response is real: the harness's own `call_tool` executes it on the materialised repository.
+  - Only the unittest timing is normalised, and the hash seed is pinned (`PYTHONHASHSEED=0`).
+- **repo_multifile**: 61 118 characters, 38 repositories in the coding-v2 multi-file layout, seeds 4100–4137.
+- The repositories come from 8 bug templates. They are not agent-dev or held-out repositories, and no 13-word
+  window is shared with any benchmark text (0 dropped).
+
+Still planned:
 
 | corpus | mode | generator and parameters | prompt source |
 |---|---|---|---|
 | reasoning | synthetic-model | Huihui-Qwen3-8B-abliterated-v2 Q4_K_M, the Phase 1–3 original, **independent of the evaluated Qwen3.6/3.5 models**; llama.cpp; thinking on, temperature 0.6, top-k 20, top-p 0.95, 3072 tokens, seed 1. Existing traces: `checkpoints/calib_think/orig`; only the 16 from calibration prompts are usable, the HumanEval DEV traces are excluded. A second generator from a different family is preferred, recorded the same way. | `benchmarks/tasks/calib_think_prompts.py` |
 | reasoning_zh | synthetic-model | as above | `instr_zh` |
-| tools | synthetic-scripted + synthetic-model | a deterministic script writing agent-v1-format tool transcripts on calibration-only mini repositories, plus transcripts of the original 8B on the same repositories (seed recorded) | calibration repositories, to be written; never the 12 held-out ones and never the 4 agent-dev ones |
-| repo_multifile | synthetic-scripted | the same calibration repositories | — |
+| tools (model part, optional) | synthetic-model | transcripts of the original 8B on the same calibration-only repositories, seed recorded; added only if the scripted episodes give unstable REAP scores (split-half check) | the scripted calibration repositories; never the 12 held-out or the 4 agent-dev ones |
 
 **Rule:** the evaluated model is never the only source of its own calibration data. Model-generated corpora come
 from a different model than the one being pruned or merged.

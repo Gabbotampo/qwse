@@ -1801,6 +1801,36 @@
    "creation_mode": "authored-by-ai",
    "author": "Claude (Anthropic), for QWSE, 2026-11-14; not translations of benchmark tasks",
    "licence": "project licence (MIT for code, CC BY 4.0 for data)"
+  },
+  "tools": {
+   "language": "en (code)",
+   "category": "tools",
+   "chars": 60029,
+   "sha256": "41cbc131d225549e974bdfe329ff5f6523cdaf1195c66dc7f1c92f22f4195bd4",
+   "contamination_checks": [
+    "source paths of nll-v1 and nll-heldout-v1 excluded (.mo catalogues by name)",
+    "chunks sharing a 13-word sequence with any benchmark text dropped (0 dropped)"
+   ],
+   "sources": [],
+   "creation_mode": "synthetic-scripted",
+   "generator": "phase4/corpora/build_calib_tools.py (no model): bug templates on calibration-only repositories, seeds 4100-4109, 10 items; tool responses executed",
+   "author": "script written by Claude (Anthropic), for QWSE, 2026-11-14",
+   "licence": "project licence (MIT for code, CC BY 4.0 for data)"
+  },
+  "repo_multifile": {
+   "language": "en (code)",
+   "category": "code",
+   "chars": 61118,
+   "sha256": "4463e39c0645fc3bb674bcd706ec77b81f92ed2b7a6b22de002df1ea16c9132f",
+   "contamination_checks": [
+    "source paths of nll-v1 and nll-heldout-v1 excluded (.mo catalogues by name)",
+    "chunks sharing a 13-word sequence with any benchmark text dropped (0 dropped)"
+   ],
+   "sources": [],
+   "creation_mode": "synthetic-scripted",
+   "generator": "phase4/corpora/build_calib_tools.py (no model): bug templates on calibration-only repositories, seeds 4100-4137, 38 items; tool responses executed",
+   "author": "script written by Claude (Anthropic), for QWSE, 2026-11-14",
+   "licence": "project licence (MIT for code, CC BY 4.0 for data)"
   }
  },
  "synthetic_planned": {
@@ -1817,14 +1847,11 @@
    "generator": "as reasoning",
    "prompts": "instr_zh"
   },
-  "tools": {
-   "creation_mode": "synthetic-scripted + synthetic-model",
-   "generator": "a deterministic script that writes tool-call transcripts in the agent-v1 format on calibration-only mini repositories (no model), plus transcripts of the original 8B on the same repositories (seed recorded)",
+  "tools_model": {
+   "creation_mode": "synthetic-model",
+   "status": "optional; the scripted part is built (tools)",
+   "generator": "transcripts of the original 8B (Huihui-Qwen3-8B-abliterated-v2) on the same calibration-only repositories, seed recorded; added only if the scripted transcripts give unstable REAP scores",
    "rule": "the evaluated model is never the only source of its own calibration data"
-  },
-  "repo_multifile": {
-   "creation_mode": "synthetic-scripted",
-   "generator": "the same calibration repositories"
   }
  }
 }

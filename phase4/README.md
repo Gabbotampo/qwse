@@ -34,9 +34,10 @@ QWSE_REAL_TESTS=1 python -m unittest discover -s tests -v     # + real Qwen3.6 /
 | `test_stream.py` | streaming prune and merge, verify (including tampering), plan problems, writer guards, **resume after an interruption** (identical output); real tensors: prune + merge on Qwen3.6/AgentWorld, graft on real rows | S; P with `QWSE_REAL_TESTS=1` |
 | `test_reap.py` | selection with protected corpora, rare-but-strong experts, scores and indices kept, selection comparison, selection → stream | S |
 | `test_memsample.py` | RAM/GTT/swap/RSS sampler with phases | S (this machine's /proc and sysfs) |
+| `test_dev_sets.py` | DEV suites agent-dev-v1, zh-dev-v1, ctx32k-dev-v1 (references pass, initial/buggy/stale code fails, rubric controls), no window shared with calibration, scripted calibration corpora reproducible | S (no model; executed in the benchmark sandbox) |
 | `test_moe_capture.py` | `llama-qwse-moe` against a numpy router on a tiny qwen3moe (ids, weights, output norms); `gguf_prune` on F32 and on a 3-layer Q4_K_M with Q4_K and Q6_K expert tensors (every block, metadata, alignment, indices); **no-op prune leaves every tensor and the routing identical** | M (tiny qwen3moe run by llama.cpp) |
 
-Status on 2026-11-14: 35 tests pass with `QWSE_REAL_TESTS=1`.
+Status on 2026-11-14: 40 tests pass with `QWSE_REAL_TESTS=1` (266 s).
 
 Levels: S synthetic, M mini model on the real runtime, P real tensors of a partial checkpoint, F full checkpoint.
 No test file here is level F. The only F-level check so far is the structural check of the real 21.2 GB Q4_K_M

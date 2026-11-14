@@ -33,8 +33,10 @@ The plan is frozen only when **every** item below is checked and `scripts/phase4
       pass (reference answers pass, English or wrong answers fail).
 - [x] 32k retrieval-and-edit check ctx32k-dev-v1: `benchmarks/tasks/ctx32k_dev.py`, `scripts/run_ctx32k_dev.sh`;
       29 546–29 777 prompt tokens with the Qwen3.5/3.6 vocabulary; reference passes, stale code fails.
-- [ ] Synthetic calibration corpora (reasoning, tools, repo_multifile) built and recorded in PROVENANCE.json with
-      generator, version, prompts, parameters and seed.
+- [x] Scripted calibration corpora `tools` and `repo_multifile` built (`build_calib_tools.py`, seeds recorded,
+      byte-identical rebuilds) and recorded in PROVENANCE.json.
+- [ ] Model-generated calibration corpora (`reasoning`, `reasoning_zh`) by the Phase 1–3 original 8B, recorded with
+      generator, version, prompts, parameters and seed. Needs the GPU: after the queues.
 - [ ] `code_zh_comments` extended above its budget.
 - [x] `phase4/corpora/check_dev_disjoint.py`: no 12-character (Chinese) or 13-word window shared between the DEV
       sets and the calibration texts.

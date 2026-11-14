@@ -93,7 +93,9 @@ because the source licences are mixed.
 | prose_en, prose_it, prose_zh | 61k each | 28–33 | man pages, help pages, translation catalogues not used by any nll corpus |
 | code_zh_comments | 2.2k | 8 authored snippets | installed code with Chinese comments is almost absent; **too small**, to be extended before use |
 | instr_zh | 1.1k | 30 authored instructions | for coding-from-Chinese-instructions traces |
-| reasoning, reasoning_zh, tools, repo_multifile | — | — | **pending generation** by the base model from calibration-only prompts and repositories |
+| tools | 60k | 10 scripted episodes | agent-v1 layout; scripted assistant turns, tool responses executed on calibration-only repositories (seeds 4100–4109); the system prompt with the tool list is about 2.8k characters of each episode |
+| repo_multifile | 61k | 38 repositories | coding-v2 multi-file layout, answered with the fixed file (seeds 4100–4137); instruction reworded, as coding-v2's exact sentence failed the 13-word check |
+| reasoning, reasoning_zh | — | — | **pending generation** by the Phase 1–3 original 8B (never the evaluated model) from calibration-only prompts |
 
 Separation from DEV and held-out:
 - every path used by nll-v1 and nll-heldout-v1 is excluded;
