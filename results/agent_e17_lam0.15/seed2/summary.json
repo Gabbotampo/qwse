@@ -564,10 +564,125 @@
         "run": 1
       },
       "unknown_tools": 0
+    },
+    {
+      "id": "py_stacktrace_duration",
+      "category": "stack trace",
+      "passed": false,
+      "grade": {
+        "passed": false,
+        "returncode": 1,
+        "seconds": 0.08,
+        "output": "======================================================================\nERROR: test_case_insensitive (tests.test_hidden_duration.HiddenDuration.test_case_insensitive)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"results/agent_e17_lam0.15/seed2/work/py_stacktrace_duration/tests/test_hidden_duration.py\", line 16, in test_case_insensitive\n    self.assertEqual(parse_duration(\"15M\"), 900)\n                     ~~~~~~~~~~~~~~^^^^^^^\n  File \"results/agent_e17_lam0.15/seed2/work/py_stacktrace_duration/jobsched/durations.py\", line 14, in parse_duration\n    raise ValueError(f\"Invalid duration: {text}\")\nValueError: Invalid duration: 15M\n\n======================================================================\nFAIL: test_invalid_raise_value_error (tests.test_hidden_duration.HiddenDuration.test_invalid_raise_value_error)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"results/agent_e17_lam0.15/seed2/work/py_stacktrace_duration/tests/test_hidden_duration.py\", line 21, in test_invalid_raise_value_error\n    with self.assertRaises(ValueError, msg=repr(bad)):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: ValueError not raised : '1h-30m'\n\n----------------------------------------------------------------------\nRan 6 tests in 0.001s\n\nFAILED (failures=1, errors=1)\n"
+      },
+      "reason": "no_tool_call",
+      "turns": 8,
+      "turn_log": [
+        {
+          "turn": 0,
+          "gen_tokens": 2565,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 820,
+          "stopped": "eos"
+        },
+        {
+          "turn": 1,
+          "gen_tokens": 797,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 3412,
+          "stopped": "eos"
+        },
+        {
+          "turn": 2,
+          "gen_tokens": 592,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 4236,
+          "stopped": "eos"
+        },
+        {
+          "turn": 3,
+          "gen_tokens": 560,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 4855,
+          "stopped": "eos"
+        },
+        {
+          "turn": 4,
+          "gen_tokens": 73,
+          "calls": [
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 5442,
+          "stopped": "eos"
+        },
+        {
+          "turn": 5,
+          "gen_tokens": 587,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 5687,
+          "stopped": "eos"
+        },
+        {
+          "turn": 6,
+          "gen_tokens": 109,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 6297,
+          "stopped": "eos"
+        },
+        {
+          "turn": 7,
+          "gen_tokens": 105,
+          "calls": [],
+          "parse_errors": [],
+          "prompt_tokens": 6440,
+          "stopped": "eos"
+        }
+      ],
+      "gen_tokens": 5388,
+      "gen_s": 875.2,
+      "prompt_s": 16.6,
+      "wall_s": 892.2,
+      "gen_tok_s": 6.157,
+      "files_changed": [
+        "jobsched/durations.py"
+      ],
+      "files_outside_solution": [],
+      "tests_modified": [],
+      "diff_lines": 9,
+      "recovered_after_failing_run": false,
+      "writes": 1,
+      "failed_edits": 4,
+      "runs": 1,
+      "invalid_calls": 0,
+      "tool_calls": {
+        "edit_file": 5,
+        "read_file": 1,
+        "run": 1
+      },
+      "unknown_tools": 0
     }
   ],
   "passed": 0,
-  "n": 3,
-  "gen_tokens": 19244,
-  "wall_s": 3219.2
+  "n": 4,
+  "gen_tokens": 24632,
+  "wall_s": 4111.4
 }
