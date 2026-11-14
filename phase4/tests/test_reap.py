@@ -37,6 +37,12 @@ class TestReap(unittest.TestCase):
         for L in ("0", "1"):
             self.assertEqual(len(sel["keep"][L]), 4)
             self.assertTrue({0, 1, 6, 7} <= set(sel["keep"][L]), sel["keep"][L])
+        self.assertEqual(sel["removed_fraction"], 0.5)
+        self.assertEqual(len(sel["scores"]["0"]["combined"]), E)
+        self.assertEqual(sorted(sel["report"]["0"]["removed_ids"] + sel["keep"]["0"]), list(range(E)))
+        other = reap.select(sc, 0.25)
+        cmp = reap.compare(sel, other)
+        self.assertTrue(0 < cmp["mean_jaccard"] <= 1)
         with self.assertRaises(ValueError):
             reap.select(sc, 0.5, protect=["missing"])
         with self.assertRaises(ValueError):

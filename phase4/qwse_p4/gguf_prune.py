@@ -25,15 +25,19 @@ sys.path.insert(0, str(ROOT / "tools/llama.cpp-p3/gguf-py"))
 EXPERT_T = re.compile(r"^blk\.(\d+)\.(ffn_(gate|up|down|gate_up)_exps\.(weight|bias|scale)|ffn_gate_inp\.weight|exp_probs_b\.bias)$")
 
 
-def prune(src: Path, keep: dict, out: Path) -> dict:
-    from gguf import GGUFReader, GGUFValueType, GGUFWriter
-    if Path(out).exists():
-        raise FileExistsError(out)
-    r = GGUFReader(src, "r")
+def _sha256(path: Path, block: int = 2**24) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        while b := fh.read(block):
+            h.update(b)
+    return h.hexdigest()
+
+
+def _check_keep(r, keep: dict) -> tuple[str, int, int, dict]:
     arch = r.fields["general.architecture"].contents()
     n_exp = int(r.fields[f"{arch}.expert_count"].contents())
     k_used = int(r.fields[f"{arch}.expert_used_count"].contents())
-    keep = {int(L): sorted(set(v)) for L, v in keep.items()}
+    keep = {int(L): sorted(set(int(e) for e in v)) for L, v in keep.items()}
     counts = {len(v) for v in keep.values()}
     if len(counts) != 1:
         raise ValueError(f"non-uniform expert counts {sorted(counts)}")
@@ -44,38 +48,115 @@ def prune(src: Path, keep: dict, out: Path) -> dict:
     if set(keep) != layers:
         raise ValueError(f"keep-list layers {sorted(set(keep) ^ layers)} do not match the model's MoE layers")
     for L, v in keep.items():
-        if v[-1] >= n_exp:
-            raise ValueError(f"layer {L}: expert {v[-1]} >= {n_exp}")
-    w = GGUFWriter(str(out), arch)
+        if v[0] < 0 or v[-1] >= n_exp:
+            raise ValueError(f"layer {L}: expert index outside 0..{n_exp - 1}")
+    return arch, n_exp, n_new, keep
+
+
+def prune(src: Path, keep: dict, out: Path, hash_source: bool = True, scores: dict | None = None) -> dict:
+    """Write a new GGUF with the kept experts. Streaming: one tensor in memory at a time. The file is written as
+    <out>.partial and renamed only when complete; <out>.prune.json records indices, removed experts, hashes."""
+    from gguf import GGUFReader, GGUFValueType, GGUFWriter
+    out = Path(out)
+    tmp = out.with_name(out.name + ".partial")
+    if out.exists() or tmp.exists():
+        raise FileExistsError(f"{out} or {tmp} exists")
+    r = GGUFReader(src, "r")
+    arch, n_exp, n_new, keep = _check_keep(r, keep)
+    w = GGUFWriter(str(tmp), arch)
     for key, f in r.fields.items():
         if key.startswith("GGUF.") or key == "general.architecture":
             continue
         vt = GGUFValueType(f.types[0])
         sub = GGUFValueType(f.types[-1]) if vt == GGUFValueType.ARRAY else None
-        val = n_new if key == f"{arch}.expert_count" else f.contents()
-        w.add_key_value(key, val, vt, sub_type=sub)
+        w.add_key_value(key, n_new if key == f"{arch}.expert_count" else f.contents(), vt, sub_type=sub)
+    keep_json = json.dumps({str(k): v for k, v in sorted(keep.items())})
     w.add_string("qwse.pruned_from", Path(src).name)
-    w.add_string("qwse.keep_sha256", hashlib.sha256(json.dumps({str(k): v for k, v in sorted(keep.items())}).encode()).hexdigest())
-    changed = 0
+    w.add_string("qwse.keep_sha256", hashlib.sha256(keep_json.encode()).hexdigest())
+    plan = []
     for t in r.tensors:
-        m = EXPERT_T.match(t.name)
         data = np.asarray(t.data)   # numpy order: expert axis FIRST (ggml's last); quantised types as byte rows
+        m = EXPERT_T.match(t.name)
         if m:
-            L = int(m.group(1))
             if int(t.shape[-1]) != n_exp or data.shape[0] != n_exp:
                 raise ValueError(f"{t.name}: expert axis {int(t.shape[-1])}/{data.shape[0]} != {n_exp}")
-            data = np.ascontiguousarray(data[keep[L]])
-            changed += 1
-        if data.dtype == np.uint8:
-            w.add_tensor(t.name, data, raw_dtype=t.tensor_type)        # byte-shaped quantised / BF16 rows
+            shape = (n_new, *data.shape[1:])
+            nbytes = data.nbytes // n_exp * n_new
         else:
-            w.add_tensor(t.name, np.ascontiguousarray(data), raw_dtype=t.tensor_type)
-    w.write_header_to_file()
-    w.write_kv_data_to_file()
-    w.write_tensors_to_file()
-    w.close()
-    return {"source": str(src), "output": str(out), "experts": [n_exp, n_new], "tensors_sliced": changed,
-            "layers": len(keep)}
+            shape, nbytes = data.shape, data.nbytes
+        w.add_tensor_info(t.name, shape, data.dtype, nbytes, raw_dtype=t.tensor_type)
+        plan.append((t, int(m.group(1)) if m else None))
+    try:
+        w.write_header_to_file()
+        w.write_kv_data_to_file()
+        w.write_ti_data_to_file()
+        for t, L in plan:
+            data = np.asarray(t.data)
+            w.write_tensor_data(np.ascontiguousarray(data[keep[L]]) if L is not None else data)
+        w.close()
+    except BaseException:
+        w.close()
+        tmp.rename(tmp.with_name(tmp.name + ".failed"))
+        raise
+    tmp.rename(out)
+    info = {"source": str(src), "source_sha256": _sha256(Path(src)) if hash_source else None,
+            "output": str(out), "output_sha256": _sha256(out), "architecture": arch,
+            "experts_before": n_exp, "experts_after": n_new, "removed_fraction": 1 - n_new / n_exp,
+            "keep": {str(k): v for k, v in sorted(keep.items())},
+            "removed": {str(k): sorted(set(range(n_exp)) - set(v)) for k, v in sorted(keep.items())},
+            "tensors_sliced": sum(1 for _, L in plan if L is not None), "scores": scores}
+    Path(str(out) + ".prune.json").write_text(json.dumps(info, indent=1))
+    return info
+
+
+def verify(src: Path, out: Path, keep: dict) -> dict:
+    """Full check of a pruned GGUF against its source: every tensor and every expert block, types, shapes,
+    alignment of the data, metadata (only expert_count and qwse.* may differ), keep-list provenance."""
+    from gguf import GGUFReader
+    rs, ro = GGUFReader(src, "r"), GGUFReader(out, "r")
+    arch, n_exp, n_new, keep = _check_keep(rs, keep)
+    problems = []
+    align = int(ro.fields["general.alignment"].contents()) if "general.alignment" in ro.fields else 32
+    ks = {k: f.contents() for k, f in rs.fields.items() if not k.startswith("GGUF.")}
+    ko = {k: f.contents() for k, f in ro.fields.items() if not k.startswith("GGUF.")}
+    for k in set(ks) | set(ko):
+        if k.startswith("qwse."):
+            continue
+        if k == f"{arch}.expert_count":
+            if ko.get(k) != n_new:
+                problems.append(f"{k} = {ko.get(k)}, expected {n_new}")
+        elif ks.get(k) != ko.get(k):
+            problems.append(f"metadata {k} differs")
+    want_sha = hashlib.sha256(json.dumps({str(k): v for k, v in sorted(keep.items())}).encode()).hexdigest()
+    if ko.get("qwse.keep_sha256") != want_sha:
+        problems.append("qwse.keep_sha256 does not match the keep-list")
+    ts, to = list(rs.tensors), list(ro.tensors)
+    if [t.name for t in ts] != [t.name for t in to]:
+        problems.append("tensor list or order differs")
+    sliced = {}
+    for a, b in zip(ts, to):
+        if a.tensor_type != b.tensor_type:
+            problems.append(f"{a.name}: type {a.tensor_type.name} -> {b.tensor_type.name}")
+        if b.data_offset % align:
+            problems.append(f"{b.name}: data offset {b.data_offset} not aligned to {align}")
+        da, db = np.asarray(a.data), np.asarray(b.data)
+        m = EXPERT_T.match(a.name)
+        if not m:
+            if a.n_bytes != b.n_bytes or not np.array_equal(da.view(np.uint8), db.view(np.uint8)):
+                problems.append(f"{a.name}: non-expert tensor changed")
+            continue
+        L = int(m.group(1))
+        per = a.n_bytes // n_exp
+        if b.n_bytes != per * n_new or db.shape[0] != n_new or tuple(db.shape[1:]) != tuple(da.shape[1:]):
+            problems.append(f"{a.name}: size/shape {db.shape} != ({n_new}, {da.shape[1:]})")
+            continue
+        for j, e in enumerate(keep[L]):        # block by block: expert e of the source = row j of the output
+            if not np.array_equal(da[e].view(np.uint8), db[j].view(np.uint8)):
+                problems.append(f"{a.name}: kept row {j} != source expert {e}")
+                break
+        sliced[a.tensor_type.name] = sliced.get(a.tensor_type.name, 0) + 1
+    return {"ok": not problems, "problems": problems, "expert_tensor_types": sliced, "alignment": align,
+            "tensors": len(to)}
 
 
 def main(argv=None) -> int:
@@ -85,8 +166,11 @@ def main(argv=None) -> int:
     ap.add_argument("out", type=Path)
     a = ap.parse_args(argv)
     k = json.loads(a.keep.read_text())
-    print(json.dumps(prune(a.src, k.get("keep", k), a.out), indent=1))
-    return 0
+    info = prune(a.src, k.get("keep", k), a.out, scores=k.get("scores"))
+    v = verify(a.src, a.out, info["keep"])
+    print(json.dumps({**{x: info[x] for x in ("output", "experts_before", "experts_after", "output_sha256")},
+                      "verify": v}, indent=1))
+    return 0 if v["ok"] else 1
 
 
 if __name__ == "__main__":

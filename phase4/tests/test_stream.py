@@ -31,6 +31,39 @@ def bf(x):
 
 
 class TestStreamSynthetic(unittest.TestCase):
+    def test_resume_after_interruption_gives_the_same_files(self):
+        with tempfile.TemporaryDirectory() as tdn:
+            td = Path(tdn)
+            p = tiny_moe(td / "t", 1)
+            tiny_moe(td / "d", 2, p, 0.2)
+            base = {"target": str(td / "t"), "donor": str(td / "d"), "keep": {"0": [0, 2, 4, 6], "1": [1, 3, 5, 7]},
+                    "lam_expert": 0.3, "lam_router": 0.3}
+            ref = stream.run({**base, "output": str(td / "ref")})
+            spec = {**base, "output": str(td / "o")}
+            calls = {"n": 0}
+            orig = stream.write_item
+            def flaky(*a, **k):
+                calls["n"] += 1
+                if calls["n"] == 9:              # inside the second shard
+                    raise KeyboardInterrupt("simulated power cut")
+                return orig(*a, **k)
+            stream.write_item = flaky
+            try:
+                with self.assertRaises(KeyboardInterrupt):
+                    stream.run(spec)
+            finally:
+                stream.write_item = orig
+            self.assertTrue((td / "o/FAILED").exists())
+            with self.assertRaises(stream.StreamError):
+                stream.run(spec)                         # no silent overwrite without resume
+            with self.assertRaises(stream.StreamError):
+                stream.run({**spec, "keep": {"0": [0, 1, 2, 3], "1": [0, 1, 2, 3]}, "resume": True})  # other spec
+            man = stream.run({**spec, "resume": True})
+            self.assertEqual(man["files_sha256"], ref["files_sha256"])
+            self.assertTrue(stream.verify(spec)["ok"])
+            self.assertEqual(man["removed"]["0"], [1, 3, 5, 7])
+            self.assertEqual(len(man["sources_sha256"]), 4)
+
     def test_prune_merge_verify(self):
         with tempfile.TemporaryDirectory() as tdn:
             td = Path(tdn)

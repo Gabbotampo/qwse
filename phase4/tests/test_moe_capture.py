@@ -77,7 +77,8 @@ class TestGGUFPrune(unittest.TestCase):
             W = moe_capture.write_tiny_qwen3moe(td / "full.gguf", TOK)
             keep = {"0": [1, 2, 5, 6], "1": [0, 3, 4, 7]}
             info = gguf_prune.prune(td / "full.gguf", keep, td / "pruned.gguf")
-            self.assertEqual(info["experts"], [8, 4])
+            self.assertEqual([info["experts_before"], info["experts_after"]], [8, 4])
+            self.assertTrue(gguf_prune.verify(td / "full.gguf", td / "pruned.gguf", keep)["ok"])
             self.assertEqual(info["tensors_sliced"], 8)
             # the sliced bytes are exactly the kept experts of the source
             sys.path.insert(0, str(ROOT / "tools/llama.cpp-p3/gguf-py"))
@@ -107,38 +108,81 @@ class TestGGUFPrune(unittest.TestCase):
 QUANT = ROOT / "tools/llama.cpp/build/bin/llama-quantize"
 
 
+def _env():
+    return {k: v for k, v in os.environ.items() if k != "LD_LIBRARY_PATH"}
+
+
+def _quantised_tiny(td: Path) -> Path:
+    """3-layer tiny qwen3moe quantised to Q4_K_M with ffn_down_exps forced to Q6_K: both block types are exercised."""
+    moe_capture.write_tiny_qwen3moe(td / "f32.gguf", TOK, n_layer=3, n_embd=256, ffn=256, heads=4, kv=2, head_dim=64)
+    q = subprocess.run([str(QUANT), "--tensor-type", "ffn_down_exps=q6_k", "--tensor-type", "ffn_gate_exps=q4_k",
+                        "--tensor-type", "ffn_up_exps=q4_k", str(td / "f32.gguf"), str(td / "q.gguf"), "Q4_K_M", "2"],
+                       env=_env(), capture_output=True, text=True, timeout=600)
+    if q.returncode != 0:
+        raise RuntimeError(q.stderr[-1500:])
+    return td / "q.gguf"
+
+
 @unittest.skipUnless(moe_capture.TOOL.is_file() and TOK.is_file() and QUANT.is_file(), "tools missing")
 class TestGGUFPruneQuantised(unittest.TestCase):
-    def test_prune_q4_k_m_bytes_and_run(self):
+    def test_full_verification_q4_k_and_q6_k(self):
+        from qwse_p4 import gguf_prune
+        with tempfile.TemporaryDirectory() as tdn:
+            td = Path(tdn)
+            q = _quantised_tiny(td)
+            keep = {"0": [0, 2, 4, 6], "1": [1, 3, 5, 7], "2": [0, 1, 6, 7]}
+            info = gguf_prune.prune(q, keep, td / "qp.gguf")
+            self.assertEqual(info["removed"]["2"], [2, 3, 4, 5])
+            self.assertTrue((td / "qp.gguf.prune.json").is_file())
+            v = gguf_prune.verify(q, td / "qp.gguf", keep)
+            self.assertTrue(v["ok"], v["problems"])
+            self.assertIn("Q4_K", v["expert_tensor_types"])
+            self.assertIn("Q6_K", v["expert_tensor_types"])
+            self.assertEqual(sum(v["expert_tensor_types"].values()), 3 * 4)   # gate, up, down, router per layer
+            r = subprocess.run([str(moe_capture.TOOL), "-m", str(td / "qp.gguf"), "-ngl", "0", "-c", "512", "-b", "64",
+                                "-ub", "64", "-t", "2", "-f", str(_txt(td)),
+                                "-o", str(td / "p.moe")], env=_env(), capture_output=True, text=True, timeout=300)
+            self.assertEqual(r.returncode, 0, r.stderr[-1500:])
+            for rec in moe_capture.read_capture(td / "p.moe")["layers"].values():
+                self.assertTrue(((rec["ids"] >= 0) & (rec["ids"] < 4)).all())
+            # a corrupted keep-list or a tampered output is detected
+            self.assertFalse(gguf_prune.verify(q, td / "qp.gguf", {"0": [0, 2, 4, 7], "1": [1, 3, 5, 7], "2": [0, 1, 6, 7]})["ok"])
+            with self.assertRaises(FileExistsError):
+                gguf_prune.prune(q, keep, td / "qp.gguf")
+
+    def test_noop_keeps_model_identical(self):
         from qwse_p4 import gguf_prune
         sys.path.insert(0, str(ROOT / "tools/llama.cpp-p3/gguf-py"))
         from gguf import GGUFReader
         with tempfile.TemporaryDirectory() as tdn:
             td = Path(tdn)
-            moe_capture.write_tiny_qwen3moe(td / "f32.gguf", TOK, n_embd=256, ffn=256, heads=4, kv=2, head_dim=64)
-            env = {k: v for k, v in os.environ.items() if k != "LD_LIBRARY_PATH"}
-            q = subprocess.run([str(QUANT), str(td / "f32.gguf"), str(td / "q.gguf"), "Q4_K_M", "2"], env=env,
-                               capture_output=True, text=True, timeout=600)
-            self.assertEqual(q.returncode, 0, q.stderr[-1500:])
-            keep = {"0": [0, 2, 4, 6], "1": [1, 3, 5, 7]}
-            gguf_prune.prune(td / "q.gguf", keep, td / "qp.gguf")
-            src = {t.name: t for t in GGUFReader(td / "q.gguf", "r").tensors}
-            dst = {t.name: t for t in GGUFReader(td / "qp.gguf", "r").tensors}
-            sliced = 0
-            for name, t in dst.items():
-                if gguf_prune.EXPERT_T.match(name):
-                    L = int(name.split(".")[1])
-                    self.assertEqual(t.tensor_type, src[name].tensor_type)
-                    self.assertTrue(np.array_equal(np.asarray(t.data), np.asarray(src[name].data)[keep[str(L)]]), name)
-                    sliced += src[name].tensor_type.name not in ("F32", "F16")
-                else:
-                    self.assertTrue(np.array_equal(np.asarray(t.data), np.asarray(src[name].data)), name)
-            self.assertGreater(sliced, 0, "no quantised expert tensor was exercised")
-            txt = td / "in.txt"
-            txt.write_text("x = [i * i for i in range(20)]\n" * 8)
-            r = subprocess.run([str(moe_capture.TOOL), "-m", str(td / "qp.gguf"), "-ngl", "0", "-c", "512", "-b", "64",
-                                "-ub", "64", "-t", "2", "-f", str(txt), "-o", str(td / "p.moe")], env=env,
-                               capture_output=True, text=True, timeout=300)
-            self.assertEqual(r.returncode, 0, r.stderr[-1500:])
-            for rec in moe_capture.read_capture(td / "p.moe")["layers"].values():
-                self.assertTrue(((rec["ids"] >= 0) & (rec["ids"] < 4)).all())
+            q = _quantised_tiny(td)
+            keep = {str(L): list(range(8)) for L in range(3)}
+            info = gguf_prune.prune(q, keep, td / "same.gguf")
+            self.assertEqual(info["removed_fraction"], 0.0)
+            v = gguf_prune.verify(q, td / "same.gguf", keep)
+            self.assertTrue(v["ok"], v["problems"])
+            a, b = GGUFReader(q, "r"), GGUFReader(td / "same.gguf", "r")
+            for x, y in zip(a.tensors, b.tensors):
+                self.assertEqual((x.name, x.tensor_type, x.n_bytes), (y.name, y.tensor_type, y.n_bytes))
+                self.assertTrue(np.array_equal(np.asarray(x.data).view(np.uint8), np.asarray(y.data).view(np.uint8)))
+            extra = set(b.fields) - set(a.fields)
+            self.assertEqual({k for k in extra if not k.startswith("GGUF.")}, {"qwse.pruned_from", "qwse.keep_sha256"})
+            # identical next-token logits: same capture on both files
+            outs = []
+            for m in (q, td / "same.gguf"):
+                r = subprocess.run([str(moe_capture.TOOL), "-m", str(m), "-ngl", "0", "-c", "512", "-b", "64", "-ub", "64",
+                                    "-t", "2", "-f", str(_txt(td)), "-o", str(td / (m.name + ".moe"))], env=_env(),
+                                   capture_output=True, text=True, timeout=300)
+                self.assertEqual(r.returncode, 0, r.stderr[-800:])
+                outs.append(moe_capture.read_capture(td / (m.name + ".moe")))
+            for L in outs[0]["layers"]:
+                self.assertTrue(np.array_equal(outs[0]["layers"][L]["ids"], outs[1]["layers"][L]["ids"]))
+                self.assertTrue(np.array_equal(outs[0]["layers"][L]["w"], outs[1]["layers"][L]["w"]))
+
+
+def _txt(td: Path) -> Path:
+    p = td / "in.txt"
+    if not p.exists():
+        p.write_text("x = [i * i for i in range(20)]\nprint(sum(x))\n" * 8)
+    return p

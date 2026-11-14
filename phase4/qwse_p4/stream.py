@@ -131,6 +131,7 @@ class Plan:
     shards: dict[str, list[Item]] = field(default_factory=dict)
     problems: list[str] = field(default_factory=list)
     n_experts_out: int | None = None
+    n_experts_in: dict = field(default_factory=dict)   # layer -> experts in the target
 
 
 def _refs(d: Path) -> dict[str, TensorRef]:
@@ -165,6 +166,8 @@ def make_plan(spec: dict) -> Plan:
         m_f, m_e, m_r = FUSED.match(name), PEREXP.match(name), ROUTER.match(name)
         L = int((m_f or m_e or m_r).group("L")) if (m_f or m_e or m_r) else None
         prune = keep and L is not None and not (mtp and not spec.get("include_mtp")) and L in keep
+        if m_r and not mtp:
+            p.n_experts_in[L] = ref.shape[0]
         if keep and L is not None and L not in keep and not mtp and (m_f or m_r or m_e):
             p.problems.append(f"layer {L} has experts but no keep list")
         dref = don.get(name) if don else None
@@ -267,39 +270,97 @@ def write_item(w: StreamWriter, it: Item, src: Source, chunk: int):
     w.end()
 
 
+SHA_CACHE = Path.home() / ".cache/qwse/sha256_cache.json"
+
+
+def source_sha256(path: Path) -> str:
+    """sha256 of a source file, cached by (real path, size, mtime) so a 72 GB checkpoint is hashed once."""
+    st = Path(path).stat()
+    key = f"{Path(path).resolve()}|{st.st_size}|{st.st_mtime_ns}"
+    try:
+        cache = json.loads(SHA_CACHE.read_text())
+    except (OSError, ValueError):
+        cache = {}
+    if key not in cache:
+        cache[key] = sio.sha256_file(Path(path))
+        SHA_CACHE.parent.mkdir(parents=True, exist_ok=True)
+        tmp = SHA_CACHE.with_suffix(".tmp")
+        tmp.write_text(json.dumps(cache, indent=0))
+        tmp.replace(SHA_CACHE)
+    return cache[key]
+
+
+def _spec_id(spec: dict) -> str:
+    return hashlib.sha256(json.dumps({k: v for k, v in spec.items() if k != "resume"}, sort_keys=True).encode()).hexdigest()
+
+
 def run(spec: dict) -> dict:
+    """Build the output. With spec["resume"] = true an interrupted run of the SAME spec continues: shards already
+    completed (recorded in STREAM_PROGRESS.json with their sha256, and still matching) are kept, partial ones are
+    rebuilt. Anything else in an existing output directory is an error."""
     p = make_plan(spec)
     info = describe(p)
     if p.problems:
         raise StreamError("; ".join(p.problems[:10]))
-    if info["output_exists"]:
-        raise StreamError(f"{info['output']} exists")
-    if not info["space_ok"]:
-        raise StreamError(f"need {info['output_bytes'] / 2**30:.1f} GiB + margin, free {info['free_bytes_now'] / 2**30:.1f}")
     out = Path(spec["output"])
-    out.mkdir(parents=True)
+    prog_f = out / "STREAM_PROGRESS.json"
+    done: dict[str, str] = {}
+    if out.exists():
+        if not spec.get("resume") or not prog_f.is_file():
+            raise StreamError(f"{out} exists (set \"resume\": true to continue an interrupted run of this spec)")
+        prog = json.loads(prog_f.read_text())
+        if prog["spec_id"] != _spec_id(spec):
+            raise StreamError("the existing output was made from a different spec: refusing to mix them")
+        for shard, sha in prog["done"].items():
+            if (out / shard).is_file() and sio.sha256_file(out / shard) == sha:
+                done[shard] = sha
+        for f in list(out.glob("*.partial")) + [out / "FAILED"]:
+            if f.exists():
+                f.rename(f.with_name(f.name + f".stale{len(list(out.glob(f.name + '.stale*')))}"))
+        for shard in p.shards:
+            if shard not in done and (out / shard).exists():
+                (out / shard).rename(out / (shard + ".unverified"))
+    else:
+        need = info["output_bytes"] * (1 + float(spec.get("margin", 0.05)))
+        if need >= info["free_bytes_now"]:
+            raise StreamError(f"need {need / 2**30:.1f} GiB, free {info['free_bytes_now'] / 2**30:.1f}")
+        out.mkdir(parents=True)
+    sources = {}
+    for d in filter(None, [spec.get("target"), spec.get("donor")]):
+        for f in sorted(Path(d).glob("*.safetensors")):
+            sources[str(f)] = source_sha256(f)
+    prog = {"spec_id": _spec_id(spec), "sources_sha256": sources, "done": done}
+    prog_f.write_text(json.dumps(prog, indent=1))
     src = Source()
     chunk = int(spec.get("max_chunk_mib", 256)) * 2**20
-    files = {}
     for shard, items in sorted(p.shards.items()):
+        if shard in done:
+            continue
         w = StreamWriter(out / shard, [(i.out_name, i.src.dtype, i.out_shape) for i in items],
                          {"qwse_stream": "see STREAM_MANIFEST.json"})
         try:
             for it in sorted(items, key=lambda i: i.out_name):
                 write_item(w, it, src, chunk)
-            files[shard] = w.close()
+            done[shard] = w.close()
         except BaseException:
             w.abort()
-            (out / "FAILED").write_text(f"interrupted while writing {shard}; output is incomplete\n")
+            (out / "FAILED").write_text(f"interrupted while writing {shard}; resume with the same spec\n")
             raise
+        prog["done"] = done
+        tmp = prog_f.with_suffix(".tmp")
+        tmp.write_text(json.dumps(prog, indent=1))
+        tmp.replace(prog_f)                       # progress is updated atomically after each shard
     tgt = Path(spec["target"])
     _write_config(tgt, out, p.n_experts_out)
     for extra in ("tokenizer.json", "tokenizer_config.json", "chat_template.jinja", "generation_config.json",
                   "preprocessor_config.json", "processor_config.json", "LICENSE"):
-        if (tgt / extra).is_file():
+        if (tgt / extra).is_file() and not (out / extra).exists():
             shutil.copy2(tgt / extra, out / extra)
-    man = {"spec": spec, "plan": info, "files_sha256": files,
-           "expert_map": {str(L): v for L, v in (spec.get("keep") or {}).items()}}
+    man = {"spec": {k: v for k, v in spec.items() if k != "resume"}, "spec_id": _spec_id(spec), "plan": info,
+           "sources_sha256": sources, "files_sha256": done,
+           "expert_map": {str(L): v for L, v in (spec.get("keep") or {}).items()},
+           "removed": {str(L): sorted(set(range(p.n_experts_in.get(int(L), 0))) - set(v))
+                       for L, v in (spec.get("keep") or {}).items()}}
     (out / "STREAM_MANIFEST.json").write_text(json.dumps(man, indent=1))
     return man
 

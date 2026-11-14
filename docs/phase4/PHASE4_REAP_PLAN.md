@@ -34,45 +34,73 @@ Before selection, check that the per-corpus REAP scores are stable between two d
 
 ## 3. Variants and measurements
 
-All variants are produced by `gguf_prune` from the same uncensored Q4_K_M (lossless slicing). They are run with the
-same runtime and the same settings.
+**Percentages are experts REMOVED per layer.** "REAP 20 %" keeps 80 % of the 256 routed experts. The shared expert,
+attention and linear-attention layers, embeddings and MTP head are never pruned.
 
-| variant | keep per layer | Q4_K_M size (computed) | what is measured |
-|---|---:|---:|---|
-| baseline | 256 | 21.16 GB | everything below |
-| REAP 20 % | 205 | 17.24 GB | idem |
-| REAP 30 % | 179 | 15.28 GB | idem |
-| REAP 40 % | 154 | 13.32 GB | idem |
-| REAP 50 % | 128 | 11.36 GB | idem |
-| reference: anik-jha selection on the uncensored file | 128 | 11.36 GB | DEV composite and languages only |
+All variants are produced by `gguf_prune` from the same uncensored Q4_K_M (lossless slicing). They are run with the
+same runtime and the same settings. Values below are **computed** from the GGUF tensor sizes and the inspector's
+parameter count. RAM, GTT, load time and speed are **measured** columns, filled in when the experiments run.
+
+| variant | removed / kept per layer | text params total (B) | active params per token (B) | Q4_K_M file (GB) | BF16 (GB) | RAM peak | GTT | load s | decode tok/s 4k/32k |
+|---|---|---:|---:|---:|---:|---|---|---|---|
+| baseline | 0 / 256 | 35.65 | 3.15 | 21.16 | 71.9 | — | — | — | — |
+| REAP 20 % | 51 / 205 | 29.04 | 3.14 | 17.24 | 58.7 | — | — | — | — |
+| REAP 30 % | 77 / 179 | 25.74 | 3.14 | 15.28 | 52.1 | — | — | — | — |
+| REAP 40 % | 102 / 154 | 22.43 | 3.14 | 13.32 | 45.5 | — | — | — | — |
+| REAP 50 % | 128 / 128 | 19.13 | 3.14 | 11.36 | 38.9 | — | — | — | — |
+| reference: anik-jha selection on the uncensored file | 128 / 128 | 19.13 | 3.14 | 11.36 | — | — | — | — | — |
+
+Notes:
+- **Active parameters.** Embedding lookups are excluded from the active count. The count stays 8 routed experts per
+  token at every ratio, so per-token compute does not shrink. Any speed gain comes from fitting in RAM and the
+  expert cache, and is reported separately from size.
+- **Vision tower.** The 0.30B vision parameters are excluded; the GGUF holds the text model only.
+- **RangerX.** Its header gives 18.99B parameters at 50 %; the 0.14B difference from our 19.13 is to be explained
+  from its tensor list before any comparison.
+- **Q4_K_M versus BF16.** The curve is an evaluation of the quantised model. Its routing, gate weights and output
+  norms come from the Q4_K_M runtime, so the selection is not assumed optimal for BF16. When the final ratio is
+  rebuilt from BF16:
+  - the selection is recomputed on a BF16-dequantised capture where feasible, or on Q8_0 when RAM allows;
+  - it is compared with the Q4_K_M selection using `reap.compare` (Jaccard per layer);
+  - a Jaccard below 0.9 in any layer triggers a DEV check of both selections.
+- **What is kept.** Every selection keeps, per layer, the kept and removed expert indices, the combined score and
+  the raw per-corpus scores of all 256 experts, the pinned experts and the share of each corpus's saliency that
+  was removed (`reap.select` output). The prune sidecar (`<file>.prune.json`) stores the same data with the source
+  and output sha256.
 
 Measured for each variant:
-- **Memory and loading:**
-  - BF16 size (from the plan) and quantised size;
-  - RAM peak, GTT (GPU) use, swap;
-  - load time.
-- **Speed**, at depths 4k / 8k / 16k / 32k (64k if it fits):
-  - prefill and decode with populated context;
-  - llama.cpp (`llama-bench -d`) and Janas (`janas-bench --ctx`), parsed by `qwse-context-profiler`;
-  - active parameters per token are unchanged (8 of the remaining experts), so speed gains come from memory and
-    cache hits, not from FLOPs; this is reported separately.
-- **DEV quality:**
-  - HumanEval DEV (41);
-  - the thinking screen (25 DEV, 4096 tokens);
-  - coding-v2 DEV multi-file subset;
-  - language probes in Italian, English and Chinese, plus the four Chinese tests of decision 3;
-  - the thinking check (closed think block, answer present);
-  - a 32k-context retrieval check on a DEV repository.
-- **Fidelity:** KLD against the baseline on nll-heldout-v1 corpora, to be rebuilt if needed.
+- **Memory and loading:** BF16 size (from the plan) and quantised size; RAM peak, GTT (GPU) use, swap; load time.
+- **Speed**, at depths 4k / 8k / 16k / 32k (64k if it fits): prefill and decode with populated context, with
+  llama.cpp (`llama-bench -d`) and Janas (`janas-bench --ctx`), parsed by `qwse-context-profiler`.
+- **DEV quality:** the categories and thresholds of PHASE4_EVAL_CRITERIA.md.
 
-**Selection rule**, fixed before running:
-- keep the **largest pruning ratio** whose DEV composite (HumanEval DEV + thinking screen + multi-file DEV) is at
-  most 1 task below the baseline;
-- Italian, English and Chinese fidelity must stay ≥ 9/10;
-- the file must fit in RAM with 3 GiB free for the desktop;
-- ties go to the smaller file.
+The selection rule is fixed in PHASE4_EVAL_CRITERIA.md §3. If no ratio passes, no pruning is applied and the 35B
+runs streamed by Janas.
 
-If no ratio passes, no pruning is applied and the 35B runs streamed by Janas.
+## 3b. Calibration corpora, built (calib-v1, 2026-11-14)
+
+`phase4/corpora/build_calib.py`, manifest `phase4/corpora/calib-v1/manifest.json`. Texts are not published
+because the source licences are mixed.
+
+| category | chars | sources | notes |
+|---|---:|---:|---|
+| code_py, code_c_cpp, code_rs, code_ts_js | 60–62k each | 23–32 | 0–5 chunks dropped by the 13-word contamination check |
+| code_bash | 34k | 25 | below the 60k budget: few shell scripts installed |
+| prose_en, prose_it, prose_zh | 61k each | 28–33 | man pages, help pages, translation catalogues not used by any nll corpus |
+| code_zh_comments | 2.2k | 8 authored snippets | installed code with Chinese comments is almost absent; **too small**, to be extended before use |
+| instr_zh | 1.1k | 30 authored instructions | for coding-from-Chinese-instructions traces |
+| reasoning, reasoning_zh, tools, repo_multifile | — | — | **pending generation** by the base model from calibration-only prompts and repositories |
+
+Separation from DEV and held-out:
+- every path used by nll-v1 and nll-heldout-v1 is excluded;
+- every chunk sharing a 13-word sequence with any benchmark text (task files, agent repositories, HumanEval DEV
+  and held-out, the nll corpora) is dropped. The check caught an authored C snippet that matched a benchmark
+  idiom; it was replaced.
+
+Balance:
+- equal character budgets per category;
+- REAP normalises each corpus before the max, so no category dominates by size;
+- per-corpus weights are recorded in the selection.
 
 ## 4. Order of operations: prune then merge, or merge then prune
 
@@ -85,6 +113,15 @@ Both use `qwse_p4.stream` with the same spec format (`keep` + `lam_expert`); the
 records feed `reap.select`.
 
 Controls: same DEV tasks, same quantisation (imatrix from the same calibration text), same runtime and seeds.
+
+Re-verification after every operation. A step fails if any check fails.
+
+| after | checks |
+|---|---|
+| pruning (GGUF or BF16) | `gguf_prune.verify` / `stream.verify`: every expert block equals its source index; metadata expert count; router rows sliced with the same keep-list (identity of the expert map in the manifest) |
+| merge | matcher on the merged checkpoint, compact numbering mapped through `STREAM_MANIFEST.json`: each merged expert must keep output cosine ≥ 0.98 with both parents on real FFN inputs (captured states). Router: top-k agreement with the target router on DEV routing records (`router.compare_routers`). Expert-usage entropy and load spread compared with the target. |
+| merge → REAP (path B) | the REAP selection is recomputed on the merged model's routing, never reused from the target; `reap.compare` against the target's selection is reported |
+| REAP → merge (path A) | the donor rows used are those of the kept SOURCE indices (expert map), checked by hash |
 
 Before path A, the expert index correspondence is re-measured *after* pruning:
 - the kept experts of the target must match the same source indices of the donor;

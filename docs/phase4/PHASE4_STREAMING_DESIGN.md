@@ -73,3 +73,34 @@ Consequences:
   `scripts/convert_dflash_numpy.py`.
 - Abliteration of the 35B from BF16 ("our own provenance"): direction finding as in Phase 1. The projection is
   applied in stream as a `merge_whole`-like transform on o_proj / down_proj. To implement.
+
+## 5. Traceability and resumption
+
+Every Phase 4 variant gets its own directory and never reuses another's:
+- GGUF variants: `models/phase4/<variant>/`;
+- BF16 variants: on the external SSD or the ThinkPad.
+
+The directory holds:
+
+| file | written by | content |
+|---|---|---|
+| `VARIANT.json` | the queue script, before the run | variant id, parent variant, the full spec (keep-list, λ, router options), git commit of the project and of the llama.cpp fork, command lines |
+| `STREAM_MANIFEST.json` or `<file>.prune.json` | `stream` or `gguf_prune` | sha256 of every source file (cached by path, size and mtime), sha256 of every output file, kept and removed expert indices per layer, expert map, REAP scores of all experts |
+| `STREAM_PROGRESS.json` | `stream` | completed shards with their sha256, updated atomically after each shard |
+| `logs/` | the queue | build, quantise, benchmark logs |
+| `results/phase4/<variant>/` | harnesses | per-category results (PHASE4_EVAL_CRITERIA.md §4) |
+
+Rules:
+- **No overwrite.** Every writer refuses an existing output (`FileExistsError` / `StreamError`). Baselines (the
+  original, E16, E17, the Phase 3 candidates) are only ever read.
+- **Atomic files.** GGUF prunes are written as `<file>.partial` and renamed when complete. A failure leaves
+  `<file>.partial.failed`. Safetensors shards are written by `StreamWriter`; on failure they leave
+  `<shard>.partial` and a `FAILED` marker.
+- **Resumption.**
+  - `stream.run` with `"resume": true` continues an interrupted run only if its spec is identical, compared by the
+    hash of the spec.
+  - Shards recorded as done whose sha256 still matches are kept.
+  - Partial or unverified shards are renamed aside (`.stale*`, `.unverified`) and rebuilt, never deleted
+    silently.
+  - Tested: interrupted in the second shard, resumed, the output files are identical to an uninterrupted run.
+- **Verification before use.** No variant is benchmarked before its `verify` passes.

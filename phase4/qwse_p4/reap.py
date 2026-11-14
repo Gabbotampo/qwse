@@ -3,7 +3,8 @@
 Saliency of expert e in layer L on corpus c (REAP): mean over the tokens of c that route to e of g_e(x) * ||f_e(x)||
 (gate weight times output norm). Usage frequency enters through the per-corpus aggregation below.
 
-Selection for a pruning ratio r (uniform per layer, as configs require):
+Selection for a pruning ratio r = fraction of experts REMOVED per layer (r = 0.2 keeps 80 %; uniform per layer,
+as configs require):
   score_e = max over corpora c of  w_c * S_c(e) * f_c(e)        (f_c = frequency of e on c, w_c = corpus weight)
   i.e. an expert survives if it matters to ANY corpus; protected corpora (Italian, English, Chinese, code,
   reasoning, tools) can additionally pin their top experts: the `protect_top` experts of each protected corpus by
@@ -43,7 +44,7 @@ def select(scores: dict[int, dict[str, np.ndarray]], ratio: float, protect: list
     if not 0 <= ratio < 1:
         raise ValueError("ratio in [0, 1)")
     protect = protect or []
-    keep, report = {}, {}
+    keep, report, scores_out = {}, {}, {}
     for L, per in sorted(scores.items()):
         names = sorted(per)
         missing = [p for p in protect if p not in per]
@@ -63,9 +64,24 @@ def select(scores: dict[int, dict[str, np.ndarray]], ratio: float, protect: list
         chosen = sorted(pinned | set(order[: n_keep - len(pinned)]))
         keep[str(L)] = chosen
         removed = sorted(set(range(E)) - set(chosen))
-        report[str(L)] = {"kept": len(chosen), "removed": len(removed), "pinned": len(pinned),
+        report[str(L)] = {"kept": len(chosen), "removed": len(removed), "pinned": sorted(int(e) for e in pinned),
+                          "removed_ids": removed,
                           "lost_share": {n: float(M[i, removed].sum()) for i, n in enumerate(names)}}
-    return {"ratio": ratio, "keep": keep, "report": report, "protect": protect, "protect_top": protect_top}
+        scores_out[str(L)] = {"combined": [round(float(x), 8) for x in score],
+                              "per_corpus_raw": {n: [round(float(x), 8) for x in per[n]] for n in names}}
+    return {"removed_fraction": ratio, "kept_fraction": 1 - ratio, "keep": keep, "report": report,
+            "protect": protect, "protect_top": protect_top, "weights": weights or {}, "scores": scores_out,
+            "note": "removed_fraction = share of routed experts REMOVED per layer"}
+
+
+def compare(a: dict, b: dict) -> dict:
+    """Overlap of two selections (e.g. Q4_K_M-based vs BF16-based, or before vs after a merge), per layer."""
+    out = {}
+    for L in sorted(set(a["keep"]) & set(b["keep"]), key=int):
+        x, y = set(a["keep"][L]), set(b["keep"][L])
+        out[L] = {"jaccard": len(x & y) / len(x | y), "only_a": sorted(x - y), "only_b": sorted(y - x)}
+    j = [v["jaccard"] for v in out.values()]
+    return {"mean_jaccard": float(np.mean(j)) if j else None, "layers": out}
 
 
 def stream_spec(selection: dict, target: str, output: str, donor: str | None = None, lam: float = 0.0) -> dict:
