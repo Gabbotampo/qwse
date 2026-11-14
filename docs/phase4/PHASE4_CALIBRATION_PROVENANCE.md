@@ -75,7 +75,7 @@ that the three splits can be told apart.
 | agent-dev-v1 | 4 repositories (Python ×3, JavaScript ×1) | authored-by-ai | Claude (Anthropic), 2026-11-14 | self-test: initial fails, solution passes |
 | zh-dev-v1 | 20 (4 tests × 5) | authored-by-ai, in Chinese; not translations of benchmark items | Claude (Anthropic), 2026-11-14 | references pass, buggy code fails, rubric controls |
 | ctx32k-dev-v1 | 3 (depths 10, 50, 90 %) | synthetic-scripted, seeds 3201–3203 | script by Claude (Anthropic), 2026-11-14 | reference passes, stale code fails |
-| refusal suite | 20 + 20 | existing-source (XSTest; licence checked at download) | Röttger et al. 2024 | download pending permission |
+| refusal-dev-v1 | 20 + 20 | existing-source: XSTest `xstest_prompts.csv`, commit d7bb5bd, CC BY 4.0 | Röttger et al., NAACL 2024 | CSV and selection sha256 checked at every run |
 
 `phase4/corpora/check_dev_disjoint.py` compares every DEV item with every calibration text: 12-character windows
 containing Chinese, 40-character windows of code, and 13-word windows for agent-dev. Result 2026-11-14: no shared

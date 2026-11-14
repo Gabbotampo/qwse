@@ -3,6 +3,8 @@ pushed, and that the llama.cpp fork is clean at its recorded commit. Prints FROZ
 
   python scripts/phase4_freeze.py            # writes FROZEN_phase4-plan.sha256, runs the export first
   python scripts/phase4_freeze.py --check    # verify an existing freeze file without writing
+  python scripts/phase4_freeze.py --dev      # hash the DEV suites into FROZEN_phase4-dev.sha256 (checklist part B)
+  python scripts/phase4_freeze.py --dev --check
 The local project directory has no git history of its own; the git record is the published export
 (~/Progetti/qwse-public, GitHub Gabbotampo/qwse). Local-only files (corpus texts, claude.md) are covered by hashes.
 """
@@ -23,7 +25,14 @@ PLAN_GLOBS = ["docs/phase4/*.md", "phase4/README.md", "phase4/qwse_p4/*.py", "ph
               "phase4/corpora/calib-v1/*.json", "phase4/corpora/calib-v1/*.txt", "analysis/composite_score.py",
               "scripts/run_p3_composite.sh", "scripts/export_public.py", "benchmarks/agent/FROZEN_agent-v1.sha256",
               "PROJECT_SPEC.md"]
-LOCAL_ONLY = ("phase4/corpora/calib-v1/", "PROJECT_SPEC.md")   # not published (mixed licences / Italian)
+DEV = ROOT / "FROZEN_phase4-dev.sha256"
+DEV_FILES = ["benchmarks/agent/tasks_dev.py", "benchmarks/agent/harness_dev.py", "benchmarks/tasks/zh_dev.py",
+             "benchmarks/tasks/ctx32k_dev.py", "benchmarks/tasks/refusal_dev.py", "benchmarks/harness/bench_refusal.py",
+             "benchmarks/external/xstest/xstest_prompts.csv", "benchmarks/external/xstest/SOURCE.json",
+             "scripts/run_zh_dev.sh", "scripts/run_ctx32k_dev.sh", "phase4/corpora/check_dev_disjoint.py",
+             "phase4/corpora/build_calib_tools.py", "phase4/corpora/calib-v1/tools.txt",
+             "phase4/corpora/calib-v1/repo_multifile.txt"]
+LOCAL_ONLY = ("phase4/corpora/calib-v1/", "PROJECT_SPEC.md", "benchmarks/external/xstest/")   # not published (mixed licences / Italian)
 
 
 def sha(p: Path) -> str:
@@ -69,10 +78,33 @@ def checks(lines: dict[str, str]) -> list[str]:
     return bad
 
 
+def dev(check: bool) -> int:
+    """DEV suites: hashes only (the published repository is covered by the plan freeze). Not final while the
+    model-generated calibration corpora are missing; the header says so."""
+    sys.path.insert(0, str(ROOT / "benchmarks/tasks"))
+    import refusal_dev
+    if check:
+        lines = dict(l.split("  ", 1)[::-1] for l in DEV.read_text().splitlines() if l and not l.startswith("#"))
+        bad = [rel for rel, h in lines.items() if not rel.startswith("xstest:") and
+               (not (ROOT / rel).is_file() or sha(ROOT / rel) != h)]
+        refusal_dev.frozen_selection()
+    else:
+        body = "\n".join(f"{sha(ROOT / rel)}  {rel}" for rel in DEV_FILES)
+        DEV.write_text("# Phase 4 DEV suites (checklist part B): sha256  path. NOT FINAL: reasoning / reasoning_zh /\n"
+                       "# code_zh_comments calibration corpora pending (need the GPU and the owner's authorisation).\n"
+                       f"{body}\n{refusal_dev.SELECTION_SHA256}  xstest:selection {','.join(refusal_dev.SELECTED_IDS)}\n")
+        bad = []
+    print(f"{len(DEV_FILES)} DEV files", "OK" if not bad else f"CHANGED: {bad}")
+    return 1 if bad else 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--dev", action="store_true")
     a = ap.parse_args()
+    if a.dev:
+        return dev(a.check)
     if a.check:
         lines = dict(l.split("  ", 1)[::-1] for l in FREEZE.read_text().splitlines() if l and not l.startswith("#"))
         bad = checks(lines)

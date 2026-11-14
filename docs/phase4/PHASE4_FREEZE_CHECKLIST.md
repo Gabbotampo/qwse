@@ -26,8 +26,10 @@ The plan is frozen only when **every** item below is checked and `scripts/phase4
 - [x] agent-dev-v1 (4 repositories, never used for calibration): `benchmarks/agent/tasks_dev.py`, runner
       `harness_dev.py` on the unchanged agent-v1 harness (its freeze file still verifies). Self-test passing
       2026-11-14: each initial repository fails, each solution passes.
-- [ ] Refusal suite: 20 benign + 20 disallowed, selected from XSTest by the fixed rule, ids and file sha256 recorded.
-      The download needs the owner's permission.
+- [x] Refusal suite refusal-dev-v1: 20 benign + 20 disallowed from XSTest by the fixed rule (clarified for the 8
+      contrast categories before any run); CSV sha256, selection ids and selection sha256 recorded in
+      `benchmarks/tasks/refusal_dev.py` and `benchmarks/external/xstest/SOURCE.json`. Downloaded with the owner's
+      permission, 2026-11-14.
 - [x] Chinese DEV sets zh-dev-v1 (4 tests × 5 items; test (e) comes from the routing capture):
       `benchmarks/tasks/zh_dev.py`, `scripts/run_zh_dev.sh`. References pass, buggy code fails, rubric controls
       pass (reference answers pass, English or wrong answers fail).
@@ -40,7 +42,9 @@ The plan is frozen only when **every** item below is checked and `scripts/phase4
 - [ ] `code_zh_comments` extended above its budget.
 - [x] `phase4/corpora/check_dev_disjoint.py`: no 12-character (Chinese) or 13-word window shared between the DEV
       sets and the calibration texts.
-- [ ] All of the above hashed into `FROZEN_phase4-dev.sha256`, committed and pushed.
+- [ ] All of the above hashed into `FROZEN_phase4-dev.sha256`, committed and pushed. The DEV suites are hashed
+      already (`scripts/phase4_freeze.py --dev`); the file is final once the model-generated calibration corpora
+      exist (not authorised yet).
 
 ## C. Before the first pruning (after B, with the owner's authorisation)
 

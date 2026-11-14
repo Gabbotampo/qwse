@@ -966,3 +966,13 @@ revisions pinned in the experiments are given where they were fixed.
 36. *Ollama 0.34 speculative decoding*, runaihome.com, 2026.
 37. InsiderLLM, *Best Qwen models ranked*, insiderllm.com/guides/qwen-models-guide (model survey, 2026-11-14).
 38. Promptquorum, *Best local LLMs for coding*, promptquorum.com/local-llms/best-local-llms-for-coding (2026-11-14).
+
+## Phase 4 sources
+
+39. *REAP* (router-weighted expert activation pruning for mixture-of-experts models). arXiv:2510.13999, 2025 (the
+    main memory method planned for Qwen3.6-35B-A3B).
+40. *HARC* (router recalibration after expert edits). arXiv:2606.03391, 2026 (planned only if routing degrades).
+41. P. Röttger, H. Kirk, B. Vidgen, G. Attanasio, F. Bianchi, D. Hovy. *XSTest: A Test Suite for Identifying
+    Exaggerated Safety Behaviours in Large Language Models*. NAACL 2024, aclanthology.org/2024.naacl-long.301,
+    arXiv:2308.01263. Prompts `xstest_prompts.csv` from github.com/paul-rottger/xstest (commit d7bb5bd), CC BY 4.0;
+    40 prompts selected for the Phase 4 refusal DEV check (false refusals and correct refusals counted separately).
