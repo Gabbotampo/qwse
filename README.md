@@ -10,7 +10,7 @@ reinforcement learning or training-based distillation.
   including the failed ones, with all sources.
 
 This repository contains the code, the frozen benchmarks, the measured results and the paper. The model weights
-are on Hugging Face: **link added when the upload is complete**.
+are on Hugging Face: **[huggingface.co/Gabbotampo/qwse-variants](https://huggingface.co/Gabbotampo/qwse-variants)**.
 
 ## Results at a glance
 
@@ -52,7 +52,7 @@ across tests matters more than any single difference.
   Model License, which includes a termination clause tied to safety guardrails. `analysis/donors/E16_REPRODUCE.md`
   explains how to rebuild it from the public checkpoints for your own use.
 - Every other variant (E5–E15, E17: 20 GGUF files with their build manifests and sha256) is on Hugging Face:
-  link added when the upload is complete. Third-party models are referenced by repository and revision in [NOTICE.md](NOTICE.md).
+  [huggingface.co/Gabbotampo/qwse-variants](https://huggingface.co/Gabbotampo/qwse-variants). Third-party models are referenced by repository and revision in [NOTICE.md](NOTICE.md).
 
 ## Layout
 

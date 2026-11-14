@@ -31,7 +31,7 @@ No model weights are distributed here. The experiments used:
 | `mradermacher/Huihui-Qwen3.6-35B-A3B-abliterated-i1-GGUF` | 860d6169 | Apache-2.0 |
 
 Models built by this project (E-series) are derivatives of these and inherit their licences. The distributable
-ones are published on Hugging Face: link added when the upload is complete. **E16 inherits the
+ones are published on Hugging Face: [huggingface.co/Gabbotampo/qwse-variants](https://huggingface.co/Gabbotampo/qwse-variants). **E16 inherits the
 NVIDIA Open Model License and is not distributed.**
 
 ## Software used, not included
