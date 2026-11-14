@@ -58,8 +58,10 @@ def checks(lines: dict[str, str]) -> list[str]:
     remote = git(PUB, "ls-remote", "origin", "refs/heads/main").split()[0]
     if head != remote:
         bad.append(f"published HEAD {head[:9]} not pushed (remote {remote[:9]})")
-    if lines.get("git:published_head") and lines["git:published_head"] != head:
-        bad.append("published HEAD moved since the freeze")
+    fh = lines.get("git:published_head")
+    if fh and subprocess.run(["git", "-C", str(PUB), "merge-base", "--is-ancestor", fh, head]).returncode != 0:
+        bad.append("the freeze commit is not an ancestor of the published HEAD (history rewritten)")
+    # later commits are allowed (paper, results); the plan files themselves are compared by hash above
     if git(FORK, "status", "--porcelain", "--untracked-files=no"):
         bad.append("llama.cpp fork has uncommitted changes")
     if lines.get("fork:head") and lines["fork:head"] != git(FORK, "rev-parse", "HEAD"):

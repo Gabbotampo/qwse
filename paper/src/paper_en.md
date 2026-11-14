@@ -693,7 +693,7 @@ abliterated, same harnesses).
 
 ![Perplexity change relative to the original model.](build/figs/fig7_e17_perplexity.pdf){width=100%}
 
-## Interpretability with sparse autoencoders (in progress)
+## Interpretability with sparse autoencoders
 
 We use the official Qwen-Scope sparse autoencoders for Qwen3-8B:
 
@@ -710,8 +710,30 @@ We use the official Qwen-Scope sparse autoencoders for Qwen3-8B:
 4. We report reconstruction error per model, region-selective features with several example contexts from
    different texts, and paired differences between models on identical tokens.
 
-Interventions (feature steering or ablation) will follow only where the analysis justifies them causally.
-*Pending.*
+**Results** (full checkpoints of the original and of E16; 85 188 tokens per model: 61 033 reasoning, 4 274 code,
+3 160 prose):
+
+| layer | FVU original | FVU E16 | feature-set overlap, original vs E16 (Jaccard: reasoning / code / prose) |
+|---|---:|---:|---|
+| 12 | 0.680 | 0.696 | 0.79 / 0.80 / 0.81 |
+| 20 | 0.218 | 0.206 | 0.76 / 0.75 / 0.78 |
+| 28 | 0.144 | 0.149 | 0.77 / 0.76 / 0.78 |
+
+Table: Sparse-autoencoder reconstruction error (fraction of variance unexplained) and overlap of the active
+features.
+
+- **Reconstruction.** The SAEs were trained on Qwen3-8B-*Base*. On our models they reconstruct layers 20 and 28 well
+  (FVU 0.14–0.22) but layer 12 poorly (0.68). Layer 12 features are therefore not used for any conclusion.
+- **Original vs E16.** The interpolated E16 is as well explained as the original (FVU within 0.016 at every layer).
+  About three quarters of its active features are shared with the original on identical tokens.
+- **Selective features.** The most region-selective features look like prompt boundaries, hedging words of the
+  reasoning ("So", "Hmm", "Oh right"), and code-fence openings. These readings are **hypotheses**: no feature has
+  been tested causally.
+- **No weight was changed.** Interventions (steering or ablation) would need a causal test. On this 8B they would
+  also act on the model that Phase 4 is moving away from. They are postponed to the Phase 4 base, for which
+  Qwen-Scope also publishes SAEs (Qwen3.5-9B and 35B-A3B).
+
+Report: `analysis/sae/report_orig_e16.md` / `.json`.
 
 # Phase 4 — preliminary research (no model modified)
 
