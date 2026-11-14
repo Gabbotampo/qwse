@@ -31,6 +31,13 @@ Models built by this project (E-series) are derivatives of these and inherit the
 ones are published on Hugging Face: link added when the upload is complete. **E16 inherits the
 NVIDIA Open Model License and is not distributed.**
 
+## Software used, not included
+
+- llama.cpp, github.com/ggml-org/llama.cpp (MIT): built from commit 39febd2ad with `llama.cpp-patches/`.
+- Janas, github.com/prabanta-dev/janas (GPL-3.0), by M. Cammalleri: runs the Qwen3.6-35B-A3B candidate with
+  experts streamed from SSD. `benchmarks/harness/common.py` starts its `janas-server` for `.jns` model files.
+- Ollama, github.com/ollama/ollama (MIT): the deployment target.
+
 ## Not included, rebuilt locally
 
 - The NLL corpora (`benchmarks/corpora/nll-v1`, `nll-heldout-v1`): excerpts of source code, documentation and
