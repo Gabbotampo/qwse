@@ -88,3 +88,8 @@ The scripts were written for one machine. Paths to model files and to an externa
 
 Some benchmark prompts are in Italian and Chinese **by design**: they test that the model answers in the user's
 language.
+
+## Licence
+
+Code: MIT ([LICENSE](LICENSE)). Paper, figures and results: CC BY 4.0 ([LICENSE-docs.md](LICENSE-docs.md)).
+Third-party material and models: [NOTICE.md](NOTICE.md).
