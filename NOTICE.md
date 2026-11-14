@@ -37,6 +37,18 @@ NVIDIA Open Model License and is not distributed.**
 - Janas, github.com/prabanta-dev/janas (GPL-3.0), by M. Cammalleri: runs the Qwen3.6-35B-A3B candidate with
   experts streamed from SSD. `benchmarks/harness/common.py` starts its `janas-server` for `.jns` model files.
 - Ollama, github.com/ollama/ollama (MIT): the deployment target.
+- `gguf-py`, the GGUF reader and writer of llama.cpp (MIT): used by `weight_editor/` and the converters.
+  `scripts/convert_dflash_numpy.py` reproduces, in numpy, the DFlash conversion of llama.cpp's
+  `convert_hf_to_gguf.py` (MIT); the DFlash format itself is by Chen, Liang and Liu (arXiv:2602.06036).
+- Python libraries: NumPy 2.5 (BSD-3-Clause), psutil 7.2 (BSD-3-Clause), Requests 2.34 (Apache-2.0),
+  huggingface_hub 1.31 (Apache-2.0); Python 3.14 (PSF).
+- Toolchains that compile and run the code the models wrote: GCC 16.2 (GPL-3.0 with runtime exception), Rust
+  1.99 (MIT/Apache-2.0), OpenJDK 21 (GPL-2.0 with Classpath exception), Node.js 26 (MIT), GNU Bash; sandboxed with
+  bubblewrap 0.13 (LGPL-2.0+) and systemd cgroups.
+- The paper is built with Pandoc 3.11 (GPL-2.0+), Tectonic 0.17 (MIT) and librsvg 2.63 (LGPL-2.1+), and set in
+  the Noto Serif, Noto Sans and Noto Sans Mono fonts (SIL Open Font License 1.1).
+- The SAE encoding in `analysis/sae/` follows the model card of `Qwen/SAE-Res-Qwen3-8B-Base-W64K-L0_50`
+  (Qwen-Scope, arXiv:2605.11887).
 
 ## Not included, rebuilt locally
 

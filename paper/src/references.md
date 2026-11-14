@@ -71,14 +71,16 @@ revisions pinned in the experiments are given where they were fixed.
     (GPL-3.0; used to run Qwen3.6-35B-A3B).
 28. *bubblewrap* (sandbox for executing generated code). github.com/containers/bubblewrap.
 29. J. MacFarlane. *Pandoc*, pandoc.org; *Tectonic* TeX engine, tectonic-typesetting.github.io (this paper).
+30. Libraries and toolchains: NumPy, psutil, Requests, huggingface_hub, Python 3.14; GCC 16, Rust 1.99, OpenJDK 21,
+    Node.js 26 and GNU Bash (to compile and run the code written by the models); librsvg; the Noto fonts (SIL OFL).
 
 ## Web sources consulted
 
-30. llama.cpp discussions #10879 and #12629 (speculative decoding in llama-server), github.com/ggml-org/llama.cpp.
-31. Ollama parser source, github.com/ollama/ollama/blob/main/parser/parser.go (the `DRAFT` directive).
-32. J. Geerling. *Increasing VRAM allocation on AMD AI APUs under Linux*, jeffgeerling.com, 2025 (GTT limit).
-33. AMD BC-250 documentation, *Driver environment*, elektricm.github.io/amd-bc250-docs (RADV environment variables).
-34. *BeeLlama DFlash on Strix Halo*, sleepingrobots.com (DFlash on AMD integrated GPUs).
-35. *Ollama 0.34 speculative decoding*, runaihome.com, 2026.
-36. InsiderLLM, *Best Qwen models ranked*, insiderllm.com/guides/qwen-models-guide (model survey, 2026-11-14).
-37. Promptquorum, *Best local LLMs for coding*, promptquorum.com/local-llms/best-local-llms-for-coding (2026-11-14).
+31. llama.cpp discussions #10879 and #12629 (speculative decoding in llama-server), github.com/ggml-org/llama.cpp.
+32. Ollama parser source, github.com/ollama/ollama/blob/main/parser/parser.go (the `DRAFT` directive).
+33. J. Geerling. *Increasing VRAM allocation on AMD AI APUs under Linux*, jeffgeerling.com, 2025 (GTT limit).
+34. AMD BC-250 documentation, *Driver environment*, elektricm.github.io/amd-bc250-docs (RADV environment variables).
+35. *BeeLlama DFlash on Strix Halo*, sleepingrobots.com (DFlash on AMD integrated GPUs).
+36. *Ollama 0.34 speculative decoding*, runaihome.com, 2026.
+37. InsiderLLM, *Best Qwen models ranked*, insiderllm.com/guides/qwen-models-guide (model survey, 2026-11-14).
+38. Promptquorum, *Best local LLMs for coding*, promptquorum.com/local-llms/best-local-llms-for-coding (2026-11-14).

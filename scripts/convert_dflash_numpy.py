@@ -1,5 +1,8 @@
 """Convert the z-lab Qwen3-8B DFlash draft (safetensors, BF16) to a GGUF for llama.cpp's draft-dflash, with numpy only.
 
+Credit: the tensor mapping and metadata follow the DFlash support of llama.cpp's convert_hf_to_gguf.py
+(MIT, github.com/ggml-org/llama.cpp); DFlash is by Chen, Liang and Liu, arXiv:2602.06036.
+
 Why not convert_hf_to_gguf.py: it imports torch, which the project does not install. This script reproduces what
 tools/llama.cpp-p3/conversion/qwen.py (DFlashModel) writes for a plain DFlash checkpoint (no conv / selector /
 LiLiCorr heads, no mask_embedding.pt):
