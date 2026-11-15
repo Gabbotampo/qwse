@@ -190,12 +190,31 @@ the same tokens is not a reasoning gain.
 
 ## 10. Success criteria and protections (to be fixed with the suite, before any result)
 
-Primary, on reason-dev-v1, paired with the base on the same items and seeds (96 item-seed pairs):
-- **(A) accuracy:** accuracy@2048 and accuracy@4096 each improve by ≥ 5 pairs, and no category loses more than 1
-  pair.
-- **(B) efficiency:** accuracy within −1 pair at every budget, and median thinking tokens on items both solve
-  ≥ 15 % lower, with no rise in premature answers.
+Primary, on reason-dev-v1, paired with the base on the same problems and seeds. **The statistical unit is the
+problem (48), not the problem-seed pair.** The two seeds of a problem are not independent, so for problem i,
+s_i(b) ∈ {0, 1, 2} is the number of seeds solved at budget b, and D(b) = Σ_i [s_i(variant, b) − s_i(base, b)]
+(`benchmarks/harness/reason_metrics.py`, fixed 2026-11-15):
+- **(A) accuracy:** D(2048) ≥ 5 and D(4096) ≥ 5, each with a one-sided sign-flip permutation test over problems at
+  p ≤ 0.10 (100 000 draws, fixed seed). No area × tier cell (4 problems, 8 attempts) may lose more than 1 success,
+  and the hard tier in total may not lose any.
+- **(B) efficiency:** D(b) ≥ −1 at every budget. Median thinking tokens, on the problems solved by both models in
+  both seeds, must be ≥ 15 % lower, with no increase in premature answers.
 - **(C):** both.
+- Always reported:
+  - the per-cell table (area × tier, base and variant successes of 8);
+  - problems better and worse;
+  - the problems that changed;
+  - the token medians;
+  - unclosed and premature answers.
+
+Token accounting (fixed):
+- **Thinking tokens:** the generation from its start, without a leading `<think>` tag, up to the first `</think>`.
+- **Answer tokens:** what follows that `</think>`.
+- Both are counted with the base vocabulary (llama-tokenize on `ggml-vocab-qwen35.gguf`, no BOS), so every runtime
+  gives the same numbers. The tags themselves are not counted.
+- A generation without `</think>` counts as unclosed and wrong.
+- **Budget cut at b:** the thinking is cut after its first b tokens, `</think>` is appended, and the model writes the
+  answer (≤ 256 tokens). Thinking tokens, answer tokens, generation speed and wall time are four separate numbers.
 
 Confirmation: the same rule on reason-heldout-v1, once.
 
@@ -280,3 +299,45 @@ Minimal sequence (Phase 5):
   - It would be measurable only as a medium effect on reason-dev-v1.
   - A large reasoning gain from experts alone would be surprising and would need the held-out confirmation before
     being believed.
+
+## 15. Preparations done on 2026-11-15 (owner's authorisation of the two preparations; no inference)
+
+### 15a. Benchmarks written and frozen
+- **Files:**
+  - `benchmarks/tasks/reason_dev.py`: generators, answer checks, answer parsing;
+  - `benchmarks/harness/reason_metrics.py`: token accounting, budget cuts, problem-level paired test;
+  - `phase4/tests/test_reason_dev.py`.
+- **Freeze:** `benchmarks/tasks/reason_dev_manifest.py` and `FROZEN_reason-dev-v1.sha256`.
+  - reason-dev-v1 (48 problems, seed 7100): items sha256 `46a41261…`.
+  - reason-heldout-v1 (48 problems): items sha256 `5b475250…`.
+- **Held-out isolation:**
+  - its seed is a 128-bit secret kept only in the local, unpublished `benchmarks/sealed/`, so the published hash
+    cannot be inverted by trying seeds;
+  - no prompt is shared with DEV, and the two splits use disjoint debug functions;
+  - it is not run before the final confirmation.
+- **Checks:**
+  - both splits are deterministic;
+  - every answer is re-checked by a second, independent method;
+  - all 30 planned debug mutations are detected by their tests. A first draft had one undetected bug (argmax with
+    the maximum last), fixed with an extra test, and endless loops now count as failures;
+  - 0 shared 13-word windows with 63 benchmark and calibration texts.
+- **Limit:** the held-out split contains new instances of the same task types, not new task types.
+
+### 15b. Donor provenance (Hub metadata) [V]
+- All four published revisions of Qwen/Qwen3.6-35B-A3B have the **same weight files** (identical LFS hashes, 26
+  files): `7da11034` (initial release), `53c43178`, `995ad96e` and `345d467b`. The later commits changed only README,
+  licence and templates.
+- **collinzrj:** its declared parent `995ad96e` therefore has exactly the weights of our reference `345d467b`.
+- **Sherry:** declares Qwen3.6 without a revision. Since only one weight version was ever published, a Qwen3.6
+  parent can only be those weights. That Sherry really started from them is checked by the weights themselves, in
+  15c.
+- A `Qwen/Qwen3.6-35B-A3B-FP8` repository also exists; no donor declares it.
+- **Headers (tensor tables read by byte range, no weights):**
+  - **collinzrj:** 693 text tensors, identical names, shapes and dtypes to the reference (merged BF16).
+  - **Sherry:** the same 693 tensors plus **unmerged LoRA adapters of rank 32**, but only on the shared expert
+    (gate/up/down, 40 layers) and on the full-attention projections (q/k/v/o, 10 layers). Further:
+    - 3 new trainable token rows in `embed_tokens` and `lm_head`: the reasoning-effort tokens;
+    - 241 tensors (norms and similar) stored as F32 instead of BF16.
+  - **Sherry has no adapter on the routed experts.** If its expert tensors equal Qwen3.6's (15c), it offers nothing
+    to an expert-only transfer. Its reasoning changes would then be in the shared expert, the attention and the new
+    tokens: components this proposal does not modify.

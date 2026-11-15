@@ -1133,10 +1133,411 @@
         "finish": 1
       },
       "unknown_tools": 0
+    },
+    {
+      "id": "py_perf_aggregate",
+      "category": "performance debugging",
+      "passed": true,
+      "grade": {
+        "passed": true,
+        "returncode": 0,
+        "seconds": 1.13,
+        "output": "----------------------------------------------------------------------\nRan 4 tests in 1.040s\n\nOK\n"
+      },
+      "reason": "finish",
+      "turns": 13,
+      "turn_log": [
+        {
+          "turn": 0,
+          "gen_tokens": 139,
+          "calls": [
+            "list_files"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 690,
+          "stopped": "eos"
+        },
+        {
+          "turn": 1,
+          "gen_tokens": 123,
+          "calls": [
+            "read_file",
+            "read_file",
+            "read_file",
+            "read_file",
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 754,
+          "stopped": "eos"
+        },
+        {
+          "turn": 2,
+          "gen_tokens": 319,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1617,
+          "stopped": "eos"
+        },
+        {
+          "turn": 3,
+          "gen_tokens": 28,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1976,
+          "stopped": "eos"
+        },
+        {
+          "turn": 4,
+          "gen_tokens": 261,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2040,
+          "stopped": "eos"
+        },
+        {
+          "turn": 5,
+          "gen_tokens": 28,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2326,
+          "stopped": "eos"
+        },
+        {
+          "turn": 6,
+          "gen_tokens": 302,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2390,
+          "stopped": "eos"
+        },
+        {
+          "turn": 7,
+          "gen_tokens": 73,
+          "calls": [
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2772,
+          "stopped": "eos"
+        },
+        {
+          "turn": 8,
+          "gen_tokens": 281,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 3089,
+          "stopped": "eos"
+        },
+        {
+          "turn": 9,
+          "gen_tokens": 28,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 3395,
+          "stopped": "eos"
+        },
+        {
+          "turn": 10,
+          "gen_tokens": 39,
+          "calls": [
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 3459,
+          "stopped": "eos"
+        },
+        {
+          "turn": 11,
+          "gen_tokens": 28,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 3758,
+          "stopped": "eos"
+        },
+        {
+          "turn": 12,
+          "gen_tokens": 235,
+          "calls": [
+            "finish"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 3822,
+          "stopped": "eos"
+        }
+      ],
+      "gen_tokens": 1884,
+      "gen_s": 297.6,
+      "prompt_s": 211.1,
+      "wall_s": 510.4,
+      "gen_tok_s": 6.331,
+      "files_changed": [
+        "logstats/aggregate.py"
+      ],
+      "files_outside_solution": [],
+      "tests_modified": [],
+      "diff_lines": 9,
+      "recovered_after_failing_run": true,
+      "writes": 2,
+      "failed_edits": 0,
+      "runs": 6,
+      "invalid_calls": 0,
+      "tool_calls": {
+        "list_files": 1,
+        "read_file": 7,
+        "run": 6,
+        "edit_file": 2,
+        "finish": 1
+      },
+      "unknown_tools": 0
+    },
+    {
+      "id": "py_explore_audit",
+      "category": "repository understanding",
+      "passed": true,
+      "grade": {
+        "passed": true,
+        "returncode": 0,
+        "seconds": 0.1,
+        "output": "----------------------------------------------------------------------\nRan 2 tests in 0.000s\n\nOK\n"
+      },
+      "reason": "finish",
+      "turns": 7,
+      "turn_log": [
+        {
+          "turn": 0,
+          "gen_tokens": 122,
+          "calls": [
+            "list_files"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 714,
+          "stopped": "eos"
+        },
+        {
+          "turn": 1,
+          "gen_tokens": 163,
+          "calls": [
+            "read_file",
+            "read_file",
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 785,
+          "stopped": "eos"
+        },
+        {
+          "turn": 2,
+          "gen_tokens": 45,
+          "calls": [
+            "read_file",
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1135,
+          "stopped": "eos"
+        },
+        {
+          "turn": 3,
+          "gen_tokens": 23,
+          "calls": [
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1381,
+          "stopped": "eos"
+        },
+        {
+          "turn": 4,
+          "gen_tokens": 164,
+          "calls": [
+            "write_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1516,
+          "stopped": "eos"
+        },
+        {
+          "turn": 5,
+          "gen_tokens": 22,
+          "calls": [
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1704,
+          "stopped": "eos"
+        },
+        {
+          "turn": 6,
+          "gen_tokens": 98,
+          "calls": [
+            "finish"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1750,
+          "stopped": "eos"
+        }
+      ],
+      "gen_tokens": 637,
+      "gen_s": 105.1,
+      "prompt_s": 214.9,
+      "wall_s": 320.4,
+      "gen_tok_s": 6.064,
+      "files_changed": [
+        "ANSWER.txt"
+      ],
+      "files_outside_solution": [],
+      "tests_modified": [],
+      "diff_lines": 2,
+      "recovered_after_failing_run": false,
+      "writes": 1,
+      "failed_edits": 0,
+      "runs": 0,
+      "invalid_calls": 0,
+      "tool_calls": {
+        "list_files": 1,
+        "read_file": 7,
+        "write_file": 1,
+        "finish": 1
+      },
+      "unknown_tools": 0
+    },
+    {
+      "id": "js_event_bus",
+      "category": "multi-file bug",
+      "passed": false,
+      "grade": {
+        "passed": false,
+        "returncode": 1,
+        "seconds": 0.18,
+        "output": " suites 0\nℹ pass 5\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 111.24934\n\n✖ failing tests:\n\ntest at test/hidden.test.js:20:1\n✖ unsubscribe removes its own registration (1.411642ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'a',\n  -   'b'\n    ]\n  \n      at TestContext.<anonymous> (results/agent_q36_35b_abl/seed2/work/js_event_bus/test/hidden.test.js:29:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'a' ],\n    expected: [ 'a', 'b' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/hidden.test.js:52:1\n✖ listener removing itself during emit (1.007258ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'self',\n      'next',\n  -   'next'\n    ]\n  \n      at TestContext.<anonymous> (results/agent_q36_35b_abl/seed2/work/js_event_bus/test/hidden.test.js:60:10)\n      at Test.runInAsyncScope (node:async_hooks:226:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'self', 'next' ],\n    expected: [ 'self', 'next', 'next' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+      },
+      "reason": "finish",
+      "turns": 7,
+      "turn_log": [
+        {
+          "turn": 0,
+          "gen_tokens": 128,
+          "calls": [
+            "list_files"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 707,
+          "stopped": "eos"
+        },
+        {
+          "turn": 1,
+          "gen_tokens": 103,
+          "calls": [
+            "read_file",
+            "read_file",
+            "read_file",
+            "read_file",
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 756,
+          "stopped": "eos"
+        },
+        {
+          "turn": 2,
+          "gen_tokens": 118,
+          "calls": [
+            "read_file",
+            "read_file",
+            "read_file",
+            "read_file",
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 939,
+          "stopped": "eos"
+        },
+        {
+          "turn": 3,
+          "gen_tokens": 33,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1817,
+          "stopped": "eos"
+        },
+        {
+          "turn": 4,
+          "gen_tokens": 512,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2290,
+          "stopped": "eos"
+        },
+        {
+          "turn": 5,
+          "gen_tokens": 21,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2825,
+          "stopped": "eos"
+        },
+        {
+          "turn": 6,
+          "gen_tokens": 171,
+          "calls": [
+            "finish"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2957,
+          "stopped": "eos"
+        }
+      ],
+      "gen_tokens": 1086,
+      "gen_s": 170.1,
+      "prompt_s": 346.8,
+      "wall_s": 518.0,
+      "gen_tok_s": 6.384,
+      "files_changed": [
+        "src/bus.js"
+      ],
+      "files_outside_solution": [],
+      "tests_modified": [],
+      "diff_lines": 5,
+      "recovered_after_failing_run": true,
+      "writes": 1,
+      "failed_edits": 0,
+      "runs": 2,
+      "invalid_calls": 0,
+      "tool_calls": {
+        "list_files": 1,
+        "read_file": 10,
+        "run": 2,
+        "edit_file": 1,
+        "finish": 1
+      },
+      "unknown_tools": 5
     }
   ],
-  "passed": 6,
-  "n": 7,
-  "gen_tokens": 12768,
-  "wall_s": 4318.0
+  "passed": 8,
+  "n": 10,
+  "gen_tokens": 16375,
+  "wall_s": 5666.8
 }
