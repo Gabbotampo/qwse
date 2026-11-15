@@ -1,0 +1,13 @@
+const assert = require('node:assert/strict');
+const { makeCounter } = require('./src/counter');
+const { Emitter } = require('./src/emitter');
+const c = makeCounter();
+c.bus.emit('click');
+c.stopLog();
+c.bus.emit('click');
+assert.equal(c.state.clicks, 2, 'counter must keep counting after the logger unsubscribes');
+assert.deepEqual(c.state.logs, ['click']);
+const e = new Emitter(); let n = 0; const f = () => n++;
+e.on('x', f); e.on('x', f); e.off('x', f); e.emit('x');
+assert.equal(n, 1, 'off removes one registration');
+console.log('OK');

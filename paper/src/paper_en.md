@@ -684,12 +684,18 @@ coding-v1 thinking (2 seeds, /32), coding-v2 (greedy + 2 seeds, /96) and agent-v
 | original | 20 | 55 | 2 | 77 | — |
 | E16 (Nemotron, not distributed) | 22 | 57 | 8 | **87** | +13 % |
 | E17 λ = 0.15 (DeepSeek, MIT) | 21 | 56 | 5 | 82 | +6 % |
+| Qwen3.5-9B abliterated (Apache-2.0) | 22 | 51 | 13 | 86 | +12 % |
 
 Table: Held-out composite. The owner's goal for a distributable model is at least +30 %, i.e. 1.3 × 77 = 100.1: 101 or more, since scores are integers.
 
 Closed-form edits of this 8B model reached +13 % at best. A distributable +30 % therefore needs a stronger
 permissively licensed base, which is what the next experiments measure (Qwen3.5-9B and Qwen3.6-35B-A3B,
 abliterated, same harnesses).
+
+Qwen3.5-9B (llama.cpp, same quantisation class Q4_K_M) scores 86: it solves 13 of 24 agentic episodes against 2 for
+the original, but is 4 below it on coding-v2, so it stays at +12 %, under the goal. Qwen3.6-35B-A3B runs on Janas
+(experts streamed from the SSD; decode 7.0–7.6 tokens/s, prefill about 42 tokens/s, the iGPU options within 5 %);
+its composite is still running and is reported when complete.
 
 ![Perplexity change relative to the original model.](build/figs/fig7_e17_perplexity.pdf){width=100%}
 

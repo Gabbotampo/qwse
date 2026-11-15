@@ -1,0 +1,9 @@
+from shop.cart import Cart
+
+
+def render(cart: Cart) -> str:
+    lines = []
+    for i in cart.items:
+        lines.append(f"{i.sku} x{i.qty} {i.unit_price_cents / 100:.2f}")
+    lines.append(f"TOTAL {cart.total_cents() / 100:.2f}")
+    return "\n".join(lines)

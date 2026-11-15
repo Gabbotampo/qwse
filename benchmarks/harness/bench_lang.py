@@ -7,8 +7,12 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import json
+import os
 import re
+import subprocess
 import sys
+import tempfile
 import time
 import unicodedata
 from collections import Counter
@@ -93,7 +97,24 @@ def main() -> None:
            "fertility": {}, "code_fertility": {}, "answers": {}, "it_coding": []}
     with LlamaServer(args.model, ngl=args.ngl, ctx=8192, log_path=out_dir / "server.log") as srv:
         def tok(text: str) -> list[int]:
-            return requests.post(f"{srv.url}/tokenize", json={"content": text}, timeout=60).json()["tokens"]
+            try:
+                r = requests.post(f"{srv.url}/tokenize", json={"content": text}, timeout=60).json()
+            except ValueError:
+                r = {}
+            if "tokens" in r:
+                res["tokenizer"] = "server /tokenize"
+                return r["tokens"]
+            # janas-server has no /tokenize (found 2026-11-15 on the Qwen3.6-35B .jns): count with llama-tokenize
+            # on the vocabulary-only GGUF of the same tokenizer family, recorded in the results
+            vocab = Path(os.environ.get("QWSE_TOKENIZE_VOCAB", ROOT / "tools/llama.cpp/models/ggml-vocab-qwen35.gguf"))
+            res["tokenizer"] = f"llama-tokenize --ids on {vocab.name} (server has no /tokenize)"
+            with tempfile.NamedTemporaryFile("w", suffix=".txt") as fh:
+                fh.write(text)
+                fh.flush()
+                out = subprocess.run([str(ROOT / "tools/llama.cpp/build/bin/llama-tokenize"), "-m", str(vocab), "-f",
+                                      fh.name, "--ids", "--log-disable", "--no-bos"],
+                                     capture_output=True, text=True, check=True).stdout
+            return json.loads(out.strip().splitlines()[-1])
         en_tokens = len(tok(probes.PARALLEL["en"]))
         for lang, text in probes.PARALLEL.items():
             n = len(tok(text))
