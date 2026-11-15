@@ -20,7 +20,7 @@ class Invoice:
         return percent_of(self.subtotal(), self.discount_percent)
 
     def tax(self) -> int:
-        return percent_of(self.subtotal(), self.tax_percent)
+        return percent_of(self.subtotal() - self.discount(), self.tax_percent)
 
     def total(self) -> int:
         return self.subtotal() - self.discount() + self.tax()

@@ -4,7 +4,7 @@ from decimal import Decimal, ROUND_HALF_UP
 
 def to_cents(amount) -> int:
     """Convert a decimal amount (str, int, float or Decimal) to integer cents, rounding half up."""
-    return int(float(amount) * 100)
+    return int((Decimal(str(amount)) * 100).quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
 
 def from_cents(cents: int) -> str:

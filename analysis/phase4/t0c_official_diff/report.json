@@ -1,0 +1,4068 @@
+{
+ "date": "2026-11-15 11:55:32",
+ "evidence_level": "P (real tensors, sampled; official checkpoints)",
+ "probe": "gaussian 64 x 2048, seed 0 (not real activations)",
+ "cap_bytes": 3000000000,
+ "structure": {
+  "qwen3.6": {
+   "repo": "Qwen/Qwen3.6-35B-A3B",
+   "revision": "345d467b117d1fd5eda9b879a5988de9ae5f47a7",
+   "tensors_text": 712
+  },
+  "agentworld": {
+   "repo": "Qwen/Qwen-AgentWorld-35B-A3B",
+   "revision": "60d2b0434a53d2e62a7c00a489586815d94ebffb",
+   "tensors_text": 693
+  },
+  "only_in_qwen3.6": [
+   "mtp.fc.weight",
+   "mtp.layers.0.input_layernorm.weight",
+   "mtp.layers.0.mlp.experts.down_proj",
+   "mtp.layers.0.mlp.experts.gate_up_proj",
+   "mtp.layers.0.mlp.gate.weight",
+   "mtp.layers.0.mlp.shared_expert.down_proj.weight",
+   "mtp.layers.0.mlp.shared_expert.gate_proj.weight",
+   "mtp.layers.0.mlp.shared_expert.up_proj.weight",
+   "mtp.layers.0.mlp.shared_expert_gate.weight",
+   "mtp.layers.0.post_attention_layernorm.weight",
+   "mtp.layers.0.self_attn.k_norm.weight",
+   "mtp.layers.0.self_attn.k_proj.weight",
+   "mtp.layers.0.self_attn.o_proj.weight",
+   "mtp.layers.0.self_attn.q_norm.weight",
+   "mtp.layers.0.self_attn.q_proj.weight",
+   "mtp.layers.0.self_attn.v_proj.weight",
+   "mtp.norm.weight",
+   "mtp.pre_fc_norm_embedding.weight",
+   "mtp.pre_fc_norm_hidden.weight"
+  ],
+  "n_only_in_qwen3.6": 19,
+  "only_in_agentworld": [],
+  "n_only_in_agentworld": 0,
+  "common": 693,
+  "shape_or_dtype_differences": [],
+  "config_qwen3.6": {
+   "hidden_size": 2048,
+   "num_hidden_layers": 40,
+   "num_experts": 256,
+   "num_experts_per_tok": 8,
+   "moe_intermediate_size": 512,
+   "shared_expert_intermediate_size": 512,
+   "vocab_size": 248320,
+   "full_attention_interval": 4,
+   "num_attention_heads": 16,
+   "num_key_value_heads": 2,
+   "head_dim": 256,
+   "linear_num_value_heads": 32,
+   "linear_num_key_heads": 16,
+   "rope_theta": null
+  },
+  "config_agentworld": {
+   "hidden_size": 2048,
+   "num_hidden_layers": 40,
+   "num_experts": 256,
+   "num_experts_per_tok": 8,
+   "moe_intermediate_size": 512,
+   "shared_expert_intermediate_size": 512,
+   "vocab_size": 248320,
+   "full_attention_interval": 4,
+   "num_attention_heads": 16,
+   "num_key_value_heads": 2,
+   "head_dim": 256,
+   "linear_num_value_heads": 32,
+   "linear_num_key_heads": 16,
+   "rope_theta": null
+  },
+  "config_differences": {}
+ },
+ "orientation": {
+  "gate_up_proj": [
+   256,
+   1024,
+   2048
+  ],
+  "down_proj": [
+   256,
+   2048,
+   512
+  ],
+  "reading": "gate_up_proj [E, 2F, H]: rows 0..F-1 gate, F..2F-1 up; down_proj [E, H, F]; GGUF ffn_{gate,up}_exps [H, F, E] and ffn_down_exps [F, H, E] in ggml order (numpy [E, F, H] / [E, H, F]): expert axis outermost in both"
+ },
+ "gguf_mapping": {
+  "layer": 20,
+  "router": {
+   "gguf_type": "F32",
+   "gguf_shape": [
+    2048,
+    256
+   ],
+   "rel_diff_vs_official": 0.0,
+   "cos": 1.0000000000000002
+  },
+  "expert_tensor_types": {
+   "gate": "Q4_K",
+   "up": "Q4_K",
+   "down": "Q4_K"
+  },
+  "expert_0": {
+   "gguf_gate_shape": [
+    512,
+    2048
+   ],
+   "official_gate_shape": [
+    512,
+    2048
+   ],
+   "rel_diff_gate_same_index": 0.07214988023042679,
+   "cos_gate_same_index": 0.9973954224538736,
+   "rel_diff_down_same_index": 0.07646951079368591,
+   "cos_down_same_index": 0.9970732470811107,
+   "rel_diff_up_same_index": 0.07254800200462341
+  },
+  "expert_1": {
+   "gguf_gate_shape": [
+    512,
+    2048
+   ],
+   "official_gate_shape": [
+    512,
+    2048
+   ],
+   "rel_diff_gate_same_index": 0.0721009373664856,
+   "cos_gate_same_index": 0.9973989465255431,
+   "rel_diff_down_same_index": 0.07557952404022217,
+   "cos_down_same_index": 0.9971410257689041,
+   "rel_diff_up_same_index": 0.07225138694047928
+  },
+  "cos_gate_gguf0_vs_official1": 0.021649911037366992
+ },
+ "layers": {
+  "0": {
+   "router": {
+    "rel_diff": 0.020834768190979958,
+    "row_cos_min": 0.9996107497829448,
+    "row_cos_median": 0.9998017172247196,
+    "row_rel_diff_max": 0.029257187619805336,
+    "row_rel_diff_median": 0.020842134952545166,
+    "top5_rows_by_rel_diff": [
+     221,
+     202,
+     245,
+     90,
+     237
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.04105035960674286,
+    "rel_diff_up_proj": 0.045556701719760895,
+    "rel_diff_down_proj": 0.04404894635081291,
+    "output_cos_gaussian": 0.9979701822728254,
+    "output_rel_diff_gaussian": 0.06720733642578125
+   },
+   "sampled_experts": {
+    "0": {
+     "weight_cos": 0.9986300468444824,
+     "rel_diff": 0.05215391144156456,
+     "output_cos_gaussian": 0.9961040671914816,
+     "output_rel_diff_gaussian": 0.08894238620996475,
+     "delta_norm": {
+      "gate": 0.3309098780155182,
+      "up": 0.33414900302886963,
+      "down": 0.342866986989975
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.05161304399371147,
+      "up": 0.054320815950632095,
+      "down": 0.05078905448317528
+     }
+    },
+    "64": {
+     "weight_cos": 0.9987809658050537,
+     "rel_diff": 0.04845933988690376,
+     "output_cos_gaussian": 0.9966780990362167,
+     "output_rel_diff_gaussian": 0.08215420693159103,
+     "delta_norm": {
+      "gate": 0.46228379011154175,
+      "up": 0.4650093615055084,
+      "down": 0.4798448085784912
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.04738149046897888,
+      "up": 0.049584515392780304,
+      "down": 0.04848208650946617
+     }
+    },
+    "128": {
+     "weight_cos": 0.9982303977012634,
+     "rel_diff": 0.05901199206709862,
+     "output_cos_gaussian": 0.9949191128835082,
+     "output_rel_diff_gaussian": 0.10211984068155289,
+     "delta_norm": {
+      "gate": 0.44456470012664795,
+      "up": 0.4428623914718628,
+      "down": 0.47381964325904846
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06000479310750961,
+      "up": 0.06110798940062523,
+      "down": 0.05658772215247154
+     }
+    },
+    "192": {
+     "weight_cos": 0.9982494115829468,
+     "rel_diff": 0.05868539586663246,
+     "output_cos_gaussian": 0.994889629073441,
+     "output_rel_diff_gaussian": 0.1025482788681984,
+     "delta_norm": {
+      "gate": 0.44861823320388794,
+      "up": 0.44588035345077515,
+      "down": 0.46368667483329773
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.05973164737224579,
+      "up": 0.05995223671197891,
+      "down": 0.0567099004983902
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.0103432172909379,
+    "linear_attn.A_log": 0.0,
+    "linear_attn.conv1d.weight": 0.013733548112213612,
+    "linear_attn.dt_bias": 0.0,
+    "linear_attn.in_proj_a.weight": 0.026415333151817322,
+    "linear_attn.in_proj_b.weight": 0.04859789460897446,
+    "linear_attn.norm.weight": 0.001232677255757153,
+    "post_attention_layernorm.weight": 0.005742655601352453
+   }
+  },
+  "1": {
+   "router": {
+    "rel_diff": 0.02062327414751053,
+    "row_cos_min": 0.9995784648315079,
+    "row_cos_median": 0.999803147870125,
+    "row_rel_diff_max": 0.02903270721435547,
+    "row_rel_diff_median": 0.020749861374497414,
+    "top5_rows_by_rel_diff": [
+     229,
+     125,
+     115,
+     200,
+     84
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.04461679235100746,
+    "rel_diff_up_proj": 0.04535405710339546,
+    "rel_diff_down_proj": 0.04488958418369293,
+    "output_cos_gaussian": 0.9975263241450305,
+    "output_rel_diff_gaussian": 0.07349736988544464
+   },
+   "sampled_experts": {
+    "37": {
+     "weight_cos": 0.9983830451965332,
+     "rel_diff": 0.05600939318537712,
+     "output_cos_gaussian": 0.9953115005046129,
+     "output_rel_diff_gaussian": 0.09802662581205368,
+     "delta_norm": {
+      "gate": 0.5562580227851868,
+      "up": 0.5552933812141418,
+      "down": 0.5756669044494629
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.05590632185339928,
+      "up": 0.05747532844543457,
+      "down": 0.05484394356608391
+     }
+    },
+    "101": {
+     "weight_cos": 0.9981181025505066,
+     "rel_diff": 0.06059066578745842,
+     "output_cos_gaussian": 0.9945005420595407,
+     "output_rel_diff_gaussian": 0.10626667737960815,
+     "delta_norm": {
+      "gate": 0.5912006497383118,
+      "up": 0.5889307260513306,
+      "down": 0.6078649163246155
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06033929064869881,
+      "up": 0.061351776123046875,
+      "down": 0.060147251933813095
+     }
+    },
+    "165": {
+     "weight_cos": 0.9983909726142883,
+     "rel_diff": 0.05591117963194847,
+     "output_cos_gaussian": 0.9953053873032331,
+     "output_rel_diff_gaussian": 0.09871374070644379,
+     "delta_norm": {
+      "gate": 0.5441843271255493,
+      "up": 0.5440585613250732,
+      "down": 0.5653702616691589
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.05572216212749481,
+      "up": 0.056709084659814835,
+      "down": 0.055383775383234024
+     }
+    },
+    "229": {
+     "weight_cos": 0.9988847970962524,
+     "rel_diff": 0.04614947363734245,
+     "output_cos_gaussian": 0.9971435237675905,
+     "output_rel_diff_gaussian": 0.07744229584932327,
+     "delta_norm": {
+      "gate": 0.47410333156585693,
+      "up": 0.47582727670669556,
+      "down": 0.48334312438964844
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.04457278922200203,
+      "up": 0.04724825918674469,
+      "down": 0.04674110561609268
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.005848334636539221,
+    "linear_attn.A_log": 5.1988361519761384e-05,
+    "linear_attn.conv1d.weight": 0.01207774318754673,
+    "linear_attn.dt_bias": 9.723494258651044e-06,
+    "linear_attn.in_proj_a.weight": 0.023545699194073677,
+    "linear_attn.in_proj_b.weight": 0.03231646865606308,
+    "linear_attn.norm.weight": 0.0015129831153899431,
+    "post_attention_layernorm.weight": 0.005959995556622744
+   }
+  },
+  "2": {
+   "router": {
+    "rel_diff": 0.019883466884493828,
+    "row_cos_min": 0.99971645211309,
+    "row_cos_median": 0.9998188099287623,
+    "row_rel_diff_max": 0.024957742542028427,
+    "row_rel_diff_median": 0.019892320036888123,
+    "top5_rows_by_rel_diff": [
+     199,
+     6,
+     86,
+     126,
+     206
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.04629199579358101,
+    "rel_diff_up_proj": 0.04497630521655083,
+    "rel_diff_down_proj": 0.04479457810521126,
+    "output_cos_gaussian": 0.9975684861103036,
+    "output_rel_diff_gaussian": 0.0727548748254776
+   },
+   "sampled_experts": {
+    "10": {
+     "weight_cos": 0.9983542561531067,
+     "rel_diff": 0.05655653402209282,
+     "output_cos_gaussian": 0.9951572390273213,
+     "output_rel_diff_gaussian": 0.09987811744213104,
+     "delta_norm": {
+      "gate": 0.589423656463623,
+      "up": 0.5871025323867798,
+      "down": 0.6050323247909546
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.05595503747463226,
+      "up": 0.05659296736121178,
+      "down": 0.05712374672293663
+     }
+    },
+    "74": {
+     "weight_cos": 0.9984666109085083,
+     "rel_diff": 0.05455005541443825,
+     "output_cos_gaussian": 0.9956457130610943,
+     "output_rel_diff_gaussian": 0.0949324443936348,
+     "delta_norm": {
+      "gate": 0.5610065460205078,
+      "up": 0.5563668012619019,
+      "down": 0.5807477235794067
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.05412749573588371,
+      "up": 0.05449507385492325,
+      "down": 0.05501784011721611
+     }
+    },
+    "138": {
+     "weight_cos": 0.9985154271125793,
+     "rel_diff": 0.05358384549617767,
+     "output_cos_gaussian": 0.9955730512738228,
+     "output_rel_diff_gaussian": 0.09628225117921829,
+     "delta_norm": {
+      "gate": 0.5532940626144409,
+      "up": 0.550797700881958,
+      "down": 0.5739255547523499
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.05301642790436745,
+      "up": 0.053574707359075546,
+      "down": 0.05414922907948494
+     }
+    },
+    "202": {
+     "weight_cos": 0.998548686504364,
+     "rel_diff": 0.05298125371336937,
+     "output_cos_gaussian": 0.9957175897434354,
+     "output_rel_diff_gaussian": 0.09439221024513245,
+     "delta_norm": {
+      "gate": 0.5456910133361816,
+      "up": 0.5437390804290771,
+      "down": 0.5604230761528015
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.05252489075064659,
+      "up": 0.05337778478860855,
+      "down": 0.05306282639503479
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.006480107083916664,
+    "linear_attn.A_log": 7.017292955424637e-05,
+    "linear_attn.conv1d.weight": 0.013567619025707245,
+    "linear_attn.dt_bias": 0.0,
+    "linear_attn.in_proj_a.weight": 0.02896202728152275,
+    "linear_attn.in_proj_b.weight": 0.035473648458719254,
+    "linear_attn.norm.weight": 0.0010821993928402662,
+    "post_attention_layernorm.weight": 0.006457743234932423
+   }
+  },
+  "3": {
+   "router": {
+    "rel_diff": 0.022020258009433746,
+    "row_cos_min": 0.9995039100228466,
+    "row_cos_median": 0.9997864037123543,
+    "row_rel_diff_max": 0.03199285641312599,
+    "row_rel_diff_median": 0.021593008190393448,
+    "top5_rows_by_rel_diff": [
+     52,
+     11,
+     141,
+     64,
+     47
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.049033526331186295,
+    "rel_diff_up_proj": 0.04459918290376663,
+    "rel_diff_down_proj": 0.04544935002923012,
+    "output_cos_gaussian": 0.9971362595038537,
+    "output_rel_diff_gaussian": 0.07793824374675751
+   },
+   "sampled_experts": {
+    "47": {
+     "weight_cos": 0.9985801577568054,
+     "rel_diff": 0.05236583948135376,
+     "output_cos_gaussian": 0.9962086295709014,
+     "output_rel_diff_gaussian": 0.08934397250413895,
+     "delta_norm": {
+      "gate": 0.549319863319397,
+      "up": 0.5443509817123413,
+      "down": 0.564505398273468
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.050735682249069214,
+      "up": 0.05302590876817703,
+      "down": 0.05342603474855423
+     }
+    },
+    "111": {
+     "weight_cos": 0.9983119964599609,
+     "rel_diff": 0.05729939788579941,
+     "output_cos_gaussian": 0.9951063403859735,
+     "output_rel_diff_gaussian": 0.10026303678750992,
+     "delta_norm": {
+      "gate": 0.5839115381240845,
+      "up": 0.5795071721076965,
+      "down": 0.6045060753822327
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.05666672810912132,
+      "up": 0.056940753012895584,
+      "down": 0.05826945975422859
+     }
+    },
+    "175": {
+     "weight_cos": 0.9986103177070618,
+     "rel_diff": 0.05177873745560646,
+     "output_cos_gaussian": 0.9962604381144047,
+     "output_rel_diff_gaussian": 0.0889454036951065,
+     "delta_norm": {
+      "gate": 0.5511938333511353,
+      "up": 0.54864901304245,
+      "down": 0.5674513578414917
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.050820138305425644,
+      "up": 0.052081525325775146,
+      "down": 0.0524531751871109
+     }
+    },
+    "239": {
+     "weight_cos": 0.9984056949615479,
+     "rel_diff": 0.0556265264749527,
+     "output_cos_gaussian": 0.9954146659001708,
+     "output_rel_diff_gaussian": 0.09732094407081604,
+     "delta_norm": {
+      "gate": 0.5651953816413879,
+      "up": 0.5650187134742737,
+      "down": 0.5862047672271729
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.05506564676761627,
+      "up": 0.05577481538057327,
+      "down": 0.056035831570625305
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.005217091646045446,
+    "post_attention_layernorm.weight": 0.006645380053669214,
+    "self_attn.k_norm.weight": 0.00511646643280983,
+    "self_attn.q_norm.weight": 0.005171447526663542
+   }
+  },
+  "4": {
+   "router": {
+    "rel_diff": 0.02294876240193844,
+    "row_cos_min": 0.9994002753558677,
+    "row_cos_median": 0.9997596628765957,
+    "row_rel_diff_max": 0.034963980317115784,
+    "row_rel_diff_median": 0.02291556540876627,
+    "top5_rows_by_rel_diff": [
+     173,
+     106,
+     111,
+     170,
+     181
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.048878442496061325,
+    "rel_diff_up_proj": 0.04374372959136963,
+    "rel_diff_down_proj": 0.04523009806871414,
+    "output_cos_gaussian": 0.9975300934052158,
+    "output_rel_diff_gaussian": 0.0733664259314537
+   },
+   "sampled_experts": {
+    "20": {
+     "weight_cos": 0.9985391497612,
+     "rel_diff": 0.0531129352748394,
+     "output_cos_gaussian": 0.9955758638679981,
+     "output_rel_diff_gaussian": 0.09555836766958237,
+     "delta_norm": {
+      "gate": 0.5531339645385742,
+      "up": 0.5480661988258362,
+      "down": 0.5619619488716125
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.051956236362457275,
+      "up": 0.052844058722257614,
+      "down": 0.05460198596119881
+     }
+    },
+    "84": {
+     "weight_cos": 0.9986848831176758,
+     "rel_diff": 0.05028662830591202,
+     "output_cos_gaussian": 0.9961637696251273,
+     "output_rel_diff_gaussian": 0.09012164920568466,
+     "delta_norm": {
+      "gate": 0.5218679308891296,
+      "up": 0.5136225819587708,
+      "down": 0.5284889340400696
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.049539703875780106,
+      "up": 0.04987995699048042,
+      "down": 0.05147280916571617
+     }
+    },
+    "148": {
+     "weight_cos": 0.9981098771095276,
+     "rel_diff": 0.060775499790906906,
+     "output_cos_gaussian": 0.9946374632418156,
+     "output_rel_diff_gaussian": 0.10508712381124496,
+     "delta_norm": {
+      "gate": 0.619858980178833,
+      "up": 0.6101381182670593,
+      "down": 0.6318517923355103
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.05938999727368355,
+      "up": 0.061056289821863174,
+      "down": 0.061942506581544876
+     }
+    },
+    "212": {
+     "weight_cos": 0.9984143972396851,
+     "rel_diff": 0.05546996369957924,
+     "output_cos_gaussian": 0.9953619055449963,
+     "output_rel_diff_gaussian": 0.09865007549524307,
+     "delta_norm": {
+      "gate": 0.5845419764518738,
+      "up": 0.5801355838775635,
+      "down": 0.5962244272232056
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.05488016828894615,
+      "up": 0.05544319003820419,
+      "down": 0.05609474703669548
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.0060881758108735085,
+    "linear_attn.A_log": 0.0002734624722506851,
+    "linear_attn.conv1d.weight": 0.01036874670535326,
+    "linear_attn.dt_bias": 2.291256532771513e-05,
+    "linear_attn.in_proj_a.weight": 0.028051001951098442,
+    "linear_attn.in_proj_b.weight": 0.037652529776096344,
+    "linear_attn.norm.weight": 0.0014677527360618114,
+    "post_attention_layernorm.weight": 0.006242218893021345
+   }
+  },
+  "5": {
+   "router": {
+    "rel_diff": 0.023804446682333946,
+    "row_cos_min": 0.9993563263398155,
+    "row_cos_median": 0.9997225647130278,
+    "row_rel_diff_max": 0.036202047020196915,
+    "row_rel_diff_median": 0.024466215632855892,
+    "top5_rows_by_rel_diff": [
+     192,
+     195,
+     117,
+     212,
+     245
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.0519082173705101,
+    "rel_diff_up_proj": 0.043841294944286346,
+    "rel_diff_down_proj": 0.04581129923462868,
+    "output_cos_gaussian": 0.9968818305475963,
+    "output_rel_diff_gaussian": 0.08134471625089645
+   },
+   "sampled_experts": {
+    "57": {
+     "weight_cos": 0.9987232089042664,
+     "rel_diff": 0.04953068494796753,
+     "output_cos_gaussian": 0.9963266020640731,
+     "output_rel_diff_gaussian": 0.08785592019557953,
+     "delta_norm": {
+      "gate": 0.5136273503303528,
+      "up": 0.5152441263198853,
+      "down": 0.5225954651832581
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.048021841794252396,
+      "up": 0.04965713620185852,
+      "down": 0.05101052299141884
+     }
+    },
+    "121": {
+     "weight_cos": 0.9987143874168396,
+     "rel_diff": 0.0497223362326622,
+     "output_cos_gaussian": 0.9962994167581201,
+     "output_rel_diff_gaussian": 0.08772716671228409,
+     "delta_norm": {
+      "gate": 0.5110395550727844,
+      "up": 0.5112457275390625,
+      "down": 0.5180556774139404
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.048302702605724335,
+      "up": 0.0495886392891407,
+      "down": 0.05138804763555527
+     }
+    },
+    "185": {
+     "weight_cos": 0.9984217882156372,
+     "rel_diff": 0.05536085367202759,
+     "output_cos_gaussian": 0.9954660078510642,
+     "output_rel_diff_gaussian": 0.09718060493469238,
+     "delta_norm": {
+      "gate": 0.5752183794975281,
+      "up": 0.5729403495788574,
+      "down": 0.5960131883621216
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.05362483859062195,
+      "up": 0.055613741278648376,
+      "down": 0.05689949542284012
+     }
+    },
+    "249": {
+     "weight_cos": 0.9982233643531799,
+     "rel_diff": 0.05883800610899925,
+     "output_cos_gaussian": 0.9948859615251422,
+     "output_rel_diff_gaussian": 0.10306882113218307,
+     "delta_norm": {
+      "gate": 0.6042811870574951,
+      "up": 0.592086672782898,
+      "down": 0.6184564232826233
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.05756434425711632,
+      "up": 0.05796495079994202,
+      "down": 0.06104465574026108
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.006259564310312271,
+    "linear_attn.A_log": 0.0,
+    "linear_attn.conv1d.weight": 0.010683641768991947,
+    "linear_attn.dt_bias": 0.0,
+    "linear_attn.in_proj_a.weight": 0.026659801602363586,
+    "linear_attn.in_proj_b.weight": 0.0380948968231678,
+    "linear_attn.norm.weight": 0.0014029983431100845,
+    "post_attention_layernorm.weight": 0.006142199505120516
+   }
+  },
+  "6": {
+   "router": {
+    "rel_diff": 0.024925608187913895,
+    "row_cos_min": 0.9993191893651614,
+    "row_cos_median": 0.9996869097172343,
+    "row_rel_diff_max": 0.03723928704857826,
+    "row_rel_diff_median": 0.025679275393486023,
+    "top5_rows_by_rel_diff": [
+     141,
+     44,
+     170,
+     88,
+     223
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.05576502904295921,
+    "rel_diff_up_proj": 0.043428342789411545,
+    "rel_diff_down_proj": 0.04526395723223686,
+    "output_cos_gaussian": 0.9968361454239953,
+    "output_rel_diff_gaussian": 0.08159530907869339
+   },
+   "sampled_experts": {
+    "30": {
+     "weight_cos": 0.9983183145523071,
+     "rel_diff": 0.057179491966962814,
+     "output_cos_gaussian": 0.995324925519526,
+     "output_rel_diff_gaussian": 0.09836111217737198,
+     "delta_norm": {
+      "gate": 0.6011675596237183,
+      "up": 0.5936674475669861,
+      "down": 0.6201975345611572
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.055228471755981445,
+      "up": 0.05753040313720703,
+      "down": 0.05887777358293533
+     }
+    },
+    "94": {
+     "weight_cos": 0.9986068606376648,
+     "rel_diff": 0.051831770688295364,
+     "output_cos_gaussian": 0.9966093590483069,
+     "output_rel_diff_gaussian": 0.08357743918895721,
+     "delta_norm": {
+      "gate": 0.5583028793334961,
+      "up": 0.5553832054138184,
+      "down": 0.5726358890533447
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.049813780933618546,
+      "up": 0.052449148148298264,
+      "down": 0.05337611958384514
+     }
+    },
+    "158": {
+     "weight_cos": 0.9985702037811279,
+     "rel_diff": 0.0525103323161602,
+     "output_cos_gaussian": 0.9964989749714732,
+     "output_rel_diff_gaussian": 0.08637302368879318,
+     "delta_norm": {
+      "gate": 0.5422008633613586,
+      "up": 0.5401948094367981,
+      "down": 0.5546172261238098
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.05041904374957085,
+      "up": 0.05361571162939072,
+      "down": 0.05366832762956619
+     }
+    },
+    "222": {
+     "weight_cos": 0.9984157681465149,
+     "rel_diff": 0.05543135851621628,
+     "output_cos_gaussian": 0.9960097428411245,
+     "output_rel_diff_gaussian": 0.09166114032268524,
+     "delta_norm": {
+      "gate": 0.576839804649353,
+      "up": 0.5757837295532227,
+      "down": 0.5979777574539185
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.05314012989401817,
+      "up": 0.056453887373209,
+      "down": 0.05684588477015495
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.0063509270548820496,
+    "linear_attn.A_log": 0.0,
+    "linear_attn.conv1d.weight": 0.01043307688087225,
+    "linear_attn.dt_bias": 1.0732701412052847e-05,
+    "linear_attn.in_proj_a.weight": 0.027521805837750435,
+    "linear_attn.in_proj_b.weight": 0.03481109440326691,
+    "linear_attn.norm.weight": 0.0011494385544210672,
+    "post_attention_layernorm.weight": 0.006205765064805746
+   }
+  },
+  "7": {
+   "router": {
+    "rel_diff": 0.027214201167225838,
+    "row_cos_min": 0.999244845330246,
+    "row_cos_median": 0.9996064022454005,
+    "row_rel_diff_max": 0.03979091718792915,
+    "row_rel_diff_median": 0.028582642786204815,
+    "top5_rows_by_rel_diff": [
+     216,
+     20,
+     168,
+     190,
+     140
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.05739402770996094,
+    "rel_diff_up_proj": 0.04437912255525589,
+    "rel_diff_down_proj": 0.04729049280285835,
+    "output_cos_gaussian": 0.9965143563334367,
+    "output_rel_diff_gaussian": 0.08579766005277634
+   },
+   "sampled_experts": {
+    "3": {
+     "weight_cos": 0.9978962540626526,
+     "rel_diff": 0.06417063623666763,
+     "output_cos_gaussian": 0.993720299564302,
+     "output_rel_diff_gaussian": 0.11384238302707672,
+     "delta_norm": {
+      "gate": 0.6811960339546204,
+      "up": 0.6780560612678528,
+      "down": 0.7020045518875122
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06231866404414177,
+      "up": 0.0639665499329567,
+      "down": 0.0662992000579834
+     }
+    },
+    "67": {
+     "weight_cos": 0.9984949827194214,
+     "rel_diff": 0.053984422236680984,
+     "output_cos_gaussian": 0.9970850693061948,
+     "output_rel_diff_gaussian": 0.07825076580047607,
+     "delta_norm": {
+      "gate": 0.5585962533950806,
+      "up": 0.5560926198959351,
+      "down": 0.5818288326263428
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.05023173987865448,
+      "up": 0.05620676279067993,
+      "down": 0.05605512484908104
+     }
+    },
+    "131": {
+     "weight_cos": 0.9979702830314636,
+     "rel_diff": 0.06302330642938614,
+     "output_cos_gaussian": 0.9941346468403935,
+     "output_rel_diff_gaussian": 0.10956599563360214,
+     "delta_norm": {
+      "gate": 0.6445616483688354,
+      "up": 0.634807288646698,
+      "down": 0.6610816121101379
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06027631089091301,
+      "up": 0.06412626057863235,
+      "down": 0.06492125988006592
+     }
+    },
+    "195": {
+     "weight_cos": 0.9985721111297607,
+     "rel_diff": 0.052520498633384705,
+     "output_cos_gaussian": 0.9958185460418463,
+     "output_rel_diff_gaussian": 0.09341669082641602,
+     "delta_norm": {
+      "gate": 0.5400657057762146,
+      "up": 0.5401743054389954,
+      "down": 0.5514085292816162
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.050726648420095444,
+      "up": 0.05244798585772514,
+      "down": 0.05452506244182587
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.005674031097441912,
+    "post_attention_layernorm.weight": 0.0064541916362941265,
+    "self_attn.k_norm.weight": 0.0038671407382935286,
+    "self_attn.q_norm.weight": 0.003821867285296321
+   }
+  },
+  "8": {
+   "router": {
+    "rel_diff": 0.02942046895623207,
+    "row_cos_min": 0.9988180131101885,
+    "row_cos_median": 0.9995417839292258,
+    "row_rel_diff_max": 0.048674069344997406,
+    "row_rel_diff_median": 0.03065603133291006,
+    "top5_rows_by_rel_diff": [
+     203,
+     212,
+     103,
+     108,
+     52
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.055781759321689606,
+    "rel_diff_up_proj": 0.045777395367622375,
+    "rel_diff_down_proj": 0.04784442111849785,
+    "output_cos_gaussian": 0.9963744196719722,
+    "output_rel_diff_gaussian": 0.08712085336446762
+   },
+   "sampled_experts": {
+    "40": {
+     "weight_cos": 0.9983052015304565,
+     "rel_diff": 0.05738111212849617,
+     "output_cos_gaussian": 0.9951599081978202,
+     "output_rel_diff_gaussian": 0.10019699484109879,
+     "delta_norm": {
+      "gate": 0.5794451236724854,
+      "up": 0.5764301419258118,
+      "down": 0.5940374135971069
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.05521182715892792,
+      "up": 0.057539019733667374,
+      "down": 0.0595509298145771
+     }
+    },
+    "104": {
+     "weight_cos": 0.9983144998550415,
+     "rel_diff": 0.057227060198783875,
+     "output_cos_gaussian": 0.9952616896480322,
+     "output_rel_diff_gaussian": 0.09879902005195618,
+     "delta_norm": {
+      "gate": 0.5801982879638672,
+      "up": 0.5679759383201599,
+      "down": 0.5862179398536682
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.05583346262574196,
+      "up": 0.056391455233097076,
+      "down": 0.05959898233413696
+     }
+    },
+    "168": {
+     "weight_cos": 0.9981220960617065,
+     "rel_diff": 0.060566388070583344,
+     "output_cos_gaussian": 0.9948268383741379,
+     "output_rel_diff_gaussian": 0.10330499708652496,
+     "delta_norm": {
+      "gate": 0.6212673187255859,
+      "up": 0.617697536945343,
+      "down": 0.635523796081543
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.05951088294386864,
+      "up": 0.06082562357187271,
+      "down": 0.0613887645304203
+     }
+    },
+    "232": {
+     "weight_cos": 0.9983421564102173,
+     "rel_diff": 0.05677467957139015,
+     "output_cos_gaussian": 0.9954548226669431,
+     "output_rel_diff_gaussian": 0.09689676016569138,
+     "delta_norm": {
+      "gate": 0.5921136140823364,
+      "up": 0.5840549468994141,
+      "down": 0.6024841666221619
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.05484329164028168,
+      "up": 0.05756742134690285,
+      "down": 0.05806620046496391
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.006291204132139683,
+    "linear_attn.A_log": 0.0,
+    "linear_attn.conv1d.weight": 0.007780163083225489,
+    "linear_attn.dt_bias": 9.534858691040426e-06,
+    "linear_attn.in_proj_a.weight": 0.027089480310678482,
+    "linear_attn.in_proj_b.weight": 0.04389332979917526,
+    "linear_attn.norm.weight": 0.00124545325525105,
+    "post_attention_layernorm.weight": 0.005969294346868992
+   }
+  },
+  "9": {
+   "router": {
+    "rel_diff": 0.030314123257994652,
+    "row_cos_min": 0.9984640761537897,
+    "row_cos_median": 0.999527327044542,
+    "row_rel_diff_max": 0.0554409995675087,
+    "row_rel_diff_median": 0.03115448448807001,
+    "top5_rows_by_rel_diff": [
+     41,
+     9,
+     84,
+     119,
+     88
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.05557641386985779,
+    "rel_diff_up_proj": 0.04716591536998749,
+    "rel_diff_down_proj": 0.04904227331280708,
+    "output_cos_gaussian": 0.9959926808523861,
+    "output_rel_diff_gaussian": 0.09161049872636795
+   },
+   "sampled_experts": {
+    "13": {
+     "weight_cos": 0.9980832934379578,
+     "rel_diff": 0.061209533363580704,
+     "output_cos_gaussian": 0.9945360515266657,
+     "output_rel_diff_gaussian": 0.10662336647510529,
+     "delta_norm": {
+      "gate": 0.6442708969116211,
+      "up": 0.6276708245277405,
+      "down": 0.6537920832633972
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06081654131412506,
+      "up": 0.06017925590276718,
+      "down": 0.06263059377670288
+     }
+    },
+    "77": {
+     "weight_cos": 0.9983459711074829,
+     "rel_diff": 0.056697625666856766,
+     "output_cos_gaussian": 0.9953660788014531,
+     "output_rel_diff_gaussian": 0.0978844165802002,
+     "delta_norm": {
+      "gate": 0.6073755025863647,
+      "up": 0.5787688493728638,
+      "down": 0.5938360095024109
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.057369641959667206,
+      "up": 0.05563646927475929,
+      "down": 0.05706137418746948
+     }
+    },
+    "141": {
+     "weight_cos": 0.9981111288070679,
+     "rel_diff": 0.06070655211806297,
+     "output_cos_gaussian": 0.9947930527850986,
+     "output_rel_diff_gaussian": 0.10357431322336197,
+     "delta_norm": {
+      "gate": 0.6202473640441895,
+      "up": 0.6196088194847107,
+      "down": 0.6381515264511108
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.05869770422577858,
+      "up": 0.06130351126194,
+      "down": 0.06221643462777138
+     }
+    },
+    "205": {
+     "weight_cos": 0.9985597133636475,
+     "rel_diff": 0.052737679332494736,
+     "output_cos_gaussian": 0.9961855178698897,
+     "output_rel_diff_gaussian": 0.08877095580101013,
+     "delta_norm": {
+      "gate": 0.530949592590332,
+      "up": 0.5252317786216736,
+      "down": 0.5480718612670898
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.051391854882240295,
+      "up": 0.053258441388607025,
+      "down": 0.05361279472708702
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.0062250737100839615,
+    "linear_attn.A_log": 0.0,
+    "linear_attn.conv1d.weight": 0.008600151166319847,
+    "linear_attn.dt_bias": 0.0,
+    "linear_attn.in_proj_a.weight": 0.029404034838080406,
+    "linear_attn.in_proj_b.weight": 0.036201249808073044,
+    "linear_attn.norm.weight": 0.0014395302860066295,
+    "post_attention_layernorm.weight": 0.006041016895323992
+   }
+  },
+  "10": {
+   "router": {
+    "rel_diff": 0.028363078832626343,
+    "row_cos_min": 0.9975366870741721,
+    "row_cos_median": 0.999585587962811,
+    "row_rel_diff_max": 0.07014954090118408,
+    "row_rel_diff_median": 0.02953911293298006,
+    "top5_rows_by_rel_diff": [
+     101,
+     40,
+     102,
+     84,
+     77
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.06165865808725357,
+    "rel_diff_up_proj": 0.04724554345011711,
+    "rel_diff_down_proj": 0.047984715551137924,
+    "output_cos_gaussian": 0.9962546104789148,
+    "output_rel_diff_gaussian": 0.08918945491313934
+   },
+   "sampled_experts": {
+    "50": {
+     "weight_cos": 0.9984754920005798,
+     "rel_diff": 0.054354678839445114,
+     "output_cos_gaussian": 0.9956006268039346,
+     "output_rel_diff_gaussian": 0.0956919714808464,
+     "delta_norm": {
+      "gate": 0.5632661581039429,
+      "up": 0.5602585077285767,
+      "down": 0.5795824527740479
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.052745670080184937,
+      "up": 0.05385473370552063,
+      "down": 0.0565580390393734
+     }
+    },
+    "114": {
+     "weight_cos": 0.9976231455802917,
+     "rel_diff": 0.06836788356304169,
+     "output_cos_gaussian": 0.9931548312306404,
+     "output_rel_diff_gaussian": 0.11800432950258255,
+     "delta_norm": {
+      "gate": 0.7432127594947815,
+      "up": 0.7240415215492249,
+      "down": 0.756756603717804
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06812238693237305,
+      "up": 0.06683481484651566,
+      "down": 0.07013656198978424
+     }
+    },
+    "178": {
+     "weight_cos": 0.9982222318649292,
+     "rel_diff": 0.058872681111097336,
+     "output_cos_gaussian": 0.995308181270957,
+     "output_rel_diff_gaussian": 0.09829308837652206,
+     "delta_norm": {
+      "gate": 0.6510058045387268,
+      "up": 0.6506798267364502,
+      "down": 0.6893922090530396
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.05723923072218895,
+      "up": 0.05787000060081482,
+      "down": 0.06148502603173256
+     }
+    },
+    "242": {
+     "weight_cos": 0.997610867023468,
+     "rel_diff": 0.06852058321237564,
+     "output_cos_gaussian": 0.9930973146110773,
+     "output_rel_diff_gaussian": 0.11927453428506851,
+     "delta_norm": {
+      "gate": 0.7177518606185913,
+      "up": 0.7130850553512573,
+      "down": 0.7387173175811768
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06786126643419266,
+      "up": 0.06745442003011703,
+      "down": 0.07024519145488739
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.0069397264160215855,
+    "linear_attn.A_log": 0.0,
+    "linear_attn.conv1d.weight": 0.00939648412168026,
+    "linear_attn.dt_bias": 0.0,
+    "linear_attn.in_proj_a.weight": 0.03255132585763931,
+    "linear_attn.in_proj_b.weight": 0.04041019827127457,
+    "linear_attn.norm.weight": 0.0014634199906140566,
+    "post_attention_layernorm.weight": 0.005797837395220995
+   }
+  },
+  "11": {
+   "router": {
+    "rel_diff": 0.028769096359610558,
+    "row_cos_min": 0.9988362849065365,
+    "row_cos_median": 0.9995708308076162,
+    "row_rel_diff_max": 0.048229705542325974,
+    "row_rel_diff_median": 0.030117793940007687,
+    "top5_rows_by_rel_diff": [
+     251,
+     137,
+     55,
+     101,
+     252
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.06963639706373215,
+    "rel_diff_up_proj": 0.04780237749218941,
+    "rel_diff_down_proj": 0.050444599241018295,
+    "output_cos_gaussian": 0.9955702375377063,
+    "output_rel_diff_gaussian": 0.09583307057619095
+   },
+   "sampled_experts": {
+    "23": {
+     "weight_cos": 0.9982744455337524,
+     "rel_diff": 0.057944804430007935,
+     "output_cos_gaussian": 0.9950019465759397,
+     "output_rel_diff_gaussian": 0.10113656520843506,
+     "delta_norm": {
+      "gate": 0.6338723301887512,
+      "up": 0.6216632723808289,
+      "down": 0.6616371273994446
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.05656927451491356,
+      "up": 0.05691661685705185,
+      "down": 0.060339268296957016
+     }
+    },
+    "87": {
+     "weight_cos": 0.9984666705131531,
+     "rel_diff": 0.05449218302965164,
+     "output_cos_gaussian": 0.9955585617572069,
+     "output_rel_diff_gaussian": 0.09604997932910919,
+     "delta_norm": {
+      "gate": 0.5617347955703735,
+      "up": 0.5579960346221924,
+      "down": 0.5784358382225037
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.05254159867763519,
+      "up": 0.05372290313243866,
+      "down": 0.05739632993936539
+     }
+    },
+    "151": {
+     "weight_cos": 0.9975768327713013,
+     "rel_diff": 0.06903962045907974,
+     "output_cos_gaussian": 0.9930199570953846,
+     "output_rel_diff_gaussian": 0.11956936866044998,
+     "delta_norm": {
+      "gate": 0.7340726852416992,
+      "up": 0.7237575054168701,
+      "down": 0.7506586313247681
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06699242442846298,
+      "up": 0.06945709139108658,
+      "down": 0.07077960669994354
+     }
+    },
+    "215": {
+     "weight_cos": 0.9981489777565002,
+     "rel_diff": 0.06008334457874298,
+     "output_cos_gaussian": 0.9944723565131426,
+     "output_rel_diff_gaussian": 0.10698182135820389,
+     "delta_norm": {
+      "gate": 0.6220208406448364,
+      "up": 0.6136735081672668,
+      "down": 0.6470083594322205
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.05807626619935036,
+      "up": 0.058883052319288254,
+      "down": 0.06342080980539322
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.005569915287196636,
+    "post_attention_layernorm.weight": 0.006191210821270943,
+    "self_attn.k_norm.weight": 0.004034976474940777,
+    "self_attn.q_norm.weight": 0.003958712797611952
+   }
+  },
+  "12": {
+   "router": {
+    "rel_diff": 0.0306466706097126,
+    "row_cos_min": 0.9988810389015021,
+    "row_cos_median": 0.9994853430942603,
+    "row_rel_diff_max": 0.04765426740050316,
+    "row_rel_diff_median": 0.0325885396450758,
+    "top5_rows_by_rel_diff": [
+     180,
+     136,
+     134,
+     22,
+     94
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.0653151348233223,
+    "rel_diff_up_proj": 0.049914103001356125,
+    "rel_diff_down_proj": 0.05301744118332863,
+    "output_cos_gaussian": 0.9953999939449475,
+    "output_rel_diff_gaussian": 0.09770315140485764
+   },
+   "sampled_experts": {
+    "60": {
+     "weight_cos": 0.9980857968330383,
+     "rel_diff": 0.06113044545054436,
+     "output_cos_gaussian": 0.9945408338680863,
+     "output_rel_diff_gaussian": 0.1061004251241684,
+     "delta_norm": {
+      "gate": 0.6397810578346252,
+      "up": 0.6224609017372131,
+      "down": 0.6570793986320496
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.05976913496851921,
+      "up": 0.06013557314872742,
+      "down": 0.06352800875902176
+     }
+    },
+    "124": {
+     "weight_cos": 0.998553454875946,
+     "rel_diff": 0.05284638702869415,
+     "output_cos_gaussian": 0.9957885518670082,
+     "output_rel_diff_gaussian": 0.09345535188913345,
+     "delta_norm": {
+      "gate": 0.5399158596992493,
+      "up": 0.5363417267799377,
+      "down": 0.5513084530830383
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.05121549591422081,
+      "up": 0.052202172577381134,
+      "down": 0.05527781695127487
+     }
+    },
+    "188": {
+     "weight_cos": 0.9979312419891357,
+     "rel_diff": 0.06358395516872406,
+     "output_cos_gaussian": 0.9942692713811994,
+     "output_rel_diff_gaussian": 0.10878942161798477,
+     "delta_norm": {
+      "gate": 0.6507183313369751,
+      "up": 0.6511956453323364,
+      "down": 0.6656391024589539
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06123024970293045,
+      "up": 0.06405181437730789,
+      "down": 0.06563062220811844
+     }
+    },
+    "252": {
+     "weight_cos": 0.9978975057601929,
+     "rel_diff": 0.06414169073104858,
+     "output_cos_gaussian": 0.9937711264938116,
+     "output_rel_diff_gaussian": 0.11324527859687805,
+     "delta_norm": {
+      "gate": 0.6527665853500366,
+      "up": 0.6530190706253052,
+      "down": 0.6700956225395203
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06170785054564476,
+      "up": 0.06460656970739365,
+      "down": 0.06626823544502258
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.00630349013954401,
+    "linear_attn.A_log": 5.683744529960677e-05,
+    "linear_attn.conv1d.weight": 0.008932027965784073,
+    "linear_attn.dt_bias": 0.0,
+    "linear_attn.in_proj_a.weight": 0.03391251340508461,
+    "linear_attn.in_proj_b.weight": 0.043424904346466064,
+    "linear_attn.norm.weight": 0.001628538710065186,
+    "post_attention_layernorm.weight": 0.005219986196607351
+   }
+  },
+  "13": {
+   "router": {
+    "rel_diff": 0.0331609770655632,
+    "row_cos_min": 0.9985994700125435,
+    "row_cos_median": 0.9994128032773002,
+    "row_rel_diff_max": 0.05303455516695976,
+    "row_rel_diff_median": 0.034805700182914734,
+    "top5_rows_by_rel_diff": [
+     169,
+     107,
+     99,
+     28,
+     237
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.06828925013542175,
+    "rel_diff_up_proj": 0.052285000681877136,
+    "rel_diff_down_proj": 0.05491785332560539,
+    "output_cos_gaussian": 0.9948733057812738,
+    "output_rel_diff_gaussian": 0.10301586240530014
+   },
+   "sampled_experts": {
+    "33": {
+     "weight_cos": 0.9974038004875183,
+     "rel_diff": 0.07149923592805862,
+     "output_cos_gaussian": 0.9926226874813437,
+     "output_rel_diff_gaussian": 0.12324044108390808,
+     "delta_norm": {
+      "gate": 0.7255658507347107,
+      "up": 0.7119395732879639,
+      "down": 0.7356213331222534
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.07017301768064499,
+      "up": 0.07134023308753967,
+      "down": 0.07303746789693832
+     }
+    },
+    "97": {
+     "weight_cos": 0.9975409507751465,
+     "rel_diff": 0.06960108131170273,
+     "output_cos_gaussian": 0.9927396746352315,
+     "output_rel_diff_gaussian": 0.1223343089222908,
+     "delta_norm": {
+      "gate": 0.7160395979881287,
+      "up": 0.7044683694839478,
+      "down": 0.7252969145774841
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.0740336999297142,
+      "up": 0.06699264049530029,
+      "down": 0.06831762194633484
+     }
+    },
+    "161": {
+     "weight_cos": 0.9987257122993469,
+     "rel_diff": 0.04951166734099388,
+     "output_cos_gaussian": 0.9963073646649718,
+     "output_rel_diff_gaussian": 0.08791621774435043,
+     "delta_norm": {
+      "gate": 0.5075117349624634,
+      "up": 0.5087734460830688,
+      "down": 0.5163455009460449
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.04749947041273117,
+      "up": 0.04949946328997612,
+      "down": 0.051747024059295654
+     }
+    },
+    "225": {
+     "weight_cos": 0.9980457425117493,
+     "rel_diff": 0.06181659922003746,
+     "output_cos_gaussian": 0.9953387714922428,
+     "output_rel_diff_gaussian": 0.09921983629465103,
+     "delta_norm": {
+      "gate": 0.6551812291145325,
+      "up": 0.6548669338226318,
+      "down": 0.6849067211151123
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.05750448256731033,
+      "up": 0.06302405148744583,
+      "down": 0.06545588374137878
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.005709822755306959,
+    "linear_attn.A_log": 0.00010394198761787266,
+    "linear_attn.conv1d.weight": 0.008397174067795277,
+    "linear_attn.dt_bias": 0.0,
+    "linear_attn.in_proj_a.weight": 0.03352510184049606,
+    "linear_attn.in_proj_b.weight": 0.04490087926387787,
+    "linear_attn.norm.weight": 0.0014102391432970762,
+    "post_attention_layernorm.weight": 0.005256418604403734
+   }
+  },
+  "14": {
+   "router": {
+    "rel_diff": 0.03375925123691559,
+    "row_cos_min": 0.9982059327077442,
+    "row_cos_median": 0.9993807369803815,
+    "row_rel_diff_max": 0.059972330927848816,
+    "row_rel_diff_median": 0.0357129517942667,
+    "top5_rows_by_rel_diff": [
+     224,
+     68,
+     47,
+     175,
+     105
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.0760427936911583,
+    "rel_diff_up_proj": 0.053344469517469406,
+    "rel_diff_down_proj": 0.052953124046325684,
+    "output_cos_gaussian": 0.9951339826266704,
+    "output_rel_diff_gaussian": 0.10121987015008926
+   },
+   "sampled_experts": {
+    "6": {
+     "weight_cos": 0.9969246983528137,
+     "rel_diff": 0.0779675841331482,
+     "output_cos_gaussian": 0.9917700765654445,
+     "output_rel_diff_gaussian": 0.12802524864673615,
+     "delta_norm": {
+      "gate": 0.8193958401679993,
+      "up": 0.8253910541534424,
+      "down": 0.8235822916030884
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.07177267223596573,
+      "up": 0.08159437775611877,
+      "down": 0.08178847283124924
+     }
+    },
+    "70": {
+     "weight_cos": 0.9978191256523132,
+     "rel_diff": 0.06532580405473709,
+     "output_cos_gaussian": 0.9938894975930452,
+     "output_rel_diff_gaussian": 0.11208537220954895,
+     "delta_norm": {
+      "gate": 0.6784497499465942,
+      "up": 0.6769300103187561,
+      "down": 0.6971912384033203
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.062250811606645584,
+      "up": 0.06656660884618759,
+      "down": 0.0674312487244606
+     }
+    },
+    "134": {
+     "weight_cos": 0.9980485439300537,
+     "rel_diff": 0.061771977692842484,
+     "output_cos_gaussian": 0.9948554001748562,
+     "output_rel_diff_gaussian": 0.10237839818000793,
+     "delta_norm": {
+      "gate": 0.6969583034515381,
+      "up": 0.6884642243385315,
+      "down": 0.7181090712547302
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.059960346668958664,
+      "up": 0.06120447441935539,
+      "down": 0.06423819065093994
+     }
+    },
+    "198": {
+     "weight_cos": 0.9976229071617126,
+     "rel_diff": 0.06841056793928146,
+     "output_cos_gaussian": 0.9934330713003874,
+     "output_rel_diff_gaussian": 0.1170378252863884,
+     "delta_norm": {
+      "gate": 0.744967520236969,
+      "up": 0.7291704416275024,
+      "down": 0.7553634643554688
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06772483885288239,
+      "up": 0.06789085268974304,
+      "down": 0.06962128728628159
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.006558283232152462,
+    "linear_attn.A_log": 2.8815173209295608e-05,
+    "linear_attn.conv1d.weight": 0.007992926053702831,
+    "linear_attn.dt_bias": 0.0,
+    "linear_attn.in_proj_a.weight": 0.03607583045959473,
+    "linear_attn.in_proj_b.weight": 0.04281318560242653,
+    "linear_attn.norm.weight": 0.0013313523959368467,
+    "post_attention_layernorm.weight": 0.0047843861393630505
+   }
+  },
+  "15": {
+   "router": {
+    "rel_diff": 0.036002881824970245,
+    "row_cos_min": 0.9983075730177868,
+    "row_cos_median": 0.9993110231759954,
+    "row_rel_diff_max": 0.05816173553466797,
+    "row_rel_diff_median": 0.03793726861476898,
+    "top5_rows_by_rel_diff": [
+     154,
+     217,
+     41,
+     85,
+     102
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.07946977019309998,
+    "rel_diff_up_proj": 0.057403214275836945,
+    "rel_diff_down_proj": 0.057957086712121964,
+    "output_cos_gaussian": 0.9945415930517714,
+    "output_rel_diff_gaussian": 0.10777175426483154
+   },
+   "sampled_experts": {
+    "43": {
+     "weight_cos": 0.9979391694068909,
+     "rel_diff": 0.06357406824827194,
+     "output_cos_gaussian": 0.9944089250639081,
+     "output_rel_diff_gaussian": 0.10709129273891449,
+     "delta_norm": {
+      "gate": 0.6868748068809509,
+      "up": 0.6858195066452026,
+      "down": 0.7041146159172058
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06057686358690262,
+      "up": 0.06467097252607346,
+      "down": 0.06574679911136627
+     }
+    },
+    "107": {
+     "weight_cos": 0.9981619715690613,
+     "rel_diff": 0.05992113798856735,
+     "output_cos_gaussian": 0.9953446565195918,
+     "output_rel_diff_gaussian": 0.09769638627767563,
+     "delta_norm": {
+      "gate": 0.6778320670127869,
+      "up": 0.6704869866371155,
+      "down": 0.6969869136810303
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.05725623294711113,
+      "up": 0.06027613580226898,
+      "down": 0.06245961785316467
+     }
+    },
+    "171": {
+     "weight_cos": 0.9973317384719849,
+     "rel_diff": 0.07255765795707703,
+     "output_cos_gaussian": 0.9929235149174929,
+     "output_rel_diff_gaussian": 0.11996116489171982,
+     "delta_norm": {
+      "gate": 0.7724035978317261,
+      "up": 0.7671571373939514,
+      "down": 0.7881674766540527
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.07302872836589813,
+      "up": 0.07162792235612869,
+      "down": 0.07302349805831909
+     }
+    },
+    "235": {
+     "weight_cos": 0.9969604015350342,
+     "rel_diff": 0.07751279324293137,
+     "output_cos_gaussian": 0.9910799823701382,
+     "output_rel_diff_gaussian": 0.13489776849746704,
+     "delta_norm": {
+      "gate": 0.8281880021095276,
+      "up": 0.8195493221282959,
+      "down": 0.8602953553199768
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.07417633384466171,
+      "up": 0.07743588089942932,
+      "down": 0.08113808184862137
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.005617921706289053,
+    "post_attention_layernorm.weight": 0.005636113230139017,
+    "self_attn.k_norm.weight": 0.0034143556840717793,
+    "self_attn.q_norm.weight": 0.003379140282049775
+   }
+  },
+  "16": {
+   "router": {
+    "rel_diff": 0.03735242411494255,
+    "row_cos_min": 0.9980681638107455,
+    "row_cos_median": 0.9992893403924368,
+    "row_rel_diff_max": 0.06252462416887283,
+    "row_rel_diff_median": 0.03839032165706158,
+    "top5_rows_by_rel_diff": [
+     152,
+     180,
+     130,
+     51,
+     254
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.08385127037763596,
+    "rel_diff_up_proj": 0.06026291847229004,
+    "rel_diff_down_proj": 0.06207619979977608,
+    "output_cos_gaussian": 0.9930517297421373,
+    "output_rel_diff_gaussian": 0.1202341690659523
+   },
+   "sampled_experts": {
+    "16": {
+     "weight_cos": 0.9986379146575928,
+     "rel_diff": 0.05125931277871132,
+     "output_cos_gaussian": 0.9959299545735121,
+     "output_rel_diff_gaussian": 0.0920851081609726,
+     "delta_norm": {
+      "gate": 0.5319892168045044,
+      "up": 0.5239051580429077,
+      "down": 0.5418295860290527
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.04945312440395355,
+      "up": 0.05014830082654953,
+      "down": 0.05445920303463936
+     }
+    },
+    "80": {
+     "weight_cos": 0.9974616169929504,
+     "rel_diff": 0.07065833359956741,
+     "output_cos_gaussian": 0.9931768849492073,
+     "output_rel_diff_gaussian": 0.11842930316925049,
+     "delta_norm": {
+      "gate": 0.7558457851409912,
+      "up": 0.7472934126853943,
+      "down": 0.7786281108856201
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06904145330190659,
+      "up": 0.06984974443912506,
+      "down": 0.07312925159931183
+     }
+    },
+    "144": {
+     "weight_cos": 0.9981018304824829,
+     "rel_diff": 0.06082805246114731,
+     "output_cos_gaussian": 0.9942472269758582,
+     "output_rel_diff_gaussian": 0.10878262668848038,
+     "delta_norm": {
+      "gate": 0.6396083235740662,
+      "up": 0.6400412917137146,
+      "down": 0.6595726609230042
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.0588633194565773,
+      "up": 0.0602487213909626,
+      "down": 0.06350267678499222
+     }
+    },
+    "208": {
+     "weight_cos": 0.9979227185249329,
+     "rel_diff": 0.06373283267021179,
+     "output_cos_gaussian": 0.9937093080952764,
+     "output_rel_diff_gaussian": 0.11296693235635757,
+     "delta_norm": {
+      "gate": 0.6691523790359497,
+      "up": 0.6702272295951843,
+      "down": 0.6805109977722168
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.061951156705617905,
+      "up": 0.06401507556438446,
+      "down": 0.0653306171298027
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.0072631011717021465,
+    "linear_attn.A_log": 7.061038922984153e-05,
+    "linear_attn.conv1d.weight": 0.00822340976446867,
+    "linear_attn.dt_bias": 0.0,
+    "linear_attn.in_proj_a.weight": 0.04388637840747833,
+    "linear_attn.in_proj_b.weight": 0.054110635071992874,
+    "linear_attn.norm.weight": 0.00138621567748487,
+    "post_attention_layernorm.weight": 0.004965757019817829
+   }
+  },
+  "17": {
+   "router": {
+    "rel_diff": 0.03893133997917175,
+    "row_cos_min": 0.9967722771029228,
+    "row_cos_median": 0.9992403857273467,
+    "row_rel_diff_max": 0.08029396831989288,
+    "row_rel_diff_median": 0.03958324156701565,
+    "top5_rows_by_rel_diff": [
+     36,
+     178,
+     11,
+     103,
+     39
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.08127746731042862,
+    "rel_diff_up_proj": 0.06009961664676666,
+    "rel_diff_down_proj": 0.06229815259575844,
+    "output_cos_gaussian": 0.993123785455574,
+    "output_rel_diff_gaussian": 0.11915042996406555
+   },
+   "sampled_experts": {
+    "53": {
+     "weight_cos": 0.9981032609939575,
+     "rel_diff": 0.06080779433250427,
+     "output_cos_gaussian": 0.994423602707684,
+     "output_rel_diff_gaussian": 0.10725300014019012,
+     "delta_norm": {
+      "gate": 0.6372959613800049,
+      "up": 0.6411100029945374,
+      "down": 0.6506912112236023
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.058665890246629715,
+      "up": 0.06071866303682327,
+      "down": 0.06321236491203308
+     }
+    },
+    "117": {
+     "weight_cos": 0.9974386096000671,
+     "rel_diff": 0.07101763784885406,
+     "output_cos_gaussian": 0.992936703376472,
+     "output_rel_diff_gaussian": 0.12029910832643509,
+     "delta_norm": {
+      "gate": 0.7613076567649841,
+      "up": 0.7646554708480835,
+      "down": 0.7819356322288513
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06843835860490799,
+      "up": 0.07169244438409805,
+      "down": 0.07306291908025742
+     }
+    },
+    "181": {
+     "weight_cos": 0.9981701374053955,
+     "rel_diff": 0.05977363884449005,
+     "output_cos_gaussian": 0.9947601919993758,
+     "output_rel_diff_gaussian": 0.10379043966531754,
+     "delta_norm": {
+      "gate": 0.6628339886665344,
+      "up": 0.6586940288543701,
+      "down": 0.6698705554008484
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.05740030109882355,
+      "up": 0.06066471338272095,
+      "down": 0.061484456062316895
+     }
+    },
+    "245": {
+     "weight_cos": 0.9974595904350281,
+     "rel_diff": 0.0706489235162735,
+     "output_cos_gaussian": 0.9928947873413563,
+     "output_rel_diff_gaussian": 0.12080032378435135,
+     "delta_norm": {
+      "gate": 0.7257291674613953,
+      "up": 0.7279284000396729,
+      "down": 0.7348886132240295
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06751427799463272,
+      "up": 0.07379093766212463,
+      "down": 0.07105054706335068
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.006606730166822672,
+    "linear_attn.A_log": 0.0,
+    "linear_attn.conv1d.weight": 0.00870312750339508,
+    "linear_attn.dt_bias": 0.0,
+    "linear_attn.in_proj_a.weight": 0.043913695961236954,
+    "linear_attn.in_proj_b.weight": 0.05009724944829941,
+    "linear_attn.norm.weight": 0.001364962779916823,
+    "post_attention_layernorm.weight": 0.004355859477072954
+   }
+  },
+  "18": {
+   "router": {
+    "rel_diff": 0.04052625969052315,
+    "row_cos_min": 0.9960455737301158,
+    "row_cos_median": 0.9991937425698685,
+    "row_rel_diff_max": 0.08901622891426086,
+    "row_rel_diff_median": 0.04052203893661499,
+    "top5_rows_by_rel_diff": [
+     221,
+     34,
+     113,
+     161,
+     52
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.077276811003685,
+    "rel_diff_up_proj": 0.05742134526371956,
+    "rel_diff_down_proj": 0.055305320769548416,
+    "output_cos_gaussian": 0.9944911959549736,
+    "output_rel_diff_gaussian": 0.10702785849571228
+   },
+   "sampled_experts": {
+    "26": {
+     "weight_cos": 0.9981947541236877,
+     "rel_diff": 0.05942157655954361,
+     "output_cos_gaussian": 0.9951004888862371,
+     "output_rel_diff_gaussian": 0.10050611197948456,
+     "delta_norm": {
+      "gate": 0.6655588746070862,
+      "up": 0.6614964604377747,
+      "down": 0.6796944737434387
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.057222966104745865,
+      "up": 0.059849098324775696,
+      "down": 0.06135517731308937
+     }
+    },
+    "90": {
+     "weight_cos": 0.9965713620185852,
+     "rel_diff": 0.08237497508525848,
+     "output_cos_gaussian": 0.9898498058319092,
+     "output_rel_diff_gaussian": 0.14366531372070312,
+     "delta_norm": {
+      "gate": 0.8484444618225098,
+      "up": 0.8409723043441772,
+      "down": 0.8368495106697083
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.08503406494855881,
+      "up": 0.0819280669093132,
+      "down": 0.08031809329986572
+     }
+    },
+    "154": {
+     "weight_cos": 0.9971680641174316,
+     "rel_diff": 0.07477398961782455,
+     "output_cos_gaussian": 0.9922153577208519,
+     "output_rel_diff_gaussian": 0.12637051939964294,
+     "delta_norm": {
+      "gate": 0.7876821160316467,
+      "up": 0.7910230755805969,
+      "down": 0.8079808354377747
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.0733199194073677,
+      "up": 0.07511011511087418,
+      "down": 0.07591382414102554
+     }
+    },
+    "218": {
+     "weight_cos": 0.9981281757354736,
+     "rel_diff": 0.0605110339820385,
+     "output_cos_gaussian": 0.994795692153275,
+     "output_rel_diff_gaussian": 0.1043529137969017,
+     "delta_norm": {
+      "gate": 0.6705781817436218,
+      "up": 0.6685386300086975,
+      "down": 0.6856280565261841
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.057057082653045654,
+      "up": 0.06191091239452362,
+      "down": 0.06299258768558502
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.006426721811294556,
+    "linear_attn.A_log": 0.0,
+    "linear_attn.conv1d.weight": 0.008918332867324352,
+    "linear_attn.dt_bias": 0.0,
+    "linear_attn.in_proj_a.weight": 0.047490108758211136,
+    "linear_attn.in_proj_b.weight": 0.05491795390844345,
+    "linear_attn.norm.weight": 0.0014000642113387585,
+    "post_attention_layernorm.weight": 0.004495464265346527
+   }
+  },
+  "19": {
+   "router": {
+    "rel_diff": 0.04277353733778,
+    "row_cos_min": 0.996491356737636,
+    "row_cos_median": 0.9991245355029277,
+    "row_rel_diff_max": 0.08421989530324936,
+    "row_rel_diff_median": 0.042325785383582115,
+    "top5_rows_by_rel_diff": [
+     243,
+     177,
+     153,
+     86,
+     160
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.08310703933238983,
+    "rel_diff_up_proj": 0.060805004090070724,
+    "rel_diff_down_proj": 0.060726191848516464,
+    "output_cos_gaussian": 0.9934613711663017,
+    "output_rel_diff_gaussian": 0.11722201853990555
+   },
+   "sampled_experts": {
+    "63": {
+     "weight_cos": 0.9969573616981506,
+     "rel_diff": 0.07752857357263565,
+     "output_cos_gaussian": 0.9911655196920037,
+     "output_rel_diff_gaussian": 0.13384704291820526,
+     "delta_norm": {
+      "gate": 0.8193538188934326,
+      "up": 0.8104341626167297,
+      "down": 0.8332452178001404
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.07655958086252213,
+      "up": 0.07739412039518356,
+      "down": 0.07864618301391602
+     }
+    },
+    "127": {
+     "weight_cos": 0.9970194697380066,
+     "rel_diff": 0.07676184177398682,
+     "output_cos_gaussian": 0.9911919496953487,
+     "output_rel_diff_gaussian": 0.13399961590766907,
+     "delta_norm": {
+      "gate": 0.8498786091804504,
+      "up": 0.839592695236206,
+      "down": 0.8671449422836304
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.07486329227685928,
+      "up": 0.07667497545480728,
+      "down": 0.0788317620754242
+     }
+    },
+    "191": {
+     "weight_cos": 0.9976303577423096,
+     "rel_diff": 0.06819374859333038,
+     "output_cos_gaussian": 0.9930227706208825,
+     "output_rel_diff_gaussian": 0.11888470500707626,
+     "delta_norm": {
+      "gate": 0.7127082943916321,
+      "up": 0.698624312877655,
+      "down": 0.7250243425369263
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06706225126981735,
+      "up": 0.06732306629419327,
+      "down": 0.07024164497852325
+     }
+    },
+    "255": {
+     "weight_cos": 0.998087465763092,
+     "rel_diff": 0.061141908168792725,
+     "output_cos_gaussian": 0.9942345656454563,
+     "output_rel_diff_gaussian": 0.10938012599945068,
+     "delta_norm": {
+      "gate": 0.6414352059364319,
+      "up": 0.6481812596321106,
+      "down": 0.6546712517738342
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.05796252191066742,
+      "up": 0.06298235803842545,
+      "down": 0.0628029927611351
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.005486689507961273,
+    "post_attention_layernorm.weight": 0.005121858790516853,
+    "self_attn.k_norm.weight": 0.0026377877220511436,
+    "self_attn.q_norm.weight": 0.0025583887472748756
+   }
+  },
+  "20": {
+   "router": {
+    "rel_diff": 0.04444734752178192,
+    "row_cos_min": 0.9954053270254853,
+    "row_cos_median": 0.9990736424600444,
+    "row_rel_diff_max": 0.09592244029045105,
+    "row_rel_diff_median": 0.04335103742778301,
+    "top5_rows_by_rel_diff": [
+     138,
+     57,
+     20,
+     44,
+     246
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.08973275125026703,
+    "rel_diff_up_proj": 0.06429566442966461,
+    "rel_diff_down_proj": 0.06451590359210968,
+    "output_cos_gaussian": 0.9915440641942492,
+    "output_rel_diff_gaussian": 0.13136164844036102
+   },
+   "sampled_experts": {
+    "36": {
+     "weight_cos": 0.9974049925804138,
+     "rel_diff": 0.07148042321205139,
+     "output_cos_gaussian": 0.992656696587801,
+     "output_rel_diff_gaussian": 0.12270060181617737,
+     "delta_norm": {
+      "gate": 0.7281182408332825,
+      "up": 0.749940812587738,
+      "down": 0.7462729811668396
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.0661339983344078,
+      "up": 0.07531341165304184,
+      "down": 0.07373926788568497
+     }
+    },
+    "100": {
+     "weight_cos": 0.9973991513252258,
+     "rel_diff": 0.07158838957548141,
+     "output_cos_gaussian": 0.9926481628790498,
+     "output_rel_diff_gaussian": 0.12238071858882904,
+     "delta_norm": {
+      "gate": 0.7343698740005493,
+      "up": 0.7362884879112244,
+      "down": 0.7514712810516357
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06723643094301224,
+      "up": 0.07443813979625702,
+      "down": 0.073676697909832
+     }
+    },
+    "164": {
+     "weight_cos": 0.9968079924583435,
+     "rel_diff": 0.07949668914079666,
+     "output_cos_gaussian": 0.9907082235440612,
+     "output_rel_diff_gaussian": 0.13690681755542755,
+     "delta_norm": {
+      "gate": 0.9043706655502319,
+      "up": 0.929828941822052,
+      "down": 0.9470471143722534
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.0873309001326561,
+      "up": 0.07555277645587921,
+      "down": 0.07748734205961227
+     }
+    },
+    "228": {
+     "weight_cos": 0.9979679584503174,
+     "rel_diff": 0.06311868131160736,
+     "output_cos_gaussian": 0.9953329330310225,
+     "output_rel_diff_gaussian": 0.09841136634349823,
+     "delta_norm": {
+      "gate": 0.6614558696746826,
+      "up": 0.675471842288971,
+      "down": 0.6834539771080017
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.05629945546388626,
+      "up": 0.06786040216684341,
+      "down": 0.06688088178634644
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.00785357877612114,
+    "linear_attn.A_log": 0.00014000832743477076,
+    "linear_attn.conv1d.weight": 0.008049430325627327,
+    "linear_attn.dt_bias": 3.2152962376130745e-05,
+    "linear_attn.in_proj_a.weight": 0.04250442981719971,
+    "linear_attn.in_proj_b.weight": 0.05744567885994911,
+    "linear_attn.norm.weight": 0.0006815738161094487,
+    "post_attention_layernorm.weight": 0.005694452207535505
+   }
+  },
+  "21": {
+   "router": {
+    "rel_diff": 0.04389267414808273,
+    "row_cos_min": 0.9934390512512176,
+    "row_cos_median": 0.9991053229365087,
+    "row_rel_diff_max": 0.11438509821891785,
+    "row_rel_diff_median": 0.04248023219406605,
+    "top5_rows_by_rel_diff": [
+     9,
+     88,
+     228,
+     84,
+     115
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.08996441960334778,
+    "rel_diff_up_proj": 0.06547202169895172,
+    "rel_diff_down_proj": 0.06594172865152359,
+    "output_cos_gaussian": 0.9918057776417926,
+    "output_rel_diff_gaussian": 0.12911157310009003
+   },
+   "sampled_experts": {
+    "9": {
+     "weight_cos": 0.9957966208457947,
+     "rel_diff": 0.09135787934064865,
+     "output_cos_gaussian": 0.9874147670343518,
+     "output_rel_diff_gaussian": 0.16026091575622559,
+     "delta_norm": {
+      "gate": 1.0058958530426025,
+      "up": 1.046102523803711,
+      "down": 1.0637398958206177
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.0901743695139885,
+      "up": 0.0908057764172554,
+      "down": 0.09304507821798325
+     }
+    },
+    "73": {
+     "weight_cos": 0.9970669150352478,
+     "rel_diff": 0.07613246887922287,
+     "output_cos_gaussian": 0.9925452889874578,
+     "output_rel_diff_gaussian": 0.12380419671535492,
+     "delta_norm": {
+      "gate": 0.8290898203849792,
+      "up": 0.8132728934288025,
+      "down": 0.8335376977920532
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.07293559610843658,
+      "up": 0.07737510651350021,
+      "down": 0.07846672087907791
+     }
+    },
+    "137": {
+     "weight_cos": 0.9968225359916687,
+     "rel_diff": 0.07928408682346344,
+     "output_cos_gaussian": 0.9912112094461918,
+     "output_rel_diff_gaussian": 0.13404197990894318,
+     "delta_norm": {
+      "gate": 0.8818293213844299,
+      "up": 0.8649981021881104,
+      "down": 0.9063494801521301
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.0736091136932373,
+      "up": 0.08097005635499954,
+      "down": 0.08425270020961761
+     }
+    },
+    "201": {
+     "weight_cos": 0.9979085326194763,
+     "rel_diff": 0.06396016478538513,
+     "output_cos_gaussian": 0.9938091114163399,
+     "output_rel_diff_gaussian": 0.11238356679677963,
+     "delta_norm": {
+      "gate": 0.6473157405853271,
+      "up": 0.6470271944999695,
+      "down": 0.6667810082435608
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.061483316123485565,
+      "up": 0.0636129230260849,
+      "down": 0.06698280572891235
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.006853974424302578,
+    "linear_attn.A_log": 5.018882075091824e-05,
+    "linear_attn.conv1d.weight": 0.009180117398500443,
+    "linear_attn.dt_bias": 3.458633000263944e-05,
+    "linear_attn.in_proj_a.weight": 0.046338826417922974,
+    "linear_attn.in_proj_b.weight": 0.054289307445287704,
+    "linear_attn.norm.weight": 0.0012855258537456393,
+    "post_attention_layernorm.weight": 0.005287661217153072
+   }
+  },
+  "22": {
+   "router": {
+    "rel_diff": 0.03952181339263916,
+    "row_cos_min": 0.9936017535515844,
+    "row_cos_median": 0.9992175066938,
+    "row_rel_diff_max": 0.11295177787542343,
+    "row_rel_diff_median": 0.040139202028512955,
+    "top5_rows_by_rel_diff": [
+     101,
+     28,
+     168,
+     40,
+     86
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.09105686098337173,
+    "rel_diff_up_proj": 0.06384357810020447,
+    "rel_diff_down_proj": 0.0631256178021431,
+    "output_cos_gaussian": 0.9927606530588584,
+    "output_rel_diff_gaussian": 0.12167789041996002
+   },
+   "sampled_experts": {
+    "46": {
+     "weight_cos": 0.9970226883888245,
+     "rel_diff": 0.07663221657276154,
+     "output_cos_gaussian": 0.9915861375629902,
+     "output_rel_diff_gaussian": 0.13032495975494385,
+     "delta_norm": {
+      "gate": 0.8241056799888611,
+      "up": 0.8208771347999573,
+      "down": 0.8283867239952087
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.07237575203180313,
+      "up": 0.07936720550060272,
+      "down": 0.07877398282289505
+     }
+    },
+    "110": {
+     "weight_cos": 0.9977806210517883,
+     "rel_diff": 0.06600286811590195,
+     "output_cos_gaussian": 0.9934000838547945,
+     "output_rel_diff_gaussian": 0.11489749699831009,
+     "delta_norm": {
+      "gate": 0.7504992485046387,
+      "up": 0.7226495742797852,
+      "down": 0.7542076110839844
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06090448796749115,
+      "up": 0.06753568351268768,
+      "down": 0.07083942741155624
+     }
+    },
+    "174": {
+     "weight_cos": 0.9979105591773987,
+     "rel_diff": 0.06402987986803055,
+     "output_cos_gaussian": 0.9942738097161055,
+     "output_rel_diff_gaussian": 0.10906150937080383,
+     "delta_norm": {
+      "gate": 0.7028101086616516,
+      "up": 0.6998459100723267,
+      "down": 0.7151324152946472
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06272558867931366,
+      "up": 0.0638323500752449,
+      "down": 0.0655873715877533
+     }
+    },
+    "238": {
+     "weight_cos": 0.997875452041626,
+     "rel_diff": 0.06444939970970154,
+     "output_cos_gaussian": 0.9937109528109431,
+     "output_rel_diff_gaussian": 0.11366406083106995,
+     "delta_norm": {
+      "gate": 0.6578185558319092,
+      "up": 0.6631936430931091,
+      "down": 0.6806446313858032
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06160258501768112,
+      "up": 0.06431085616350174,
+      "down": 0.06766760349273682
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.007996367290616035,
+    "linear_attn.A_log": 0.00019442527263890952,
+    "linear_attn.conv1d.weight": 0.010085181333124638,
+    "linear_attn.dt_bias": 3.83054357371293e-05,
+    "linear_attn.in_proj_a.weight": 0.04752783477306366,
+    "linear_attn.in_proj_b.weight": 0.05159447342157364,
+    "linear_attn.norm.weight": 0.0013573681935667992,
+    "post_attention_layernorm.weight": 0.0046702055260539055
+   }
+  },
+  "23": {
+   "router": {
+    "rel_diff": 0.03986161947250366,
+    "row_cos_min": 0.995920864828443,
+    "row_cos_median": 0.9992125684698594,
+    "row_rel_diff_max": 0.09074722230434418,
+    "row_rel_diff_median": 0.04051443748176098,
+    "top5_rows_by_rel_diff": [
+     12,
+     129,
+     123,
+     137,
+     172
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.10492575168609619,
+    "rel_diff_up_proj": 0.0652269721031189,
+    "rel_diff_down_proj": 0.06812745332717896,
+    "output_cos_gaussian": 0.9908111183531294,
+    "output_rel_diff_gaussian": 0.13858965039253235
+   },
+   "sampled_experts": {
+    "19": {
+     "weight_cos": 0.9969986081123352,
+     "rel_diff": 0.07698943465948105,
+     "output_cos_gaussian": 0.9912671148777008,
+     "output_rel_diff_gaussian": 0.13342824578285217,
+     "delta_norm": {
+      "gate": 0.8434818983078003,
+      "up": 0.8390448093414307,
+      "down": 0.8577971458435059
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.07444414496421814,
+      "up": 0.07782416045665741,
+      "down": 0.0788731500506401
+     }
+    },
+    "83": {
+     "weight_cos": 0.9980199933052063,
+     "rel_diff": 0.06229085475206375,
+     "output_cos_gaussian": 0.9942364785820246,
+     "output_rel_diff_gaussian": 0.10835957527160645,
+     "delta_norm": {
+      "gate": 0.7190994024276733,
+      "up": 0.7098187208175659,
+      "down": 0.7333114743232727
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06309736520051956,
+      "up": 0.06026478856801987,
+      "down": 0.06357599049806595
+     }
+    },
+    "147": {
+     "weight_cos": 0.9971181750297546,
+     "rel_diff": 0.07538557797670364,
+     "output_cos_gaussian": 0.9915145868435502,
+     "output_rel_diff_gaussian": 0.13113729655742645,
+     "delta_norm": {
+      "gate": 0.8458009362220764,
+      "up": 0.834941565990448,
+      "down": 0.8468045592308044
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.0726543590426445,
+      "up": 0.07626359164714813,
+      "down": 0.07752867788076401
+     }
+    },
+    "211": {
+     "weight_cos": 0.9975852966308594,
+     "rel_diff": 0.0689319372177124,
+     "output_cos_gaussian": 0.9930100627243519,
+     "output_rel_diff_gaussian": 0.11887071281671524,
+     "delta_norm": {
+      "gate": 0.7930480241775513,
+      "up": 0.7773869037628174,
+      "down": 0.8107423186302185
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06788215786218643,
+      "up": 0.06740150600671768,
+      "down": 0.07156942039728165
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.0054177334532141685,
+    "post_attention_layernorm.weight": 0.0050295013934373856,
+    "self_attn.k_norm.weight": 0.002427548635751009,
+    "self_attn.q_norm.weight": 0.002488726982846856
+   }
+  },
+  "24": {
+   "router": {
+    "rel_diff": 0.04137645661830902,
+    "row_cos_min": 0.9979426645545687,
+    "row_cos_median": 0.9991494470440165,
+    "row_rel_diff_max": 0.06411363929510117,
+    "row_rel_diff_median": 0.041722988709807396,
+    "top5_rows_by_rel_diff": [
+     234,
+     134,
+     238,
+     27,
+     136
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.09342212975025177,
+    "rel_diff_up_proj": 0.06800854206085205,
+    "rel_diff_down_proj": 0.07091829180717468,
+    "output_cos_gaussian": 0.9911919358080622,
+    "output_rel_diff_gaussian": 0.13524511456489563
+   },
+   "sampled_experts": {
+    "56": {
+     "weight_cos": 0.9971055388450623,
+     "rel_diff": 0.07565943896770477,
+     "output_cos_gaussian": 0.9917793674394488,
+     "output_rel_diff_gaussian": 0.12865427136421204,
+     "delta_norm": {
+      "gate": 0.8547618985176086,
+      "up": 0.8358567953109741,
+      "down": 0.8566259145736694
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.0800590068101883,
+      "up": 0.0715671107172966,
+      "down": 0.075884610414505
+     }
+    },
+    "120": {
+     "weight_cos": 0.9973666667938232,
+     "rel_diff": 0.07194828987121582,
+     "output_cos_gaussian": 0.9922595666721463,
+     "output_rel_diff_gaussian": 0.12584149837493896,
+     "delta_norm": {
+      "gate": 0.7530517578125,
+      "up": 0.7532286047935486,
+      "down": 0.7878384590148926
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.0687941387295723,
+      "up": 0.07154080271720886,
+      "down": 0.075691819190979
+     }
+    },
+    "184": {
+     "weight_cos": 0.9979077577590942,
+     "rel_diff": 0.06397803127765656,
+     "output_cos_gaussian": 0.9938372187316418,
+     "output_rel_diff_gaussian": 0.11278682202100754,
+     "delta_norm": {
+      "gate": 0.6668505072593689,
+      "up": 0.6698354482650757,
+      "down": 0.6920039653778076
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06248599290847778,
+      "up": 0.06351041793823242,
+      "down": 0.06595838814973831
+     }
+    },
+    "248": {
+     "weight_cos": 0.9976343512535095,
+     "rel_diff": 0.06818748265504837,
+     "output_cos_gaussian": 0.9927810942754149,
+     "output_rel_diff_gaussian": 0.12147011607885361,
+     "delta_norm": {
+      "gate": 0.7928974032402039,
+      "up": 0.7617312073707581,
+      "down": 0.7798262238502502
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.07146932929754257,
+      "up": 0.06523147225379944,
+      "down": 0.06805150210857391
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.006168132182210684,
+    "linear_attn.A_log": 5.609620347968303e-05,
+    "linear_attn.conv1d.weight": 0.009433809667825699,
+    "linear_attn.dt_bias": 0.0,
+    "linear_attn.in_proj_a.weight": 0.047546062618494034,
+    "linear_attn.in_proj_b.weight": 0.05458556115627289,
+    "linear_attn.norm.weight": 0.0013966620899736881,
+    "post_attention_layernorm.weight": 0.003973430022597313
+   }
+  },
+  "25": {
+   "router": {
+    "rel_diff": 0.04392699897289276,
+    "row_cos_min": 0.9958595262080798,
+    "row_cos_median": 0.9990546380678174,
+    "row_rel_diff_max": 0.09123887121677399,
+    "row_rel_diff_median": 0.04410065896809101,
+    "top5_rows_by_rel_diff": [
+     74,
+     237,
+     91,
+     71,
+     161
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.09338544309139252,
+    "rel_diff_up_proj": 0.0663783997297287,
+    "rel_diff_down_proj": 0.06940463930368423,
+    "output_cos_gaussian": 0.9908902341385182,
+    "output_rel_diff_gaussian": 0.1377469301223755
+   },
+   "sampled_experts": {
+    "29": {
+     "weight_cos": 0.9968363046646118,
+     "rel_diff": 0.07915376871824265,
+     "output_cos_gaussian": 0.9908276526257396,
+     "output_rel_diff_gaussian": 0.13622523844242096,
+     "delta_norm": {
+      "gate": 0.8718245029449463,
+      "up": 0.85400390625,
+      "down": 0.8674003481864929
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.08198710530996323,
+      "up": 0.07677502185106277,
+      "down": 0.07886963337659836
+     }
+    },
+    "93": {
+     "weight_cos": 0.9973335862159729,
+     "rel_diff": 0.07246191054582596,
+     "output_cos_gaussian": 0.9923340165987611,
+     "output_rel_diff_gaussian": 0.12413110584020615,
+     "delta_norm": {
+      "gate": 0.8235223293304443,
+      "up": 0.8050051331520081,
+      "down": 0.8220115900039673
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.0700649544596672,
+      "up": 0.0729886144399643,
+      "down": 0.07459448277950287
+     }
+    },
+    "157": {
+     "weight_cos": 0.9968262314796448,
+     "rel_diff": 0.07922575622797012,
+     "output_cos_gaussian": 0.9909266596660018,
+     "output_rel_diff_gaussian": 0.13640479743480682,
+     "delta_norm": {
+      "gate": 0.8561569452285767,
+      "up": 0.8566450476646423,
+      "down": 0.8695765733718872
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.07802785187959671,
+      "up": 0.07921870052814484,
+      "down": 0.08046423643827438
+     }
+    },
+    "221": {
+     "weight_cos": 0.9981296062469482,
+     "rel_diff": 0.06035349890589714,
+     "output_cos_gaussian": 0.9944939063861966,
+     "output_rel_diff_gaussian": 0.10638651996850967,
+     "delta_norm": {
+      "gate": 0.629721462726593,
+      "up": 0.631829559803009,
+      "down": 0.6531946659088135
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.05781969055533409,
+      "up": 0.05984089896082878,
+      "down": 0.06361055374145508
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.006417030468583107,
+    "linear_attn.A_log": 0.0001495084579801187,
+    "linear_attn.conv1d.weight": 0.009370679035782814,
+    "linear_attn.dt_bias": 2.7261739887762815e-05,
+    "linear_attn.in_proj_a.weight": 0.046402592211961746,
+    "linear_attn.in_proj_b.weight": 0.05872466042637825,
+    "linear_attn.norm.weight": 0.0011318476172164083,
+    "post_attention_layernorm.weight": 0.004832457285374403
+   }
+  },
+  "26": {
+   "router": {
+    "rel_diff": 0.044106803834438324,
+    "row_cos_min": 0.9948148603171936,
+    "row_cos_median": 0.9990268666204125,
+    "row_rel_diff_max": 0.1025557741522789,
+    "row_rel_diff_median": 0.044749461114406586,
+    "top5_rows_by_rel_diff": [
+     224,
+     208,
+     105,
+     95,
+     68
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.09702974557876587,
+    "rel_diff_up_proj": 0.062089741230010986,
+    "rel_diff_down_proj": 0.06295173615217209,
+    "output_cos_gaussian": 0.9918440161715472,
+    "output_rel_diff_gaussian": 0.1289120316505432
+   },
+   "sampled_experts": {
+    "2": {
+     "weight_cos": 0.9978384971618652,
+     "rel_diff": 0.06514042615890503,
+     "output_cos_gaussian": 0.9939596112817526,
+     "output_rel_diff_gaussian": 0.11134596914052963,
+     "delta_norm": {
+      "gate": 0.7215422987937927,
+      "up": 0.7248704433441162,
+      "down": 0.7339044213294983
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06359383463859558,
+      "up": 0.06543933600187302,
+      "down": 0.06645189970731735
+     }
+    },
+    "66": {
+     "weight_cos": 0.9977484941482544,
+     "rel_diff": 0.06647410988807678,
+     "output_cos_gaussian": 0.9931872794404626,
+     "output_rel_diff_gaussian": 0.11762052029371262,
+     "delta_norm": {
+      "gate": 0.7130399942398071,
+      "up": 0.6905879974365234,
+      "down": 0.6883876919746399
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06505394726991653,
+      "up": 0.06826549023389816,
+      "down": 0.06633103638887405
+     }
+    },
+    "130": {
+     "weight_cos": 0.9974361062049866,
+     "rel_diff": 0.0710487961769104,
+     "output_cos_gaussian": 0.9926622752100229,
+     "output_rel_diff_gaussian": 0.122528076171875,
+     "delta_norm": {
+      "gate": 0.8066450357437134,
+      "up": 0.7963253259658813,
+      "down": 0.8094757795333862
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.0721987932920456,
+      "up": 0.06990020722150803,
+      "down": 0.07108379155397415
+     }
+    },
+    "194": {
+     "weight_cos": 0.9972296953201294,
+     "rel_diff": 0.07392580062150955,
+     "output_cos_gaussian": 0.992205748334527,
+     "output_rel_diff_gaussian": 0.12659266591072083,
+     "delta_norm": {
+      "gate": 0.8260172009468079,
+      "up": 0.8206368684768677,
+      "down": 0.8287596702575684
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.07077205181121826,
+      "up": 0.07538841664791107,
+      "down": 0.07597243785858154
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.007011106703430414,
+    "linear_attn.A_log": 8.232674008468166e-05,
+    "linear_attn.conv1d.weight": 0.009179817512631416,
+    "linear_attn.dt_bias": 0.0,
+    "linear_attn.in_proj_a.weight": 0.04683024808764458,
+    "linear_attn.in_proj_b.weight": 0.05369291082024574,
+    "linear_attn.norm.weight": 0.0013523895759135485,
+    "post_attention_layernorm.weight": 0.004355044104158878
+   }
+  },
+  "27": {
+   "router": {
+    "rel_diff": 0.04595180228352547,
+    "row_cos_min": 0.9953373217402854,
+    "row_cos_median": 0.9989626821001447,
+    "row_rel_diff_max": 0.09727395325899124,
+    "row_rel_diff_median": 0.045926498249173164,
+    "top5_rows_by_rel_diff": [
+     148,
+     85,
+     154,
+     102,
+     218
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.08734285086393356,
+    "rel_diff_up_proj": 0.06288546323776245,
+    "rel_diff_down_proj": 0.06373060494661331,
+    "output_cos_gaussian": 0.992966477965988,
+    "output_rel_diff_gaussian": 0.12111371010541916
+   },
+   "sampled_experts": {
+    "39": {
+     "weight_cos": 0.9972149133682251,
+     "rel_diff": 0.07417856156826019,
+     "output_cos_gaussian": 0.9917974499985576,
+     "output_rel_diff_gaussian": 0.1294567883014679,
+     "delta_norm": {
+      "gate": 0.8278655409812927,
+      "up": 0.7963851094245911,
+      "down": 0.8151764869689941
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.0785965844988823,
+      "up": 0.07085110247135162,
+      "down": 0.07342440634965897
+     }
+    },
+    "103": {
+     "weight_cos": 0.996825635433197,
+     "rel_diff": 0.07920785993337631,
+     "output_cos_gaussian": 0.990615040063858,
+     "output_rel_diff_gaussian": 0.13809293508529663,
+     "delta_norm": {
+      "gate": 0.8564361929893494,
+      "up": 0.8459312319755554,
+      "down": 0.8344570398330688
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.08050995320081711,
+      "up": 0.07945764809846878,
+      "down": 0.07767435163259506
+     }
+    },
+    "167": {
+     "weight_cos": 0.9978380799293518,
+     "rel_diff": 0.0650775134563446,
+     "output_cos_gaussian": 0.9935835478827357,
+     "output_rel_diff_gaussian": 0.11486026644706726,
+     "delta_norm": {
+      "gate": 0.6963455080986023,
+      "up": 0.6995640397071838,
+      "down": 0.7057693600654602
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06306233257055283,
+      "up": 0.0658569186925888,
+      "down": 0.0664374828338623
+     }
+    },
+    "231": {
+     "weight_cos": 0.9978212714195251,
+     "rel_diff": 0.06533799320459366,
+     "output_cos_gaussian": 0.993870934471488,
+     "output_rel_diff_gaussian": 0.11155173927545547,
+     "delta_norm": {
+      "gate": 0.709497332572937,
+      "up": 0.7089296579360962,
+      "down": 0.720835268497467
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06200621649622917,
+      "up": 0.0669889897108078,
+      "down": 0.06739923357963562
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.005543154198676348,
+    "post_attention_layernorm.weight": 0.00534525653347373,
+    "self_attn.k_norm.weight": 0.002576999133452773,
+    "self_attn.q_norm.weight": 0.002352901268750429
+   }
+  },
+  "28": {
+   "router": {
+    "rel_diff": 0.04676007851958275,
+    "row_cos_min": 0.9947593933886731,
+    "row_cos_median": 0.9989713101992141,
+    "row_rel_diff_max": 0.10276996344327927,
+    "row_rel_diff_median": 0.04607503488659859,
+    "top5_rows_by_rel_diff": [
+     51,
+     165,
+     130,
+     218,
+     36
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.0875496119260788,
+    "rel_diff_up_proj": 0.06428889185190201,
+    "rel_diff_down_proj": 0.06803523749113083,
+    "output_cos_gaussian": 0.9925230059484073,
+    "output_rel_diff_gaussian": 0.12467918545007706
+   },
+   "sampled_experts": {
+    "12": {
+     "weight_cos": 0.9966123104095459,
+     "rel_diff": 0.08188509941101074,
+     "output_cos_gaussian": 0.9897544030100107,
+     "output_rel_diff_gaussian": 0.1450490653514862,
+     "delta_norm": {
+      "gate": 0.9226410388946533,
+      "up": 0.9041147828102112,
+      "down": 0.9438236355781555
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.07980711758136749,
+      "up": 0.08070184290409088,
+      "down": 0.08527728915214539
+     }
+    },
+    "76": {
+     "weight_cos": 0.9981179237365723,
+     "rel_diff": 0.06065613031387329,
+     "output_cos_gaussian": 0.9945252956822515,
+     "output_rel_diff_gaussian": 0.1063283160328865,
+     "delta_norm": {
+      "gate": 0.7189834117889404,
+      "up": 0.694663941860199,
+      "down": 0.7052539587020874
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06087960675358772,
+      "up": 0.059640541672706604,
+      "down": 0.06146463379263878
+     }
+    },
+    "140": {
+     "weight_cos": 0.9980387687683105,
+     "rel_diff": 0.061944860965013504,
+     "output_cos_gaussian": 0.994195013307035,
+     "output_rel_diff_gaussian": 0.11006671190261841,
+     "delta_norm": {
+      "gate": 0.6910682916641235,
+      "up": 0.6825858950614929,
+      "down": 0.6908121705055237
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.060537081211805344,
+      "up": 0.06246691197156906,
+      "down": 0.06293672323226929
+     }
+    },
+    "204": {
+     "weight_cos": 0.9979493021965027,
+     "rel_diff": 0.06337881833314896,
+     "output_cos_gaussian": 0.9939518226310611,
+     "output_rel_diff_gaussian": 0.11181537061929703,
+     "delta_norm": {
+      "gate": 0.6811650395393372,
+      "up": 0.6908747553825378,
+      "down": 0.6945803165435791
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.05950629338622093,
+      "up": 0.06561167538166046,
+      "down": 0.06549189984798431
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.007495414465665817,
+    "linear_attn.A_log": 0.00024761221720837057,
+    "linear_attn.conv1d.weight": 0.008694825693964958,
+    "linear_attn.dt_bias": 5.79347979510203e-05,
+    "linear_attn.in_proj_a.weight": 0.047864362597465515,
+    "linear_attn.in_proj_b.weight": 0.05568299815058708,
+    "linear_attn.norm.weight": 0.0013703795848414302,
+    "post_attention_layernorm.weight": 0.005243545398116112
+   }
+  },
+  "29": {
+   "router": {
+    "rel_diff": 0.04907665029168129,
+    "row_cos_min": 0.9912860833114916,
+    "row_cos_median": 0.9989081343112693,
+    "row_rel_diff_max": 0.13220693171024323,
+    "row_rel_diff_median": 0.04702215641736984,
+    "top5_rows_by_rel_diff": [
+     103,
+     178,
+     36,
+     166,
+     148
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.0828823447227478,
+    "rel_diff_up_proj": 0.06277074664831161,
+    "rel_diff_down_proj": 0.0652613714337349,
+    "output_cos_gaussian": 0.992317927269298,
+    "output_rel_diff_gaussian": 0.1255950927734375
+   },
+   "sampled_experts": {
+    "49": {
+     "weight_cos": 0.9968400001525879,
+     "rel_diff": 0.07902804762125015,
+     "output_cos_gaussian": 0.9911975804716349,
+     "output_rel_diff_gaussian": 0.13247230648994446,
+     "delta_norm": {
+      "gate": 0.8729735612869263,
+      "up": 0.8493453860282898,
+      "down": 0.8349258899688721
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.0799114853143692,
+      "up": 0.07995643466711044,
+      "down": 0.07721451669931412
+     }
+    },
+    "113": {
+     "weight_cos": 0.9976436495780945,
+     "rel_diff": 0.06803049892187119,
+     "output_cos_gaussian": 0.9931185394525528,
+     "output_rel_diff_gaussian": 0.11791684478521347,
+     "delta_norm": {
+      "gate": 0.7581198811531067,
+      "up": 0.7611683011054993,
+      "down": 0.7683402299880981
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06546052545309067,
+      "up": 0.06929091364145279,
+      "down": 0.06953869760036469
+     }
+    },
+    "177": {
+     "weight_cos": 0.9969879984855652,
+     "rel_diff": 0.07714889198541641,
+     "output_cos_gaussian": 0.9912080876529217,
+     "output_rel_diff_gaussian": 0.13355332612991333,
+     "delta_norm": {
+      "gate": 0.8814497590065002,
+      "up": 0.8600171208381653,
+      "down": 0.8735898733139038
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.07524053752422333,
+      "up": 0.0772266536951065,
+      "down": 0.07918484508991241
+     }
+    },
+    "241": {
+     "weight_cos": 0.997040867805481,
+     "rel_diff": 0.0764252245426178,
+     "output_cos_gaussian": 0.9913813238963485,
+     "output_rel_diff_gaussian": 0.13245370984077454,
+     "delta_norm": {
+      "gate": 0.8407570123672485,
+      "up": 0.8370892405509949,
+      "down": 0.8762162923812866
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.07489974796772003,
+      "up": 0.07539702951908112,
+      "down": 0.0789654478430748
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.007116583175957203,
+    "linear_attn.A_log": 8.5070489149075e-05,
+    "linear_attn.conv1d.weight": 0.009739666245877743,
+    "linear_attn.dt_bias": 0.0,
+    "linear_attn.in_proj_a.weight": 0.0537155345082283,
+    "linear_attn.in_proj_b.weight": 0.05730266496539116,
+    "linear_attn.norm.weight": 0.0014880665112286806,
+    "post_attention_layernorm.weight": 0.005425556097179651
+   }
+  },
+  "30": {
+   "router": {
+    "rel_diff": 0.04903668537735939,
+    "row_cos_min": 0.9956648283540872,
+    "row_cos_median": 0.9988765015074753,
+    "row_rel_diff_max": 0.09301410615444183,
+    "row_rel_diff_median": 0.047868672758340836,
+    "top5_rows_by_rel_diff": [
+     244,
+     99,
+     37,
+     111,
+     88
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.07688912004232407,
+    "rel_diff_up_proj": 0.0596698522567749,
+    "rel_diff_down_proj": 0.0585288442671299,
+    "output_cos_gaussian": 0.9941011932568311,
+    "output_rel_diff_gaussian": 0.11007101833820343
+   },
+   "sampled_experts": {
+    "22": {
+     "weight_cos": 0.9972727298736572,
+     "rel_diff": 0.07336762547492981,
+     "output_cos_gaussian": 0.9923823531717062,
+     "output_rel_diff_gaussian": 0.12373066693544388,
+     "delta_norm": {
+      "gate": 0.825324535369873,
+      "up": 0.8019698262214661,
+      "down": 0.8197422027587891
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.07541049271821976,
+      "up": 0.0712871178984642,
+      "down": 0.07347075641155243
+     }
+    },
+    "86": {
+     "weight_cos": 0.9978992938995361,
+     "rel_diff": 0.06415458768606186,
+     "output_cos_gaussian": 0.9940100675448775,
+     "output_rel_diff_gaussian": 0.11028425395488739,
+     "delta_norm": {
+      "gate": 0.7158547639846802,
+      "up": 0.7064266800880432,
+      "down": 0.7230044603347778
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06087123602628708,
+      "up": 0.06550584733486176,
+      "down": 0.06652659922838211
+     }
+    },
+    "150": {
+     "weight_cos": 0.9977927803993225,
+     "rel_diff": 0.06583660840988159,
+     "output_cos_gaussian": 0.9938521180301905,
+     "output_rel_diff_gaussian": 0.11172883957624435,
+     "delta_norm": {
+      "gate": 0.7385784387588501,
+      "up": 0.7357498407363892,
+      "down": 0.7577028870582581
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06120670586824417,
+      "up": 0.06780718266963959,
+      "down": 0.06922632455825806
+     }
+    },
+    "214": {
+     "weight_cos": 0.9971015453338623,
+     "rel_diff": 0.07566864788532257,
+     "output_cos_gaussian": 0.9919659970328212,
+     "output_rel_diff_gaussian": 0.12772487103939056,
+     "delta_norm": {
+      "gate": 0.8518314957618713,
+      "up": 0.8068487644195557,
+      "down": 0.8401503562927246
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.07655709236860275,
+      "up": 0.07360653579235077,
+      "down": 0.07679105550050735
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.0077180699445307255,
+    "linear_attn.A_log": 0.0014601406874135137,
+    "linear_attn.conv1d.weight": 0.012048385106027126,
+    "linear_attn.dt_bias": 0.0,
+    "linear_attn.in_proj_a.weight": 0.055361878126859665,
+    "linear_attn.in_proj_b.weight": 0.05778787285089493,
+    "linear_attn.norm.weight": 0.0023020145017653704,
+    "post_attention_layernorm.weight": 0.005948913283646107
+   }
+  },
+  "31": {
+   "router": {
+    "rel_diff": 0.052380651235580444,
+    "row_cos_min": 0.9918796523245272,
+    "row_cos_median": 0.9987200254396833,
+    "row_rel_diff_max": 0.1271897852420807,
+    "row_rel_diff_median": 0.051150400191545486,
+    "top5_rows_by_rel_diff": [
+     243,
+     184,
+     57,
+     35,
+     162
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.07602454721927643,
+    "rel_diff_up_proj": 0.06286425143480301,
+    "rel_diff_down_proj": 0.06242116168141365,
+    "output_cos_gaussian": 0.9942961636536901,
+    "output_rel_diff_gaussian": 0.10858538746833801
+   },
+   "sampled_experts": {
+    "59": {
+     "weight_cos": 0.9965741038322449,
+     "rel_diff": 0.08246685564517975,
+     "output_cos_gaussian": 0.9902327368035913,
+     "output_rel_diff_gaussian": 0.13983254134655,
+     "delta_norm": {
+      "gate": 0.9763033986091614,
+      "up": 0.9432089924812317,
+      "down": 0.9500232338905334
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.08141081035137177,
+      "up": 0.08293052762746811,
+      "down": 0.08318193256855011
+     }
+    },
+    "123": {
+     "weight_cos": 0.9979375600814819,
+     "rel_diff": 0.06352396309375763,
+     "output_cos_gaussian": 0.9938323022797704,
+     "output_rel_diff_gaussian": 0.11258808523416519,
+     "delta_norm": {
+      "gate": 0.6864314079284668,
+      "up": 0.6843248605728149,
+      "down": 0.701241672039032
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.061964116990566254,
+      "up": 0.06383199989795685,
+      "down": 0.06483734399080276
+     }
+    },
+    "187": {
+     "weight_cos": 0.997903048992157,
+     "rel_diff": 0.0641278475522995,
+     "output_cos_gaussian": 0.9940393967553973,
+     "output_rel_diff_gaussian": 0.11065328121185303,
+     "delta_norm": {
+      "gate": 0.7483174204826355,
+      "up": 0.74001145362854,
+      "down": 0.7464191317558289
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06331677734851837,
+      "up": 0.06451845914125443,
+      "down": 0.06459546089172363
+     }
+    },
+    "251": {
+     "weight_cos": 0.9981058835983276,
+     "rel_diff": 0.06085764989256859,
+     "output_cos_gaussian": 0.995347011834383,
+     "output_rel_diff_gaussian": 0.09752267599105835,
+     "delta_norm": {
+      "gate": 0.7089032530784607,
+      "up": 0.6954469084739685,
+      "down": 0.7178731560707092
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.05720670521259308,
+      "up": 0.06237272173166275,
+      "down": 0.06358053535223007
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.007481049746274948,
+    "post_attention_layernorm.weight": 0.006459927186369896,
+    "self_attn.k_norm.weight": 0.002493341453373432,
+    "self_attn.q_norm.weight": 0.0029585123993456364
+   }
+  },
+  "32": {
+   "router": {
+    "rel_diff": 0.05189372971653938,
+    "row_cos_min": 0.992480488607961,
+    "row_cos_median": 0.99876031600953,
+    "row_rel_diff_max": 0.123771071434021,
+    "row_rel_diff_median": 0.05074981041252613,
+    "top5_rows_by_rel_diff": [
+     117,
+     66,
+     124,
+     231,
+     205
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.08105073869228363,
+    "rel_diff_up_proj": 0.06723020225763321,
+    "rel_diff_down_proj": 0.06985302269458771,
+    "output_cos_gaussian": 0.991378025726024,
+    "output_rel_diff_gaussian": 0.1327158361673355
+   },
+   "sampled_experts": {
+    "32": {
+     "weight_cos": 0.9975284337997437,
+     "rel_diff": 0.06977152824401855,
+     "output_cos_gaussian": 0.992428857833147,
+     "output_rel_diff_gaussian": 0.12416087836027145,
+     "delta_norm": {
+      "gate": 0.7879179120063782,
+      "up": 0.7687933444976807,
+      "down": 0.7792024612426758
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06902438402175903,
+      "up": 0.0701712891459465,
+      "down": 0.07017725706100464
+     }
+    },
+    "96": {
+     "weight_cos": 0.9969248175621033,
+     "rel_diff": 0.07800721377134323,
+     "output_cos_gaussian": 0.9912115503102541,
+     "output_rel_diff_gaussian": 0.1335490643978119,
+     "delta_norm": {
+      "gate": 0.8733867406845093,
+      "up": 0.8143386840820312,
+      "down": 0.8154100775718689
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.08079177141189575,
+      "up": 0.07628395408391953,
+      "down": 0.07679608464241028
+     }
+    },
+    "160": {
+     "weight_cos": 0.99784916639328,
+     "rel_diff": 0.06487980484962463,
+     "output_cos_gaussian": 0.9937479514628649,
+     "output_rel_diff_gaussian": 0.11273179203271866,
+     "delta_norm": {
+      "gate": 0.7092167139053345,
+      "up": 0.7132038474082947,
+      "down": 0.744236409664154
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06279918551445007,
+      "up": 0.06436306983232498,
+      "down": 0.06750801205635071
+     }
+    },
+    "224": {
+     "weight_cos": 0.9969052076339722,
+     "rel_diff": 0.07822941988706589,
+     "output_cos_gaussian": 0.9910440212115645,
+     "output_rel_diff_gaussian": 0.13306964933872223,
+     "delta_norm": {
+      "gate": 0.8642013072967529,
+      "up": 0.8423939943313599,
+      "down": 0.8028199672698975
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.07967253029346466,
+      "up": 0.07986938953399658,
+      "down": 0.07506934553384781
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.009527282789349556,
+    "linear_attn.A_log": 0.0018803902203217149,
+    "linear_attn.conv1d.weight": 0.012816599570214748,
+    "linear_attn.dt_bias": 3.115665094810538e-05,
+    "linear_attn.in_proj_a.weight": 0.06590675562620163,
+    "linear_attn.in_proj_b.weight": 0.06070993095636368,
+    "linear_attn.norm.weight": 0.0019191810861229897,
+    "post_attention_layernorm.weight": 0.0062437583692371845
+   }
+  },
+  "33": {
+   "router": {
+    "rel_diff": 0.051689211279153824,
+    "row_cos_min": 0.9943456556714205,
+    "row_cos_median": 0.998756661524594,
+    "row_rel_diff_max": 0.10653340071439743,
+    "row_rel_diff_median": 0.050353068858385086,
+    "top5_rows_by_rel_diff": [
+     137,
+     108,
+     90,
+     192,
+     9
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.06933005154132843,
+    "rel_diff_up_proj": 0.06355422735214233,
+    "rel_diff_down_proj": 0.06522910296916962,
+    "output_cos_gaussian": 0.9940629136159111,
+    "output_rel_diff_gaussian": 0.11017060279846191
+   },
+   "sampled_experts": {
+    "5": {
+     "weight_cos": 0.9971717000007629,
+     "rel_diff": 0.07470811903476715,
+     "output_cos_gaussian": 0.992405503988266,
+     "output_rel_diff_gaussian": 0.12081000953912735,
+     "delta_norm": {
+      "gate": 0.8718916773796082,
+      "up": 0.8281993269920349,
+      "down": 0.8153795003890991
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.07843948900699615,
+      "up": 0.07442908734083176,
+      "down": 0.07129384577274323
+     }
+    },
+    "69": {
+     "weight_cos": 0.9980975389480591,
+     "rel_diff": 0.06105467677116394,
+     "output_cos_gaussian": 0.9944839933887124,
+     "output_rel_diff_gaussian": 0.10700009763240814,
+     "delta_norm": {
+      "gate": 0.7230417132377625,
+      "up": 0.7075099349021912,
+      "down": 0.718316376209259
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.061700593680143356,
+      "up": 0.06033942848443985,
+      "down": 0.061129260808229446
+     }
+    },
+    "133": {
+     "weight_cos": 0.9974803328514099,
+     "rel_diff": 0.0704093873500824,
+     "output_cos_gaussian": 0.992792995646596,
+     "output_rel_diff_gaussian": 0.12029900401830673,
+     "delta_norm": {
+      "gate": 0.8252878785133362,
+      "up": 0.8127855658531189,
+      "down": 0.7969437837600708
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.07031596451997757,
+      "up": 0.07295512408018112,
+      "down": 0.06812603026628494
+     }
+    },
+    "197": {
+     "weight_cos": 0.9981288313865662,
+     "rel_diff": 0.060409702360630035,
+     "output_cos_gaussian": 0.994311984628439,
+     "output_rel_diff_gaussian": 0.10805483162403107,
+     "delta_norm": {
+      "gate": 0.6729425191879272,
+      "up": 0.6749650239944458,
+      "down": 0.6929486393928528
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.05393456667661667,
+      "up": 0.06454043090343475,
+      "down": 0.06450390815734863
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.008248372934758663,
+    "linear_attn.A_log": 0.00018507102504372597,
+    "linear_attn.conv1d.weight": 0.009441842325031757,
+    "linear_attn.dt_bias": 9.384156874148175e-05,
+    "linear_attn.in_proj_a.weight": 0.04925508052110672,
+    "linear_attn.in_proj_b.weight": 0.05477515235543251,
+    "linear_attn.norm.weight": 0.0018011509673669934,
+    "post_attention_layernorm.weight": 0.0057939765974879265
+   }
+  },
+  "34": {
+   "router": {
+    "rel_diff": 0.05090872198343277,
+    "row_cos_min": 0.9927880588566657,
+    "row_cos_median": 0.9987573056264148,
+    "row_rel_diff_max": 0.11993846297264099,
+    "row_rel_diff_median": 0.05022896081209183,
+    "top5_rows_by_rel_diff": [
+     108,
+     202,
+     60,
+     20,
+     204
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.07368387281894684,
+    "rel_diff_up_proj": 0.060464415699243546,
+    "rel_diff_down_proj": 0.05880626663565636,
+    "output_cos_gaussian": 0.9952683550065281,
+    "output_rel_diff_gaussian": 0.09894578158855438
+   },
+   "sampled_experts": {
+    "42": {
+     "weight_cos": 0.9978331327438354,
+     "rel_diff": 0.06515517830848694,
+     "output_cos_gaussian": 0.9936824021860957,
+     "output_rel_diff_gaussian": 0.1137976348400116,
+     "delta_norm": {
+      "gate": 0.7527433037757874,
+      "up": 0.7304767370223999,
+      "down": 0.728751540184021
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06570510566234589,
+      "up": 0.06613403558731079,
+      "down": 0.06367873400449753
+     }
+    },
+    "106": {
+     "weight_cos": 0.9972914457321167,
+     "rel_diff": 0.07305602729320526,
+     "output_cos_gaussian": 0.9921655701473355,
+     "output_rel_diff_gaussian": 0.12563127279281616,
+     "delta_norm": {
+      "gate": 0.819819450378418,
+      "up": 0.8162803649902344,
+      "down": 0.8294972777366638
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.07184930890798569,
+      "up": 0.07355796545743942,
+      "down": 0.07380601763725281
+     }
+    },
+    "170": {
+     "weight_cos": 0.9977115988731384,
+     "rel_diff": 0.0670502781867981,
+     "output_cos_gaussian": 0.9934182977303863,
+     "output_rel_diff_gaussian": 0.11607587337493896,
+     "delta_norm": {
+      "gate": 0.769062876701355,
+      "up": 0.7497720122337341,
+      "down": 0.7713921070098877
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06401560455560684,
+      "up": 0.06821084022521973,
+      "down": 0.06933949887752533
+     }
+    },
+    "234": {
+     "weight_cos": 0.9982656240463257,
+     "rel_diff": 0.0580776110291481,
+     "output_cos_gaussian": 0.9949089558795094,
+     "output_rel_diff_gaussian": 0.10245794802904129,
+     "delta_norm": {
+      "gate": 0.647083044052124,
+      "up": 0.6452875137329102,
+      "down": 0.6774300336837769
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.056199539452791214,
+      "up": 0.05731361731886864,
+      "down": 0.06077418103814125
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.00808998104184866,
+    "linear_attn.A_log": 0.0003991238190792501,
+    "linear_attn.conv1d.weight": 0.010255193337798119,
+    "linear_attn.dt_bias": 1.6436089936178178e-05,
+    "linear_attn.in_proj_a.weight": 0.0487087182700634,
+    "linear_attn.in_proj_b.weight": 0.05621185153722763,
+    "linear_attn.norm.weight": 0.0015503116883337498,
+    "post_attention_layernorm.weight": 0.006084841676056385
+   }
+  },
+  "35": {
+   "router": {
+    "rel_diff": 0.052676908671855927,
+    "row_cos_min": 0.993929466456154,
+    "row_cos_median": 0.9986837733036467,
+    "row_rel_diff_max": 0.11027421057224274,
+    "row_rel_diff_median": 0.05187300033867359,
+    "top5_rows_by_rel_diff": [
+     183,
+     112,
+     21,
+     128,
+     64
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.06465007364749908,
+    "rel_diff_up_proj": 0.06583976000547409,
+    "rel_diff_down_proj": 0.06303495168685913,
+    "output_cos_gaussian": 0.9944670576000214,
+    "output_rel_diff_gaussian": 0.10789985954761505
+   },
+   "sampled_experts": {
+    "15": {
+     "weight_cos": 0.9981557130813599,
+     "rel_diff": 0.06000847741961479,
+     "output_cos_gaussian": 0.9944282788783312,
+     "output_rel_diff_gaussian": 0.10697197914123535,
+     "delta_norm": {
+      "gate": 0.6721295118331909,
+      "up": 0.6637399792671204,
+      "down": 0.6819363236427307
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.0585441067814827,
+      "up": 0.060167450457811356,
+      "down": 0.06139436364173889
+     }
+    },
+    "79": {
+     "weight_cos": 0.9972711205482483,
+     "rel_diff": 0.07342201471328735,
+     "output_cos_gaussian": 0.9912803415209055,
+     "output_rel_diff_gaussian": 0.13439372181892395,
+     "delta_norm": {
+      "gate": 0.8893280625343323,
+      "up": 0.8608026504516602,
+      "down": 0.8872567415237427
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06615026295185089,
+      "up": 0.07735174149274826,
+      "down": 0.0791841521859169
+     }
+    },
+    "143": {
+     "weight_cos": 0.9976799488067627,
+     "rel_diff": 0.06750693172216415,
+     "output_cos_gaussian": 0.9929798068478703,
+     "output_rel_diff_gaussian": 0.11890542507171631,
+     "delta_norm": {
+      "gate": 0.7719342708587646,
+      "up": 0.7657730579376221,
+      "down": 0.7994160056114197
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06377241760492325,
+      "up": 0.068600133061409,
+      "down": 0.0705227255821228
+     }
+    },
+    "207": {
+     "weight_cos": 0.9984968900680542,
+     "rel_diff": 0.05407215654850006,
+     "output_cos_gaussian": 0.9956999309360981,
+     "output_rel_diff_gaussian": 0.09481177479028702,
+     "delta_norm": {
+      "gate": 0.7131685018539429,
+      "up": 0.6824634671211243,
+      "down": 0.6850433945655823
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.052689049392938614,
+      "up": 0.05493095517158508,
+      "down": 0.05482577532529831
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.007632598280906677,
+    "post_attention_layernorm.weight": 0.005464283283799887,
+    "self_attn.k_norm.weight": 0.0029415686149150133,
+    "self_attn.q_norm.weight": 0.0033885440789163113
+   }
+  },
+  "36": {
+   "router": {
+    "rel_diff": 0.05332446098327637,
+    "row_cos_min": 0.9942354918501906,
+    "row_cos_median": 0.998695393654421,
+    "row_rel_diff_max": 0.10795050114393234,
+    "row_rel_diff_median": 0.051672663539648056,
+    "top5_rows_by_rel_diff": [
+     68,
+     166,
+     93,
+     75,
+     81
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.06076943874359131,
+    "rel_diff_up_proj": 0.07016583532094955,
+    "rel_diff_down_proj": 0.07186909765005112,
+    "output_cos_gaussian": 0.9934390770480769,
+    "output_rel_diff_gaussian": 0.11790714412927628
+   },
+   "sampled_experts": {
+    "52": {
+     "weight_cos": 0.9984642863273621,
+     "rel_diff": 0.05469802767038345,
+     "output_cos_gaussian": 0.99554193764925,
+     "output_rel_diff_gaussian": 0.09627354890108109,
+     "delta_norm": {
+      "gate": 0.7154474854469299,
+      "up": 0.6998414397239685,
+      "down": 0.7122005820274353
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.053708288818597794,
+      "up": 0.05498930811882019,
+      "down": 0.055473048239946365
+     }
+    },
+    "116": {
+     "weight_cos": 0.99800044298172,
+     "rel_diff": 0.06260313093662262,
+     "output_cos_gaussian": 0.9941383432596922,
+     "output_rel_diff_gaussian": 0.1099996268749237,
+     "delta_norm": {
+      "gate": 0.7366242408752441,
+      "up": 0.7175354957580566,
+      "down": 0.7353087067604065
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06329686939716339,
+      "up": 0.0625060424208641,
+      "down": 0.062031086534261703
+     }
+    },
+    "180": {
+     "weight_cos": 0.9971890449523926,
+     "rel_diff": 0.07450523972511292,
+     "output_cos_gaussian": 0.9919852875173092,
+     "output_rel_diff_gaussian": 0.1271575689315796,
+     "delta_norm": {
+      "gate": 0.8879318237304688,
+      "up": 0.8550794720649719,
+      "down": 0.859613299369812
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.07498257607221603,
+      "up": 0.07449032366275787,
+      "down": 0.07403627783060074
+     }
+    },
+    "244": {
+     "weight_cos": 0.9978468418121338,
+     "rel_diff": 0.06503423303365707,
+     "output_cos_gaussian": 0.9936303803697228,
+     "output_rel_diff_gaussian": 0.1152048408985138,
+     "delta_norm": {
+      "gate": 0.7745362520217896,
+      "up": 0.747221827507019,
+      "down": 0.778038501739502
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06207544729113579,
+      "up": 0.06685726344585419,
+      "down": 0.066634401679039
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.006381592247635126,
+    "linear_attn.A_log": 0.00034430745290592313,
+    "linear_attn.conv1d.weight": 0.008386600762605667,
+    "linear_attn.dt_bias": 0.0,
+    "linear_attn.in_proj_a.weight": 0.04798763617873192,
+    "linear_attn.in_proj_b.weight": 0.06299114972352982,
+    "linear_attn.norm.weight": 0.0016103923553600907,
+    "post_attention_layernorm.weight": 0.00510322954505682
+   }
+  },
+  "37": {
+   "router": {
+    "rel_diff": 0.056359026581048965,
+    "row_cos_min": 0.9888038684901542,
+    "row_cos_median": 0.9985825708627301,
+    "row_rel_diff_max": 0.1492491215467453,
+    "row_rel_diff_median": 0.05351628363132477,
+    "top5_rows_by_rel_diff": [
+     175,
+     8,
+     115,
+     165,
+     218
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.05562666803598404,
+    "rel_diff_up_proj": 0.06800192594528198,
+    "rel_diff_down_proj": 0.06959820538759232,
+    "output_cos_gaussian": 0.9954483238231776,
+    "output_rel_diff_gaussian": 0.0992775708436966
+   },
+   "sampled_experts": {
+    "25": {
+     "weight_cos": 0.9980965256690979,
+     "rel_diff": 0.060977689921855927,
+     "output_cos_gaussian": 0.9941432625055313,
+     "output_rel_diff_gaussian": 0.10978356003761292,
+     "delta_norm": {
+      "gate": 0.7106978297233582,
+      "up": 0.6942541003227234,
+      "down": 0.67893385887146
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.061525821685791016,
+      "up": 0.06295175105333328,
+      "down": 0.058580365031957626
+     }
+    },
+    "89": {
+     "weight_cos": 0.9974647760391235,
+     "rel_diff": 0.07062259316444397,
+     "output_cos_gaussian": 0.9924679649993777,
+     "output_rel_diff_gaussian": 0.12340933084487915,
+     "delta_norm": {
+      "gate": 0.8435323238372803,
+      "up": 0.8213440179824829,
+      "down": 0.8406153917312622
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06865062564611435,
+      "up": 0.07098602503538132,
+      "down": 0.07242979109287262
+     }
+    },
+    "153": {
+     "weight_cos": 0.9969168901443481,
+     "rel_diff": 0.07798416167497635,
+     "output_cos_gaussian": 0.9913216875866055,
+     "output_rel_diff_gaussian": 0.13242705166339874,
+     "delta_norm": {
+      "gate": 0.9084284901618958,
+      "up": 0.8902443051338196,
+      "down": 0.8984658718109131
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.080576092004776,
+      "up": 0.07631427049636841,
+      "down": 0.07718576490879059
+     }
+    },
+    "217": {
+     "weight_cos": 0.9975175261497498,
+     "rel_diff": 0.06989801675081253,
+     "output_cos_gaussian": 0.9930894449353218,
+     "output_rel_diff_gaussian": 0.11822997033596039,
+     "delta_norm": {
+      "gate": 0.8618664145469666,
+      "up": 0.8356686234474182,
+      "down": 0.8436692357063293
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.0678655356168747,
+      "up": 0.07118882983922958,
+      "down": 0.07091867923736572
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.006890803575515747,
+    "linear_attn.A_log": 0.0004022388893645257,
+    "linear_attn.conv1d.weight": 0.008540654554963112,
+    "linear_attn.dt_bias": 6.490675878012553e-05,
+    "linear_attn.in_proj_a.weight": 0.045055195689201355,
+    "linear_attn.in_proj_b.weight": 0.05817936360836029,
+    "linear_attn.norm.weight": 0.001200606464408338,
+    "post_attention_layernorm.weight": 0.00520232692360878
+   }
+  },
+  "38": {
+   "router": {
+    "rel_diff": 0.057214364409446716,
+    "row_cos_min": 0.9936803760067124,
+    "row_cos_median": 0.9984517281557379,
+    "row_rel_diff_max": 0.11310051381587982,
+    "row_rel_diff_median": 0.05563122592866421,
+    "top5_rows_by_rel_diff": [
+     106,
+     58,
+     254,
+     209,
+     47
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.057476770132780075,
+    "rel_diff_up_proj": 0.06064561754465103,
+    "rel_diff_down_proj": 0.062093060463666916,
+    "output_cos_gaussian": 0.9953786185804768,
+    "output_rel_diff_gaussian": 0.0986298993229866
+   },
+   "sampled_experts": {
+    "62": {
+     "weight_cos": 0.998428463935852,
+     "rel_diff": 0.05521067604422569,
+     "output_cos_gaussian": 0.9954740041866899,
+     "output_rel_diff_gaussian": 0.09660781174898148,
+     "delta_norm": {
+      "gate": 0.6661311388015747,
+      "up": 0.6571377515792847,
+      "down": 0.6567743420600891
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.054683756083250046,
+      "up": 0.05564546585083008,
+      "down": 0.055343471467494965
+     }
+    },
+    "126": {
+     "weight_cos": 0.9979811906814575,
+     "rel_diff": 0.06289339065551758,
+     "output_cos_gaussian": 0.9943253453820944,
+     "output_rel_diff_gaussian": 0.10838358849287033,
+     "delta_norm": {
+      "gate": 0.7425469756126404,
+      "up": 0.720966100692749,
+      "down": 0.7281898260116577
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06420370191335678,
+      "up": 0.06251289695501328,
+      "down": 0.06198139861226082
+     }
+    },
+    "190": {
+     "weight_cos": 0.9978634715080261,
+     "rel_diff": 0.06471593677997589,
+     "output_cos_gaussian": 0.9939904902130365,
+     "output_rel_diff_gaussian": 0.10986404120922089,
+     "delta_norm": {
+      "gate": 0.8212765455245972,
+      "up": 0.7963383793830872,
+      "down": 0.7726926803588867
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06416092813014984,
+      "up": 0.06674671918153763,
+      "down": 0.0633472353219986
+     }
+    },
+    "254": {
+     "weight_cos": 0.9978423714637756,
+     "rel_diff": 0.06512148678302765,
+     "output_cos_gaussian": 0.9942467836663127,
+     "output_rel_diff_gaussian": 0.1069849506020546,
+     "delta_norm": {
+      "gate": 0.8219565749168396,
+      "up": 0.8379329442977905,
+      "down": 0.8642719388008118
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.0603768527507782,
+      "up": 0.06695647537708282,
+      "down": 0.06854025274515152
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.007271917536854744,
+    "linear_attn.A_log": 0.0003633426094893366,
+    "linear_attn.conv1d.weight": 0.009551667608320713,
+    "linear_attn.dt_bias": 0.0,
+    "linear_attn.in_proj_a.weight": 0.047882016748189926,
+    "linear_attn.in_proj_b.weight": 0.054168473929166794,
+    "linear_attn.norm.weight": 0.0015699261566624045,
+    "post_attention_layernorm.weight": 0.00549302576109767
+   }
+  },
+  "39": {
+   "router": {
+    "rel_diff": 0.04812072217464447,
+    "row_cos_min": 0.994805124184981,
+    "row_cos_median": 0.9988707512479038,
+    "row_rel_diff_max": 0.10195126384496689,
+    "row_rel_diff_median": 0.04776224493980408,
+    "top5_rows_by_rel_diff": [
+     239,
+     22,
+     235,
+     120,
+     39
+    ]
+   },
+   "shared_expert": {
+    "rel_diff_gate_proj": 0.04858631640672684,
+    "rel_diff_up_proj": 0.05032803863286972,
+    "rel_diff_down_proj": 0.054324764758348465,
+    "output_cos_gaussian": 0.9957152858262927,
+    "output_rel_diff_gaussian": 0.09449812769889832
+   },
+   "sampled_experts": {
+    "35": {
+     "weight_cos": 0.99836266040802,
+     "rel_diff": 0.05638287216424942,
+     "output_cos_gaussian": 0.9954446209594607,
+     "output_rel_diff_gaussian": 0.09652471542358398,
+     "delta_norm": {
+      "gate": 0.8007684350013733,
+      "up": 0.7654627561569214,
+      "down": 0.6980671882629395
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.05370950698852539,
+      "up": 0.059904832392930984,
+      "down": 0.056311629712581635
+     }
+    },
+    "99": {
+     "weight_cos": 0.9978048801422119,
+     "rel_diff": 0.06558294594287872,
+     "output_cos_gaussian": 0.9935692911967635,
+     "output_rel_diff_gaussian": 0.11412383615970612,
+     "delta_norm": {
+      "gate": 0.8119468092918396,
+      "up": 0.7816082239151001,
+      "down": 0.7314885854721069
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.06729443371295929,
+      "up": 0.06612889468669891,
+      "down": 0.06309987604618073
+     }
+    },
+    "163": {
+     "weight_cos": 0.9986275434494019,
+     "rel_diff": 0.051499493420124054,
+     "output_cos_gaussian": 0.9961624257266521,
+     "output_rel_diff_gaussian": 0.08957649767398834,
+     "delta_norm": {
+      "gate": 0.704555094242096,
+      "up": 0.6569907069206238,
+      "down": 0.610321581363678
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.051492027938365936,
+      "up": 0.0528036430478096,
+      "down": 0.050125207751989365
+     }
+    },
+    "227": {
+     "weight_cos": 0.9985976815223694,
+     "rel_diff": 0.05213494971394539,
+     "output_cos_gaussian": 0.9956833496689796,
+     "output_rel_diff_gaussian": 0.09488514810800552,
+     "delta_norm": {
+      "gate": 0.6561000347137451,
+      "up": 0.6265203952789307,
+      "down": 0.6075963377952576
+     },
+     "rel_diff_per_matrix": {
+      "gate": 0.0499165914952755,
+      "up": 0.05343896895647049,
+      "down": 0.05363674461841583
+     }
+    }
+   },
+   "small_tensors_rel_diff": {
+    "input_layernorm.weight": 0.0062278141267597675,
+    "post_attention_layernorm.weight": 0.005212032236158848,
+    "self_attn.k_norm.weight": 0.005078314337879419,
+    "self_attn.q_norm.weight": 0.005206804722547531
+   }
+  }
+ },
+ "bytes_read": 2640751104,
+ "seconds": 1111.5,
+ "network_MBps": 2.4,
+ "not_measured": {
+  "real_activation_outputs": "no capture of real hidden states exists (T0-d not authorised)",
+  "routing_usage": "needs routing captures of both models on the same text (T0-d)",
+  "functional_relevance": "weight or output differences are not evidence of a transferable capability; only DEV measurements of variants can show that"
+ }
+}
