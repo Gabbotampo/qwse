@@ -1,7 +1,8 @@
 # Phase 4 — AgentWorld expert transplant into Qwen3.6-35B-A3B: technical proposal
 
-Status: **proposal, 2026-11-15. Nothing in it has been run.** Every step that downloads, produces a variant or
-runs a long evaluation waits for the owner's explicit authorisation (marked **[auth]**).
+Status: **proposal of 2026-11-15, revised the same day after the owner's review (§8 lists the decisions).** Only
+T0-a, the new DEV suite agent-dev-24-v1 and T0-c are authorised. T0-b, T0-d, T1, T2 and T3 are **not** authorised.
+The research direction is approved conceptually. No variant may be built.
 
 ## 0. Goal, as redefined by the owner (2026-11-15)
 
@@ -262,7 +263,7 @@ For every variant that passes the screen:
 
 1. Authorise T0-a, the base baseline on the frozen DEV suites (about 8 h, no downloads, no variants).
 2. Keep agent-dev at 4 × 4 = 16 episodes, or enlarge it now: for example 8 more repositories written and frozen
-   before T0-a, 12 × 2 = 24 episodes. That costs about 2 h more per full DEV run and roughly halves the noise.
+   before T0-a, 12 × 2 = 24 episodes. That costs about 2 h more per full DEV run and reduces the standard error by at most 18 % (corrected in §8).
 3. Authorise T0-b: download of one third-party AgentWorld-abliterated Q4_K_M (21.17 GB; I propose iamhsouna,
    then verify it against the BF16 slices) and its admission run. Alternative: convert the official BF16 ourselves
    (69 GB of downloads plus temporary space).
@@ -270,3 +271,60 @@ For every variant that passes the screen:
 5. Authorise T0-c (network reads only) and T0-d (two overnight routing captures).
 
 T1 onwards produces model variants and is asked separately, with the T0 results in hand.
+
+## 8. Owner's decisions of 2026-11-15 (they override the sections above where they differ)
+
+1. **Frozen plan unchanged.**
+   - No existing checkpoint or variant is modified.
+   - No variant is built.
+   - No model is downloaded in this phase.
+   - No running queue is interrupted, and no heavy job overlaps a running benchmark.
+2. **DEV suite: agent-dev-24-v1** (12 repositories × 2 seeds = 24 episodes; PHASE4_AGENT_DEV24.md) replaces the
+   4 × 4 = 16 plan of §3.2. agent-dev-v1 stays unchanged.
+   - Target: `ceil(1.3 × baseline_successes)` on the same 24 episodes. If it exceeds 24, a +30 % is not measurable
+     with this suite.
+   - Correction to §3.2 and §7: 24 episodes do **not** halve the noise. The standard error shrinks by at most
+     √(16/24) ≈ 0.82, and the two seeds of a repository are correlated.
+3. **T0-a authorised:** baseline on the DEV suites, after agent-dev-24-v1 is frozen and after the queues already
+   running have finished. Unit `qwse-p4t0a`, script `scripts/run_p4_t0a_baseline.sh`, measurements by
+   `scripts/t0a_measure.py`.
+4. **T0-b not authorised.**
+   - Third-party abliterated files are never a source for expert deltas.
+   - Any download must first be presented with: exact URL and provenance, licences, available hashes, real
+     sizes, temporary space, download and verification plan, and impact on RAM, disk and network.
+5. **T0-c authorised, read-only:** network reads only, at most 3 GB of temporary data, nothing stored but the
+   report.
+6. **T0-d not authorised yet.** It needs the T0-a report first: RAM and GTT, capture overhead, data size, time,
+   stability, and conflicts with the queues.
+7. **Methodology approved as a research direction only.**
+   - Formula: `W' = W_base + λ × (W_AgentWorld_official − W_Qwen3.6_official)`, λ ∈ {0.5, 1.0}.
+   - Tensors: `ffn_gate_exps`, `ffn_up_exps`, `ffn_down_exps`.
+   - Never touched: attention, DeltaNet, embeddings, tokenizer.
+   - Router: the original as control, the interpolated router as a separate variant, HARC only on a measured
+     routing problem.
+   - The shared expert only as a separate variant, never implicitly.
+   - Expert selection as in §2.3, score and thresholds fixed before any benchmark result.
+   - The best experts before REAP are not assumed to stay the best after REAP.
+   - **Quantisation.**
+     - No interpolation on Q4 values.
+     - Deltas from the official BF16 weights.
+     - Only the needed tensors are rebuilt, and re-quantised with llama.cpp's own code and settings.
+     - Unchanged tensors keep their bytes. Hashes, mapping and GGUF integrity are verified.
+     - **The λ = 0 control must be identical to the original.** If rebuilding and re-quantising alters the model at
+       λ = 0, the comparison is invalid and must be fixed before any experiment.
+     - Consequence for §2.5: W_base is the dequantised base expert, and re-quantisation runs only on experts with
+       λ ≠ 0. The λ = 0 run must produce a byte-identical GGUF, checked by sha256. A separate "re-quantise only"
+       control, λ = 0 forced through the quantiser, measures the quantiser's own effect.
+8. **REAP orders, owner's labels:** **A = transplant → REAP**, with the REAP scores recomputed on the transplanted
+   model; **B = REAP → transplant**. These replace the labels of §2.6. No REAP operation is authorised now.
+9. **Future criteria.**
+   - DEV agent-dev-24-v1 and held-out agent-v1, each 24 episodes, target `ceil(1.3 × baseline)` on both, one final
+     held-out confirmation.
+   - Protected: coding, reasoning, thinking, Italian and English, Chinese by the frozen criteria, refusals, tool-call
+     format, 32k context, held-out composite not below the base.
+   - **Simulation leakage**: the model must not invent terminal or tool output, must wait for real tool results,
+     and must keep executed and hypothesised actions apart.
+   - **Speed**: decode at 32k at least the base's, prefill and decode reported separately, no speed claim without
+     repeatable measurements.
+10. **After T0-a, agent-dev-24-v1 and T0-c: stop and report.** No other activity before a new explicit
+    authorisation.
