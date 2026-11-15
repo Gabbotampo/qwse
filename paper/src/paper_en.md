@@ -685,6 +685,7 @@ coding-v1 thinking (2 seeds, /32), coding-v2 (greedy + 2 seeds, /96) and agent-v
 | E16 (Nemotron, not distributed) | 22 | 57 | 8 | **87** | +13 % |
 | E17 λ = 0.15 (DeepSeek, MIT) | 21 | 56 | 5 | 82 | +6 % |
 | Qwen3.5-9B abliterated (Apache-2.0) | 22 | 51 | 13 | 86 | +12 % |
+| **Qwen3.6-35B-A3B abliterated (Apache-2.0)** | 30 | 85 | 18 | **133** | **+73 %** |
 
 Table: Held-out composite. The owner's goal for a distributable model is at least +30 %, i.e. 1.3 × 77 = 100.1: 101 or more, since scores are integers.
 
@@ -693,9 +694,7 @@ permissively licensed base, which is what the next experiments measure (Qwen3.5-
 abliterated, same harnesses).
 
 Qwen3.5-9B (llama.cpp, same quantisation class Q4_K_M) scores 86: it solves 13 of 24 agentic episodes against 2 for
-the original, but is 4 below it on coding-v2, so it stays at +12 %, under the goal. Qwen3.6-35B-A3B runs on Janas
-(experts streamed from the SSD; decode 7.0–7.6 tokens/s, prefill about 42 tokens/s, the iGPU options within 5 %);
-its composite is still running and is reported when complete.
+the original, but is 4 below it on coding-v2, so it stays at +12 %, under the goal. Qwen3.6-35B-A3B runs on Janas (experts streamed from the SSD; decode 7.0–7.6 tokens/s, prefill about 42 tokens/s, the iGPU options within 5 %). It scores **133/152, +73 %**: 30/32 on coding-v1 with thinking, 85/96 on coding-v2 and 18/24 agentic episodes (8 and 10 over the two seeds), with 113/123 on held-out HumanEval. It meets the distributable +30 % goal on its own, so by the rule fixed before the composite, Phase 4 continues on this base (strategy C). The goal of Phase 4 then becomes capability beyond this base; since 1.3 × 133 exceeds 152, it is measured on agentic tasks, where the base's 18/24 leaves room only up to a perfect 24/24 on agent-v1, which is why a larger DEV suite was frozen first.
 
 ![Perplexity change relative to the original model.](build/figs/fig7_e17_perplexity.pdf){width=100%}
 

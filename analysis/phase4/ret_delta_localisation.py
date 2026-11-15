@@ -43,7 +43,8 @@ DONORS = {"collinzrj": "collinzrj__qwen3.6-35b-a3b-stage2-grpo", "sherry": "vale
 P = "model.language_model."
 EXP_LAYERS = list(range(0, 40, 2))
 ATTN_LAYERS, DN_LAYERS = [3, 19, 39], [0, 18, 38]
-ROWS = np.sort(np.random.default_rng(0).choice(248320, 256, replace=False))
+ROWS = np.sort(np.random.default_rng(0).choice(248080, 256, replace=False))   # rows present in every model
+# (Sherry has 248 080 embedding rows, the reference 248 320: found on the first run, 2026-11-15)
 UNITS = {"routed_experts": 40 * 256, "shared_expert": 40, "router": 40, "full_attention": 10, "deltanet_proj": 30,
          "embed_rows": 248320, "lm_head_rows": 248320}
 
@@ -129,9 +130,13 @@ def main() -> int:
                     lora["sherry"][f"{L}.{mod}"] = {"BA_fro": float(np.linalg.norm(B @ A)),
                                                     "BA_fro_over_W": float(np.linalg.norm(B @ A) / np.linalg.norm(base))}
         print(f"layer {L:2d} read {used(ref, don) / 1e9:.2f} GB", flush=True)
+    vocab = {k: rd.refs[f"{P}embed_tokens.weight"].shape[0] for k, rd in don.items()}
     for name, key in (("embed_rows", f"{P}embed_tokens.weight"), ("lm_head_rows", "lm_head.weight")):
-        rows = np.stack([ref.rows(key, int(i))[0] for i in ROWS])
-        add(name, key, rows, lambda rd: np.stack([rd.rows(key, int(i))[0] for i in ROWS]))
+        try:
+            rows = np.stack([ref.rows(key, int(i))[0] for i in ROWS])
+            add(name, key, rows, lambda rd: np.stack([rd.rows(key, int(i))[0] for i in ROWS]))
+        except Exception as exc:  # noqa: BLE001 - reported, the layer results are kept
+            print(f"{name}: {exc}", flush=True)
     for tok in ("lm_head.token_adapter.trainable_tokens_delta",
                 "model.language_model.embed_tokens.token_adapter.trainable_tokens_delta"):
         k = "base_model.model." + tok
@@ -140,7 +145,9 @@ def main() -> int:
                                    "fro": float(np.linalg.norm(don["sherry"].tensor(k).astype(np.float64)))}
     rep = {"date": time.strftime("%F %T"), "kind": "statistical weight-difference analysis (not functional evidence)",
            "evidence_level": "P (sampled real tensors)", "reference": REF, "donors": DONORS,
-           "bytes_read": used(ref, don), "seconds": round(time.time() - t0, 1), "sample": {
+           "bytes_read": used(ref, don), "seconds": round(time.time() - t0, 1),
+           "embedding_rows_per_model": {"reference": ref.refs[f"{P}embed_tokens.weight"].shape[0], **vocab},
+           "sample": {
                "expert_layers": EXP_LAYERS, "attention_layers": ATTN_LAYERS, "deltanet_layers": DN_LAYERS,
                "embedding_rows": len(ROWS)}, "donor": {}}
     for k in DONORS:

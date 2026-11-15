@@ -5,6 +5,8 @@ const OPS = {
   ne: (a, b) => a !== b,
   gt: (a, b) => a > b,
   lt: (a, b) => a < b,
+  in: (a, b) => b.includes(a),
+  between: (a, b) => a >= b[0] && a <= b[1],
 };
 
 function matches(row, query) {

@@ -10,7 +10,10 @@ function parse(text) {
     if (!m) throw new Error(`bad clause: ${clause}`);
     const [, field, op, raw] = m;
     if (!OPS[op]) throw new Error(`unknown operator ${op}`);
-    query[field] = { ...(query[field] || {}), [op]: coerce(raw.trim()) };
+    const val = (op === 'in' || op === 'between')
+      ? raw.trim().split(',').map(s => coerce(s))
+      : coerce(raw.trim());
+    query[field] = { ...(query[field] || {}), [op]: val };
   }
   return query;
 }
