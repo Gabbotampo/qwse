@@ -72,6 +72,7 @@ def expert_rows(reader, name, e):
 
 
 def main() -> int:
+    experts_only = "--experts-only" in sys.argv   # second pass (2026-11-15): the first pass skipped this family
     OUT.mkdir(parents=True, exist_ok=True)
     ref, don = readers()
     fam = {k: {} for k in DONORS}
@@ -80,8 +81,9 @@ def main() -> int:
     t0 = time.time()
 
     def add(family, key, r, getter):
+        base_name = key.split("[")[0]   # "...experts.gate_up_proj[17]" -> the tensor that holds expert 17
         for k, rd in don.items():
-            if key not in rd.refs:
+            if base_name not in rd.refs:
                 continue
             fam[k].setdefault(family, []).append({"tensor": key, **stats(r, getter(rd))})
 
@@ -93,6 +95,15 @@ def main() -> int:
         p = f"{P}layers.{L}."
         guard(3 * (1 << 20))
         name = p + "mlp.gate.weight"
+        if experts_only:
+            if L in EXP_LAYERS:
+                guard(3 * 2 * 6_300_000)
+                for e in ((37 * L) % 256, (37 * L + 128) % 256):
+                    for t in ("gate_up_proj", "down_proj"):
+                        name = p + f"mlp.experts.{t}"
+                        add("routed_experts", f"{name}[{e}]", expert_rows(ref, name, e), lambda rd: expert_rows(rd, name, e))
+            print(f"layer {L:2d} read {used(ref, don) / 1e9:.2f} GB", flush=True)
+            continue
         add("router", name, ref.tensor(name), lambda rd: rd.tensor(name))
         for n, refv in ref.refs.items():
             if n.startswith(p) and (refv.end - refv.start) <= 256 * 1024 and "mlp.gate.weight" not in n:
@@ -131,7 +142,7 @@ def main() -> int:
                                                     "BA_fro_over_W": float(np.linalg.norm(B @ A) / np.linalg.norm(base))}
         print(f"layer {L:2d} read {used(ref, don) / 1e9:.2f} GB", flush=True)
     vocab = {k: rd.refs[f"{P}embed_tokens.weight"].shape[0] for k, rd in don.items()}
-    for name, key in (("embed_rows", f"{P}embed_tokens.weight"), ("lm_head_rows", "lm_head.weight")):
+    for name, key in (() if experts_only else (("embed_rows", f"{P}embed_tokens.weight"), ("lm_head_rows", "lm_head.weight"))):
         try:
             rows = np.stack([ref.rows(key, int(i))[0] for i in ROWS])
             add(name, key, rows, lambda rd: np.stack([rd.rows(key, int(i))[0] for i in ROWS]))
@@ -168,7 +179,7 @@ def main() -> int:
                            "small_tensors_rel_median": {n: float(np.median(v)) for n, v in sorted(small[k].items())},
                            "note": "families not sampled (norms are in small_tensors) carry little mass"}
     rep["donor"]["sherry"]["lora"] = lora["sherry"]
-    (OUT / "report.json").write_text(json.dumps(rep, indent=1, default=str))
+    (OUT / ("report_experts.json" if experts_only else "report.json")).write_text(json.dumps(rep, indent=1, default=str))
     print("bytes", rep["bytes_read"], "seconds", rep["seconds"])
     return 0
 

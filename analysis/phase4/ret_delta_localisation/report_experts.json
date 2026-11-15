@@ -1,0 +1,100 @@
+{
+ "date": "2026-11-15 14:28:30",
+ "kind": "statistical weight-difference analysis (not functional evidence)",
+ "evidence_level": "P (sampled real tensors)",
+ "reference": "Qwen__Qwen3.6-35B-A3B",
+ "donors": {
+  "collinzrj": "collinzrj__qwen3.6-35b-a3b-stage2-grpo",
+  "sherry": "valendra__sherry-35b-a3b-0.1-preview"
+ },
+ "bytes_read": 755023872,
+ "seconds": 214.5,
+ "embedding_rows_per_model": {
+  "reference": 248320,
+  "collinzrj": 248320,
+  "sherry": 248080
+ },
+ "sample": {
+  "expert_layers": [
+   0,
+   2,
+   4,
+   6,
+   8,
+   10,
+   12,
+   14,
+   16,
+   18,
+   20,
+   22,
+   24,
+   26,
+   28,
+   30,
+   32,
+   34,
+   36,
+   38
+  ],
+  "attention_layers": [
+   3,
+   19,
+   39
+  ],
+  "deltanet_layers": [
+   0,
+   18,
+   38
+  ],
+  "embedding_rows": 256
+ },
+ "donor": {
+  "collinzrj": {
+   "families": {
+    "routed_experts": {
+     "n": 80,
+     "rel_median": 0.030007956954259667,
+     "rel_max": 0.06057762593746074,
+     "cos_min": 0.9981702327305162,
+     "identical": 0,
+     "mean_delta_sq_per_unit": 0.14772091550457506,
+     "share_of_delta_sq_est": 1.0
+    }
+   },
+   "small_tensors_rel_median": {},
+   "note": "families not sampled (norms are in small_tensors) carry little mass"
+  },
+  "sherry": {
+   "families": {
+    "routed_experts": {
+     "n": 80,
+     "rel_median": 0.0,
+     "rel_max": 0.0,
+     "cos_min": 0.9999999999999998,
+     "identical": 80,
+     "mean_delta_sq_per_unit": 0.0,
+     "share_of_delta_sq_est": 0.0
+    }
+   },
+   "small_tensors_rel_median": {},
+   "note": "families not sampled (norms are in small_tensors) carry little mass",
+   "lora": {
+    "lm_head.token_adapter.trainable_tokens_delta": {
+     "shape": [
+      3,
+      2048
+     ],
+     "fro": 0.6766037979050393
+    },
+    "model.language_model.embed_tokens.token_adapter.trainable_tokens_delta": {
+     "shape": [
+      3,
+      2048
+     ],
+     "fro": 0.333868546423886
+    }
+   }
+  }
+ }
+}

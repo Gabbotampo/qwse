@@ -341,3 +341,52 @@ Minimal sequence (Phase 5):
   - **Sherry has no adapter on the routed experts.** If its expert tensors equal Qwen3.6's (15c), it offers nothing
     to an expert-only transfer. Its reasoning changes would then be in the shared expert, the attention and the new
     tokens: components this proposal does not modify.
+
+### 15c. Delta localisation (read-only, 2026-11-15) — STATISTICAL, NOT FUNCTIONAL
+
+`analysis/phase4/ret_delta_localisation.py`, reports in `analysis/phase4/ret_delta_localisation/`.
+- 2.98 GB read by byte range over two passes, each under the 3 GB cap; nothing stored but the reports.
+- The first pass skipped the routed experts because of a bug (an existence check on the indexed name). The second
+  pass measured them; shares are recomputed over all families.
+- The sample is fixed in the script header:
+  - routers in all 40 layers;
+  - 2 routed experts in each even layer;
+  - shared experts in the even layers;
+  - full attention in layers 3, 19 and 39;
+  - DeltaNet projections in layers 0, 18 and 38;
+  - every small tensor;
+  - 256 embedding and output rows.
+
+| family | collinzrj: relative Δ (median / max) | collinzrj: est. share of ‖Δ‖² | Sherry: relative Δ | Sherry: share |
+|---|---|---:|---|---:|
+| routed experts (80 sampled tensors) | 0.030 / 0.061, cos ≥ 0.998 | 0.87 | **0 (identical in 80/80)** | 0 |
+| DeltaNet projections | 0.031 / 0.047 | 0.09 | 0 (identical) | 0 |
+| shared expert | 0.067 / 0.107 | 0.02 | 0.047 / 0.076 | 0.40 |
+| full attention q/k/v/o | 0.031 / 0.036 | 0.02 | 0.023 / 0.033 | 0.60 |
+| routers (40), norms, DeltaNet small tensors, embedding and output rows | identical | 0 | identical (plus 3 new token rows; vocabulary 248 080 rows instead of 248 320) | — |
+
+**What this shows [V, statistical]:**
+- **collinzrj is a fine-tune of the exact reference weights.** Every untrained tensor is bit-identical, and the
+  trained ones keep cosine ≥ 0.998.
+  - Its routed experts did change. Their relative change (3 %) is about the same as attention's and DeltaNet's.
+  - The large share of ‖Δ‖² in the experts reflects mostly their parameter count (33 of 35 B), not a
+    concentration of the change.
+  - The shared expert changed most per parameter (6.7 %).
+- **Sherry's routed experts are unchanged** (bit-identical in every sampled tensor), and so are DeltaNet and the
+  routers.
+  - An unchanged tensor cannot carry Sherry's behaviour, so **an expert-only transfer from Sherry cannot transfer
+    anything**. Its changes are in the shared expert, the full-attention projections and three new effort tokens.
+  - Sherry is excluded from RET by structure, whatever its benchmark claims.
+  - Its stored attention and shared-expert weights already differ from the reference while unmerged LoRA factors
+    are also present. Whether the factors are already merged into them is not determined; it does not matter for
+    the exclusion.
+
+**What this does NOT show:** that collinzrj's reasoning or efficiency gain lies in its routed experts. Weight
+differences of 3 % appear in every trained family. Only a functional test can tell which component produces the
+behaviour: a variant on reason-dev-v1, against the base and against a control. Also:
+- **Quantisation:** collinzrj's expert delta (3 %) is smaller than the base's Q4_K quantisation error (≈ 7 %), so
+  T0-c2 (do deltas survive Q4_K?) is even more decisive for this donor than for AgentWorld.
+- **Consequence for the plan:**
+  - collinzrj remains the only examined reasoning donor with a non-zero routed-expert delta and verified lineage;
+  - Sherry is excluded;
+  - the other candidates (UniMath, Fx-Phys, empero, Esper3.1) are not localised yet.
