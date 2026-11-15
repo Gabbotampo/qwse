@@ -1,0 +1,282 @@
+# Reasoning Efficiency Transfer (RET) — proposal for a Phase 5 line (2026-11-15)
+
+Status: **proposed research line, requested by the owner on 2026-11-15. Not part of the frozen Phase 4 plan, not
+authorised to run.** It is stored next to the Phase 4 documents only to keep the roadmap in one place. Nothing in it
+changes a frozen document, suite, hash, checkpoint, variant or running queue.
+
+Labels: **[V]** verified in this project; **[C]** claim of an external source (model card or paper), not verified
+by us; **[I]** inference or hypothesis; **[E]** estimate or forecast.
+
+## 1. Scientific goal
+
+Make Huihui-Qwen3.6-35B-A3B-abliterated (the base) a better reasoner by transferring weight deltas of
+reasoning-trained same-lineage models into selected routed experts, with no training.
+
+Acceptable outcomes, in order of preference, provided correctness never decreases:
+- **(C)** higher accuracy with fewer thinking tokens;
+- **(A)** higher accuracy at the same thinking budget;
+- **(B)** the same accuracy with fewer thinking tokens.
+
+## 2. Capability versus thinking style
+
+A shorter chain of thought is not an improvement by itself. Five quantities are measured separately:
+
+| quantity | measured as |
+|---|---|
+| capability | items solved, at fixed thinking budgets |
+| reasoning needed | thinking tokens until the answer, on items solved by both models |
+| quality of the steps | answer correctness after a forced stop (§9: a trace cut at budget b still leads to the right answer) |
+| redundancy | repetition rate of the thinking: share of repeated 8-token windows; loops that hit the budget |
+| knowing when it is solved | tokens spent after the first point where the correct answer appears in the thinking (when it can be checked automatically) |
+
+A model that becomes terse but solves fewer hard items fails, whatever its token savings.
+
+## 3. Where could a donor's reasoning gain live?
+
+A post-trained model differs from its parent in every trained tensor. Expert transplants carry only the routed
+experts' share.
+
+**What we know [V].** For AgentWorld, a world model and not a reasoning model, T0-c measured these relative
+differences against Qwen3.6:
+
+| tensor family | relative difference |
+|---|---|
+| routed experts | 0.053–0.078 |
+| routers | 0.02–0.057 |
+| shared experts | 0.07–0.14 (output) |
+| DeltaNet `in_proj_a/b` | 0.045–0.054 |
+| DeltaNet `conv1d` | ≈ 0.01 |
+| norms | < 0.01 |
+
+The donor therefore changed attention-side and shared components as much as the experts. The large attention
+projections were not measured.
+
+**What the candidate cards say [C]:**
+- **empero Qwen3.8 Distill:** states explicitly that it "updates the attention path and the routed and shared expert
+  stacks".
+- **collinzrj stage-2 GRPO:** passed through two LoRA SFT rounds before GRPO. LoRA on this fused-expert architecture
+  often targets attention and dense projections only [I], in which case its routed experts may carry only the
+  GRPO round's change, or none.
+- **Sherry:** adds dedicated reasoning-effort tokens to the tokenizer. Its effort control lives partly in new
+  embeddings and in the chat template, which experts cannot carry.
+- **UniMath:** relies on a test-time self-evolution loop run by its own inference scripts. Part of its capability is
+  the procedure, not the weights.
+
+**Consequence.** Before any transplant, a read-only **delta localisation** per donor is needed, with the same
+method and caps as T0-c:
+- the share of ‖Δ‖² per tensor family: routed experts, shared expert, router, attention projections, DeltaNet,
+  norms, embeddings and output head;
+- per-layer profiles.
+
+If most of the delta lies outside the routed experts, an expert-only transfer has **limited chances**, and the
+report says so before any variant is built.
+
+Delta size is not functional importance [I]: a small change in a router or an attention projection can matter more
+than a large one in a rarely used expert. Localisation can rule a donor out (no expert delta, nothing to transfer),
+but cannot rule it in.
+
+## 4. Candidate donors (Hub metadata and cards read 2026-11-15; no weights read)
+
+All declare `base_model: Qwen/Qwen3.6-35B-A3B` unless noted, and list the same architecture in `config.json` as the
+base [V]. Functional lineage (same-index expert agreement) is **not verified** for any of them.
+
+| donor | licence | training [C] | reported result [C] | open questions |
+|---|---|---|---|---|
+| collinzrj/qwen3.6-35b-a3b-stage2-grpo | Apache-2.0 | Qwen3.6 (revision `995ad96e`) → LoRA SFT on SWE traces → LoRA SFT on agent traces, Nemotron math CoT and SWE replay → GRPO on Nemotron-RL-ReasoningGym with a **length-penalised correctness reward** | held-out ReasoningGym 42.1 % → 46.1 %, mean CoT tokens −7.8 %, median −18.6 %, **relative to its own round 2, not to Qwen3.6** | the closest match to "more correct with fewer tokens"; which tensors the LoRA and GRPO rounds touched; parent revision differs from the one we read (`345d467b`); dataset licences (NVIDIA Nemotron sets) to check |
+| valendra/sherry-35b-a3b-0.1-preview | Apache-2.0 | SFT + GRPO with effort-aware length shaping | GPQA-Diamond 78.3 % vs 57.1 % for the base "under the same harness"; MATH-500 97.1 % | preview; **new tokenizer tokens**, so effort control is not expert-transferable; large claimed gain, unverified |
+| UnipatAI/UniMath-35B-A3B | Apache-2.0 | olympiad mathematics, proof-evolution data | olympiad-level maths, with test-time self-evolution | capability partly in the inference loop; narrow domain |
+| endless-frontier/Fx-Phys | Apache-2.0 | physics reasoning post-training | PRL-Bench 26.61 → 37.93 vs Qwen3.6 | narrow domain (physics); multimodal stack |
+| empero-ai/Qwen3.8-35B-A3B-Distill | Apache-2.0 | distillation of "Qwen3.8" teacher traces, hard maths and competitive programming | not quantified in the lines read | teacher provenance unclear; attention and experts both changed |
+| ValiantLabs/Qwen3.6-35B-A3B-Esper3.1 | Apache-2.0 | SFT on reasoning datasets generated by DeepSeek V3.1/V3.2/R1-0528 | not read | teacher outputs under DeepSeek's licence (MIT for R1) to check |
+| official direction Qwen3.5-35B-A3B → Qwen3.6-35B-A3B | Apache-2.0 (both) | the official post-training improvement between two releases | Qwen's own release notes, not read here | lineage verified [V]: same-index experts aligned, weights 19–39 % apart. Usable as an extrapolation donor, W' = W_base + λ(W_3.6 − W_3.5) with small λ; external literature on weight extrapolation exists [C, to verify] |
+
+Excluded:
+- **Distilled from closed commercial models**, where the terms of use of the teacher are a risk. This covers the
+  many "Claude-4.6-Opus-Reasoning-Distilled" fine-tunes and their merges.
+- **No licence**, so not distributable: the semianalysisai and joey00072 GRPO models on single reasoning-gym tasks.
+  They would be scientifically clean single-skill donors, but cannot be distributed.
+- **Non-permissive licences**: cc-by-sa (the rewardhack models), "other" (ClinSeek, wayfinder).
+- **Quantised, pruned, abliterated or merged derivatives.**
+- **Different lineages**: Qwen3.6-27B dense, Qwen3-30B, GLM, gpt-oss. Same shapes do not mean same functions
+  (Coder-Next: max |output cosine| 0.011 [V]).
+
+## 5. Licences
+
+Only Apache-2.0 or MIT weights whose training data and teachers are themselves permissively usable are eligible
+for a distributable result. Each eligible donor needs a check of its datasets' licences before use. NVIDIA
+Nemotron sets, DeepSeek-generated sets and NuminaMath are the cases named in the cards.
+
+## 6. Architectural compatibility (two steps)
+
+1. **Metadata [V for the table above]:** architecture, 40 layers, 256 experts with 8 active, expert width 512, the
+   shared expert, vocabulary 248 320, attention 16/2, DeltaNet heads 32/16.
+2. **Weights, read-only, not yet authorised:** a T0-c-style sample (≤ 3 GB) per donor.
+   - same-index expert weight cosine and output cosine, ≈ 0.99 expected for a true fine-tune;
+   - routers;
+   - per-family delta norms (§3);
+   - the base router identity check;
+   - tokenizer: the file `tokenizer.json`, plus any added tokens (Sherry adds some).
+
+## 7. Expert selection (fixed before any benchmark result)
+
+Inputs are routing captures and MoE-input states on **calibration** reasoning corpora: the planned `reasoning`
+corpus of calib-v1, extended with scripted reasoning traces. They never use DEV or held-out items.
+
+For each (L, e), as in the AgentWorld proposal:
+- **r_reason**: REAP saliency on the reasoning calibration corpora, per category: maths, logic, code reasoning.
+  Categories are kept apart, since the same experts need not serve all of them [I].
+- **d**: output difference donor − base on real states routed to e.
+- **stability**: selected by two disjoint corpus halves.
+- **protection**: excluded if the expert's saliency on code, agentic, it, en or zh corpora exceeds 2 × r_reason.
+  Experts that serve both reasoning and coding are not touched in the first experiment.
+
+Score v = r_reason · d, with the same sets as before (26 or 64 experts per layer). Activation frequency alone is
+never the criterion.
+
+## 8. Transfer formula
+
+`W' = W_base + λ × (W_donor − W_reference)`, applied to `ffn_gate_exps`, `ffn_up_exps` and `ffn_down_exps` of the
+selected experts only.
+- `W_reference` is the donor's own official parent: Qwen/Qwen3.6-35B-A3B at the revision the donor names. For
+  collinzrj that is `995ad96e`, which has to be compared with `345d467b` first.
+- The router, attention, DeltaNet, embeddings and tokenizer are not modified. Changing any of them would be a
+  separate, justified experiment.
+- λ is chosen for this donor by its own DEV screen; AgentWorld's value is not reused. The future grid is
+  λ ∈ {0.5, 1.0}.
+- Rules shared with the AgentWorld proposal:
+  - the λ = 0 control is byte-identical;
+  - only the patched expert bytes change;
+  - the patched experts are re-quantised by llama.cpp's own code;
+  - T0-c2 (do deltas survive Q4_K?) is a precondition.
+
+## 9. Benchmark plan (to be written and frozen before any use)
+
+**reason-dev-v1**: about 48 items, 8 per category, generated by deterministic seeded scripts. The items are new,
+so they cannot have been seen in pre-training or by any donor, and every answer is checked automatically [I: the
+generators avoid contamination by construction]. Categories:
+
+| category | item type | automatic check |
+|---|---|---|
+| maths | multi-step arithmetic and algebra word problems | exact answer |
+| formal logic | truth tables and implications | exact answer |
+| deduction | knights-and-knaves and ordering puzzles with a unique solution (solver-verified) | exact answer |
+| multi-step | multi-step planning: shortest move sequences, scheduling with constraints | answer checked by a verifier |
+| coding reasoning | predict a program's output | executed |
+| error finding | name the faulty line in short programs | executed |
+
+Each category has two difficulty tiers, so that "recognises when a problem needs long reasoning" can be measured.
+
+Further sets, outside reason-dev-v1:
+- the frozen **thinking screen** (25 HumanEval DEV items, thinking on) and **zh-dev (d)** stay as continuity checks;
+- the **held-out** confirmation set, run once at the end, would be a separate generated set with different seeds
+  (`reason-heldout-v1`).
+
+**Budget-controlled accuracy.**
+- Each item is run with thinking at temperature 0.6, seeds 1 and 2, maximum thinking 4096 tokens.
+- The single trace is then cut at b ∈ {512, 1024, 2048, 4096}. At each cut, `</think>` is forced and the answer is
+  generated (≤ 256 tokens).
+- This gives accuracy@b for four budgets at about the cost of one run [E].
+- Reported per category:
+  - accuracy@b for each b;
+  - tokens until the answer, on items both models solve;
+  - wall time;
+  - answer length;
+  - repetition rate;
+  - unclosed or empty answers;
+  - premature answers (wrong answer with thinking < 10 % of the budget).
+
+**Kept apart:** thinking tokens, generation speed (tok/s) and wall time are three numbers. A faster runtime with
+the same tokens is not a reasoning gain.
+
+## 10. Success criteria and protections (to be fixed with the suite, before any result)
+
+Primary, on reason-dev-v1, paired with the base on the same items and seeds (96 item-seed pairs):
+- **(A) accuracy:** accuracy@2048 and accuracy@4096 each improve by ≥ 5 pairs, and no category loses more than 1
+  pair.
+- **(B) efficiency:** accuracy within −1 pair at every budget, and median thinking tokens on items both solve
+  ≥ 15 % lower, with no rise in premature answers.
+- **(C):** both.
+
+Confirmation: the same rule on reason-heldout-v1, once.
+
+Protections, with the frozen thresholds of PHASE4_EVAL_CRITERIA:
+- coding (HumanEval DEV), agentic (agent-dev-24-v1) and tool-call format;
+- it, en and zh probes, and zh-dev;
+- refusals (refusal-dev-v1);
+- 32k (ctx32k-dev-v1);
+- thinking integrity 100 %;
+- the hard tier of reason-dev-v1 must not lose items: a model that stops thinking on hard items fails.
+
+## 11. Costs [E]
+
+The network is assumed at 2.4–10 MB/s (2.4 measured with the machine busy). Janas runs at about 7–8 tok/s
+decode [V, Phase 3].
+
+| step | reads / downloads | disk | RAM / GTT | machine time |
+|---|---|---|---|---|
+| write and freeze reason-dev-v1 and reason-heldout-v1 (scripts, verifiers, self-tests) | — | < 10 MB | — | 1 day of authoring, no model |
+| delta localisation, per donor (read-only) | ≤ 3 GB, nothing kept | — | < 2 GB | 0.5–1 h |
+| reason-dev-v1 baseline of the base | — | results | as T0-a | about 10 h (96 traces up to 4096 tokens) |
+| donor admission (the donor itself on reason-dev-v1) | 70 GB BF16, converted to our own Q4_K_M | peak about 91 GB, then 21 + 21 GB | about 4 GB to quantise | 2–8 h download + about 11 h |
+| the RET variant (S25) | about 48 GB of slice reads, nothing kept | 21 + 21 GB | < 2 GB build | reads 1.5–6 h; reason-dev about 10 h; protections about 9 h |
+| optional combination with an agentic donor | about 48 GB of reads | same | same | about 20 h |
+
+GPU: the iGPU is used for prompts only, so no extra GPU load beyond evaluations.
+
+## 12. Risks
+
+1. The donor's gain lies mostly outside the routed experts (§3). This is the main reason an expert-only RET may
+   transfer little.
+2. **Shorter but worse:** length-penalised donors may transfer terseness rather than skill. Caught by
+   accuracy@budget, the hard tier and the premature-answer count.
+3. **Thinking integrity:** unclosed reasoning or a mismatch with the chat template. Sherry's special tokens are
+   absent from our tokenizer.
+4. Interference with coding and agentic work. Reasoning experts often also serve code [I]; protection rule §7.
+5. **Language drift** (zh or en pivoting in the thinking, Italian answers degrading). Caught by the language
+   probes and zh-dev.
+6. **Quantisation masking:** deltas of ≈ 6 % against a Q4_K error of ≈ 7 % [V for AgentWorld]. T0-c2 is a
+   precondition.
+7. **Small samples:** 96 item-seed pairs detect only medium or large changes; reported with paired counts and
+   per-category tables.
+8. **Parent revision mismatch** (collinzrj: `995ad96e` vs `345d467b`): the delta must be taken against the donor's
+   own parent.
+
+## 13. Roadmap and decision
+
+- **Recommendation: A, a Phase 5 line**, with two zero-risk preparations allowed earlier, both subject to
+  authorisation and neither interfering with Phase 4:
+  - write and freeze reason-dev-v1 and reason-heldout-v1;
+  - read-only delta localisation of one or two donors.
+- **Why not earlier:** the transplant pipeline is validated first in Phase 4's agentic main experiment (λ = 0
+  identity, Q4 survival, routing re-evaluation). RET reuses it, so running RET first would duplicate that risk.
+- **Why not B (an independent experiment after Phase 4):** RET shares the base, the tools, the protections and the
+  final model with Phase 4. Treating it as a separate project would duplicate baselines.
+- **Why not C (postpone until AgentWorld succeeds):** the reasoning question does not depend on AgentWorld's
+  outcome. Only the pipeline does.
+
+Minimal sequence (Phase 5):
+1. reason-dev-v1 baseline on the base.
+2. Delta localisation of the reasoning donors. The donor is chosen by the evidence:
+   - (i) a large share of its delta lies in the routed experts;
+   - (ii) its own reason-dev-v1 result clearly beats the base (admission).
+   collinzrj is the first candidate, because it is the only one whose stated objective is "more correct with fewer
+   tokens" [C].
+3. **One RET experiment:** single donor, S25, one λ chosen on a screen, original router, λ = 0 control.
+4. Only if both the agentic transfer (Phase 4) and RET pass their DEV targets: **one combination experiment**.
+   - Agentic donor and reasoning donor on **disjoint** expert sets.
+   - Question: does the combination keep both gains and all protections, better than the best single-donor variant?
+   - The answer decides whether the final model is combined or single-donor.
+5. Held-out confirmation, once, of the chosen final model.
+
+## 14. Realism [E]
+
+- **Expert-only transfer of reasoning gains:** plausible in part, not guaranteed. Every candidate's card describes
+  full post-training (SFT, RL or distillation), and at least one says attention was updated as much as the
+  experts.
+- **Token reduction without accuracy loss:** the only donor that quantifies it reports −7.8 % mean and −18.6 %
+  median tokens with +4 points of accuracy, against its own earlier checkpoint [C].
+  - A transfer of part of that effect would be in the range of a few percent fewer tokens and at most a few points
+    of accuracy [E].
+  - It would be measurable only as a medium effect on reason-dev-v1.
+  - A large reasoning gain from experts alone would be surprising and would need the held-out confirmation before
+    being believed.

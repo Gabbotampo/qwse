@@ -678,10 +678,465 @@
         "finish": 1
       },
       "unknown_tools": 0
+    },
+    {
+      "id": "py_circular_import",
+      "category": "dependencies",
+      "passed": true,
+      "grade": {
+        "passed": true,
+        "returncode": 0,
+        "seconds": 0.33,
+        "output": "----------------------------------------------------------------------\nRan 4 tests in 0.218s\n\nOK\n"
+      },
+      "reason": "finish",
+      "turns": 11,
+      "turn_log": [
+        {
+          "turn": 0,
+          "gen_tokens": 99,
+          "calls": [
+            "list_files"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 702,
+          "stopped": "eos"
+        },
+        {
+          "turn": 1,
+          "gen_tokens": 122,
+          "calls": [
+            "read_file",
+            "read_file",
+            "read_file",
+            "read_file",
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 761,
+          "stopped": "eos"
+        },
+        {
+          "turn": 2,
+          "gen_tokens": 28,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1336,
+          "stopped": "eos"
+        },
+        {
+          "turn": 3,
+          "gen_tokens": 235,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1817,
+          "stopped": "eos"
+        },
+        {
+          "turn": 4,
+          "gen_tokens": 28,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2075,
+          "stopped": "eos"
+        },
+        {
+          "turn": 5,
+          "gen_tokens": 125,
+          "calls": [
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2555,
+          "stopped": "eos"
+        },
+        {
+          "turn": 6,
+          "gen_tokens": 179,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2761,
+          "stopped": "eos"
+        },
+        {
+          "turn": 7,
+          "gen_tokens": 28,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2963,
+          "stopped": "eos"
+        },
+        {
+          "turn": 8,
+          "gen_tokens": 145,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 3027,
+          "stopped": "eos"
+        },
+        {
+          "turn": 9,
+          "gen_tokens": 50,
+          "calls": [
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 3249,
+          "stopped": "eos"
+        },
+        {
+          "turn": 10,
+          "gen_tokens": 192,
+          "calls": [
+            "finish"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 3381,
+          "stopped": "eos"
+        }
+      ],
+      "gen_tokens": 1231,
+      "gen_s": 191.1,
+      "prompt_s": 359.7,
+      "wall_s": 552.9,
+      "gen_tok_s": 6.441,
+      "files_changed": [
+        "shop/models.py"
+      ],
+      "files_outside_solution": [],
+      "tests_modified": [],
+      "diff_lines": 3,
+      "recovered_after_failing_run": true,
+      "writes": 2,
+      "failed_edits": 0,
+      "runs": 4,
+      "invalid_calls": 0,
+      "tool_calls": {
+        "list_files": 1,
+        "read_file": 7,
+        "run": 4,
+        "edit_file": 2,
+        "finish": 1
+      },
+      "unknown_tools": 0
+    },
+    {
+      "id": "py_api_change_callers",
+      "category": "failing tests",
+      "passed": true,
+      "grade": {
+        "passed": true,
+        "returncode": 0,
+        "seconds": 0.08,
+        "output": "----------------------------------------------------------------------\nRan 6 tests in 0.000s\n\nOK\n"
+      },
+      "reason": "finish",
+      "turns": 9,
+      "turn_log": [
+        {
+          "turn": 0,
+          "gen_tokens": 59,
+          "calls": [
+            "list_files"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 691,
+          "stopped": "eos"
+        },
+        {
+          "turn": 1,
+          "gen_tokens": 203,
+          "calls": [
+            "read_file",
+            "read_file",
+            "read_file",
+            "read_file",
+            "read_file",
+            "read_file",
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 762,
+          "stopped": "eos"
+        },
+        {
+          "turn": 2,
+          "gen_tokens": 30,
+          "calls": [],
+          "parse_errors": [
+            "JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+          ],
+          "prompt_tokens": 1813,
+          "stopped": "eos"
+        },
+        {
+          "turn": 3,
+          "gen_tokens": 31,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1890,
+          "stopped": "eos"
+        },
+        {
+          "turn": 4,
+          "gen_tokens": 28,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1961,
+          "stopped": "eos"
+        },
+        {
+          "turn": 5,
+          "gen_tokens": 360,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2601,
+          "stopped": "eos"
+        },
+        {
+          "turn": 6,
+          "gen_tokens": 426,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2986,
+          "stopped": "eos"
+        },
+        {
+          "turn": 7,
+          "gen_tokens": 28,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 3436,
+          "stopped": "eos"
+        },
+        {
+          "turn": 8,
+          "gen_tokens": 186,
+          "calls": [
+            "finish"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 3551,
+          "stopped": "eos"
+        }
+      ],
+      "gen_tokens": 1351,
+      "gen_s": 221.5,
+      "prompt_s": 298.6,
+      "wall_s": 521.5,
+      "gen_tok_s": 6.099,
+      "files_changed": [
+        "geo/nearby.py",
+        "geo/route.py"
+      ],
+      "files_outside_solution": [],
+      "tests_modified": [],
+      "diff_lines": 8,
+      "recovered_after_failing_run": true,
+      "writes": 2,
+      "failed_edits": 0,
+      "runs": 3,
+      "invalid_calls": 1,
+      "tool_calls": {
+        "list_files": 1,
+        "read_file": 7,
+        "run": 3,
+        "edit_file": 2,
+        "finish": 1
+      },
+      "unknown_tools": 0
+    },
+    {
+      "id": "py_config_retries",
+      "category": "coordinated change",
+      "passed": true,
+      "grade": {
+        "passed": true,
+        "returncode": 0,
+        "seconds": 0.09,
+        "output": "----------------------------------------------------------------------\nRan 7 tests in 0.000s\n\nOK\n"
+      },
+      "reason": "finish",
+      "turns": 12,
+      "turn_log": [
+        {
+          "turn": 0,
+          "gen_tokens": 35,
+          "calls": [
+            "list_files"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 759,
+          "stopped": "eos"
+        },
+        {
+          "turn": 1,
+          "gen_tokens": 93,
+          "calls": [
+            "read_file",
+            "read_file",
+            "read_file",
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 818,
+          "stopped": "eos"
+        },
+        {
+          "turn": 2,
+          "gen_tokens": 215,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1605,
+          "stopped": "eos"
+        },
+        {
+          "turn": 3,
+          "gen_tokens": 249,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1843,
+          "stopped": "eos"
+        },
+        {
+          "turn": 4,
+          "gen_tokens": 82,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2115,
+          "stopped": "eos"
+        },
+        {
+          "turn": 5,
+          "gen_tokens": 117,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2221,
+          "stopped": "eos"
+        },
+        {
+          "turn": 6,
+          "gen_tokens": 39,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2361,
+          "stopped": "eos"
+        },
+        {
+          "turn": 7,
+          "gen_tokens": 31,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2440,
+          "stopped": "eos"
+        },
+        {
+          "turn": 8,
+          "gen_tokens": 27,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2835,
+          "stopped": "eos"
+        },
+        {
+          "turn": 9,
+          "gen_tokens": 50,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2944,
+          "stopped": "eos"
+        },
+        {
+          "turn": 10,
+          "gen_tokens": 85,
+          "calls": [
+            "read_file",
+            "read_file",
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 3030,
+          "stopped": "eos"
+        },
+        {
+          "turn": 11,
+          "gen_tokens": 209,
+          "calls": [
+            "finish"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 3605,
+          "stopped": "eos"
+        }
+      ],
+      "gen_tokens": 1232,
+      "gen_s": 212.4,
+      "prompt_s": 270.3,
+      "wall_s": 483.9,
+      "gen_tok_s": 5.801,
+      "files_changed": [
+        "app/cli.py",
+        "app/config.py",
+        "app/http_client.py"
+      ],
+      "files_outside_solution": [],
+      "tests_modified": [],
+      "diff_lines": 12,
+      "recovered_after_failing_run": true,
+      "writes": 4,
+      "failed_edits": 0,
+      "runs": 4,
+      "invalid_calls": 0,
+      "tool_calls": {
+        "list_files": 1,
+        "read_file": 7,
+        "edit_file": 4,
+        "run": 4,
+        "finish": 1
+      },
+      "unknown_tools": 0
     }
   ],
-  "passed": 3,
-  "n": 4,
-  "gen_tokens": 8954,
-  "wall_s": 2759.7
+  "passed": 6,
+  "n": 7,
+  "gen_tokens": 12768,
+  "wall_s": 4318.0
 }
