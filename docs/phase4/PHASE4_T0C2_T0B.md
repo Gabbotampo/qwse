@@ -169,3 +169,24 @@ owner to decide:
   This is consistent with the decision of 2026-11-15 that the +30 % concerns agentic capability.
 - **(b)** Write and freeze a harder coding DEV suite before any variant is measured, with a base score low enough
   to leave 30 % of headroom. That is one more suite, and one more baseline run of about 1–2 h.
+
+## 6. Owner's decisions of 2026-11-16 (second round)
+
+1. **AgentWorld download authorised** at the stated repository, revision, size and licence. The space and
+   temporary-file checks were made first; nothing is converted, deleted or moved. Integrity report:
+   `analysis/phase4/t0b_agentworld_integrity.json`.
+2. **Coding: option (b).** The +30 % coding target stays. New suite code-hard-v1 (PHASE4_CODE_HARD.md), frozen
+   before the baseline, which is then measured.
+3. **Quantisation for T1.**
+   - **Q8_0 for modified tensors** that have already been analysed.
+   - **Unmodified tensors are copied bit for bit**, never re-quantised.
+   - Tensor types not yet analysed get their own check first; the gate/up results are not extended to them.
+   - Q6_K stays only an experimental alternative until its distortion is shown not to compromise the functional
+     transfer.
+   - Every variant records:
+     - file size;
+     - prefill and decode speed at 4k/8k/16k/32k;
+     - RSS, GTT and swap;
+     - stability.
+   - The 7 tok/s at 32k target stands. The base measures 6.3 tok/s, and that limitation is not hidden.
+4. **Not authorised:** conversion, deletion of temporary files, variants, transplants, REAP, T1, held-out runs.
