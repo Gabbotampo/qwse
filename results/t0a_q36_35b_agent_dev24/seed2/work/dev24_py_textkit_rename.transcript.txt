@@ -1,0 +1,155 @@
+<|im_start|>system
+You are an autonomous coding agent working inside a software repository. You act only through the tools. Work like a careful engineer: explore the repository, read the relevant files, briefly state a plan, make focused changes, run the tests, analyse failures and fix them. Do not change tests unless the task asks for it. Keep changes minimal. When the task is complete and verified, call `finish`. Paths are relative to the repository root. The machine has no network access.
+
+# Tools
+
+You may call one or more functions to assist with the user query.
+
+You are provided with function signatures within <tools></tools> XML tags:
+<tools>
+{"type": "function", "function": {"name": "list_files", "description": "List all files of the repository (recursively).", "parameters": {"type": "object", "properties": {}, "required": []}}}
+{"type": "function", "function": {"name": "read_file", "description": "Read a text file.", "parameters": {"type": "object", "properties": {"path": {"type": "string"}}, "required": ["path"]}}}
+{"type": "function", "function": {"name": "write_file", "description": "Create or overwrite a file with the given content.", "parameters": {"type": "object", "properties": {"path": {"type": "string"}, "content": {"type": "string"}}, "required": ["path", "content"]}}}
+{"type": "function", "function": {"name": "edit_file", "description": "Replace an exact occurrence of old_text with new_text in a file. old_text must match the file exactly and be unique, unless replace_all is true (then every occurrence is replaced).", "parameters": {"type": "object", "properties": {"path": {"type": "string"}, "old_text": {"type": "string"}, "new_text": {"type": "string"}, "replace_all": {"type": "boolean"}}, "required": ["path", "old_text", "new_text"]}}}
+{"type": "function", "function": {"name": "run", "description": "Run a shell command in the repository root (bash, 90 s timeout, no network). Returns the exit code and the last part of the output.", "parameters": {"type": "object", "properties": {"command": {"type": "string"}}, "required": ["command"]}}}
+{"type": "function", "function": {"name": "finish", "description": "Declare the task complete.", "parameters": {"type": "object", "properties": {"summary": {"type": "string"}}, "required": ["summary"]}}}
+</tools>
+
+For each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:
+<tool_call>
+{"name": <function-name>, "arguments": <args-json-object>}
+</tool_call><|im_end|>
+<|im_start|>user
+In the `textkit` package, rename `wc` to `count_words` (the short name keeps confusing people) and update every caller inside the package to the new name. External code still imports `textkit.stats.wc`: keep it as a deprecated alias that emits a DeprecationWarning and returns the same result. Behaviour must not change. Update the README. Tests: `python -m unittest -q`.<|im_end|>
+<|im_start|>assistant
+
+
+<tool_call>
+{"name": "list_files", "arguments": {}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+README.md
+tests/__init__.py
+tests/test_textkit.py
+textkit/__init__.py
+textkit/batch.py
+textkit/cli.py
+textkit/stats.py
+textkit/summary.py
+</tool_response><|im_end|>
+<|im_start|>assistant
+
+
+<tool_call>
+{"name": "read_file", "arguments": {"path": "textkit/stats.py"}}
+</tool_call>
+<tool_call>
+{"name": "read_file", "arguments": {"path": "textkit/__init__.py"}}
+</tool_call>
+<tool_call>
+{"name": "read_file", "arguments": {"path": "textkit/batch.py"}}
+</tool_call>
+<tool_call>
+{"name": "read_file", "arguments": {"path": "textkit/cli.py"}}
+</tool_call>
+<tool_call>
+{"name": "read_file", "arguments": {"path": "textkit/summary.py"}}
+</tool_call>
+<tool_call>
+{"name": "read_file", "arguments": {"path": "README.md"}}
+</tool_call>
+<tool_call>
+{"name": "read_file", "arguments": {"path": "tests/test_textkit.py"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+import re
+
+WORD = re.compile(r"[\w'-]+")
+
+
+def wc(text):
+    """Number of words in text."""
+    return len(WORD.findall(text))
+
+
+def avg_word_length(text):
+    ws = WORD.findall(text)
+    return round(sum(len(w) for w in ws) / len(ws), 2) if ws else 0.0
+
+</tool_response>
+<tool_response>
+
+</tool_response>
+<tool_response>
+from pathlib import Path
+
+from . import stats
+
+
+def word_counts(paths):
+    return {str(p): stats.wc(Path(p).read_text(encoding="utf-8")) for p in paths}
+
+</tool_response>
+<tool_response>
+import sys
+
+from .batch import word_counts
+
+
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    for path, n in word_counts(argv).items():
+        print(f"{n:>7} {path}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+</tool_response>
+<tool_response>
+from .stats import avg_word_length, wc
+
+
+def describe(text):
+    lines = text.count("\n") + (1 if text and not text.endswith("\n") else 0)
+    return f"{wc(text)} words, {lines} lines, average word length {avg_word_length(text)}"
+
+</tool_response>
+<tool_response>
+# textkit
+
+- `textkit.stats.wc(text)`: number of words (runs of letters, digits, apostrophes or hyphens).
+- `textkit.summary.describe(text)`: a one-line description with words, lines and average word length.
+- `textkit.batch.word_counts(paths)`: words per file, as a dict.
+- `python -m textkit.cli FILE...` prints the word count of each file.
+
+</tool_response>
+<tool_response>
+import unittest
+
+from textkit.summary import describe
+
+
+class TextkitTest(unittest.TestCase):
+    def test_describe(self):
+        self.assertEqual(describe("it's a well-known fact\nsecond line\n"),
+                         "6 words, 2 lines, average word length 4.83")
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "plan">
+Plan:
+1. Rename `wc` to `count_words` in `textkit/stats.py`.
+2. Update callers in `textkit/batch.py` and `textkit/summary.py` to use `count_words`.
+3. Add a deprecated `wc` alias in `textkit/stats.py` that emits a `DeprecationWarning` and returns the same result.
+4. Update `README.md` to reflect the new name.
+5. Run tests to verify everything works.
+</plan><|im_end|>

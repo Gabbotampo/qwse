@@ -7,7 +7,7 @@ Token accounting (one generation = the text the model writes after the prompt, w
   if no "</think>" is produced the whole generation is thinking and the item is "unclosed" (wrong);
 - answer text: everything after the first "</think>";
 - THINKING TOKENS and ANSWER TOKENS are the token counts of those two texts with the base model's tokenizer
-  (Qwen3.5/3.6 vocabulary, llama-tokenize on tools/llama.cpp/models/ggml-vocab-qwen35.gguf, no BOS), so that the
+  (llama-tokenize on the base model's own GGUF, no BOS; amended 2026-11-16, see VOCAB), so that the
   same count is obtained on any runtime; the "<think>"/"</think>" tags themselves are not counted.
 Budget cut at b thinking tokens: the thinking text is tokenised, cut after its first b tokens, detokenised, and
 "\\n</think>\\n\\n" is appended; the model then writes the answer (at most 256 tokens, same seed). If the full trace
@@ -27,7 +27,10 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-VOCAB = ROOT / "tools/llama.cpp/models/ggml-vocab-qwen35.gguf"
+# the base model's own GGUF (vocabulary only is read). Amended 2026-11-16 before any use: the llama.cpp test
+# vocabulary ggml-vocab-qwen35.gguf, first written here, counts 9 % fewer tokens than Qwen3.6's real tokenizer
+# (29 622 vs 32 230 on the ctx32k-dev d10 prompt; janas-server agrees with the model GGUF).
+VOCAB = ROOT / "models/candidates/huihui-qwen3.6-35b-a3b-abliterated/Huihui-Qwen3.6-35B-A3B-abliterated.i1-Q4_K_M.gguf"
 TOKENIZE = ROOT / "tools/llama.cpp/build/bin/llama-tokenize"
 BUDGETS = (512, 1024, 2048, 4096)
 MAX_THINK, MAX_ANSWER = 4096, 256

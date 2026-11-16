@@ -106,7 +106,12 @@ def main() -> None:
                 return r["tokens"]
             # janas-server has no /tokenize (found 2026-11-15 on the Qwen3.6-35B .jns): count with llama-tokenize
             # on the vocabulary-only GGUF of the same tokenizer family, recorded in the results
-            vocab = Path(os.environ.get("QWSE_TOKENIZE_VOCAB", ROOT / "tools/llama.cpp/models/ggml-vocab-qwen35.gguf"))
+            # the model's own GGUF next to the .jns (2026-11-16: the llama.cpp test vocabulary ggml-vocab-qwen35.gguf
+            # counts 9 % fewer tokens than Qwen3.6's real tokenizer, so it must not be used)
+            sib = sorted(Path(args.model).parent.glob("*.gguf"))
+            vocab = Path(os.environ.get("QWSE_TOKENIZE_VOCAB", sib[0] if sib else ""))
+            if not vocab.is_file():
+                raise SystemExit("no tokenizer: set QWSE_TOKENIZE_VOCAB to the model's GGUF")
             res["tokenizer"] = f"llama-tokenize --ids on {vocab.name} (server has no /tokenize)"
             with tempfile.NamedTemporaryFile("w", suffix=".txt") as fh:
                 fh.write(text)

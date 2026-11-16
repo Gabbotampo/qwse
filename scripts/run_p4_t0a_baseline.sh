@@ -4,6 +4,8 @@
 # Starts only after the existing units (queue 7, deep check, language retry) are finished and the machine is idle;
 # each step waits if a foreign inference process is running (scripts/t0a_measure.py) and never stops one.
 # Launch: systemd-run --user --unit=qwse-p4t0a --collect scripts/run_p4_t0a_baseline.sh
+# Note: janas-bench writes its report into the working directory; the 2026-11-15 reports were moved to
+# results/t0a_q36_35b/janas_reports.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 source scripts/env.sh
@@ -27,6 +29,7 @@ m refusal_dev    python benchmarks/harness/bench_refusal.py --model $M --tag ${T
 m ctx32k_dev     scripts/run_ctx32k_dev.sh $M ${T}_ctx32k
 B=~/janas/bin/x86_64-linux/janas-bench
 for p in 4096 8192 16384 30720; do
+  scripts/wait_idle.sh   # PERF_PROTOCOL: idle machine before EACH speed run (missing in the 2026-11-15 run; fixed 2026-11-16)
   m speed_$p $B $M --prompt $p --gen 128 --ctx 32768 --rounds 5 --no-npu > results/t0a_q36_35b/speed_$p.txt 2>&1
   tail -12 results/t0a_q36_35b/speed_$p.txt
 done
