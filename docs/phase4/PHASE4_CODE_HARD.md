@@ -57,6 +57,39 @@ f0d057387232b6c015800d7ea86510cd2a917c82a6542338922752dac2131c02  benchmarks/tas
 - DEV items sha256 `d97669ccf8d152d7…`, held-out items sha256 `542eb897f5209b7e…`; full values in
   `benchmarks/tasks/code_hard_manifest.py`.
 
+## Baseline (original model, 2026-11-16) [V]
+
+Model: Huihui Qwen3.6-35B-A3B abliterated i1 Q4_K_M (`model.jns`), run 16:37–18:19 after the freeze check passed
+(`sha256sum -c FROZEN_code-hard-v1.sha256`). Results: `results/t0a_q36_35b_code_hard/quality_20261116-163717/`
+(`summary.json` sha256 `8c2fb798e69a1967af4b7f6c2fc879dbd257f0397f6491a54be7597a9f692abb`).
+
+| Family | Passed | Items passed |
+|---|---:|---|
+| A invented language | 2/5 | A0, A4 |
+| B invented record format | 0/5 | none |
+| C two-bug debugging | 3/5 | C1, C3, C4 |
+| D comprehension (rubric) | 1/4 | D2 |
+| E multi-file | 4/5 | E0–E3 |
+| **Total** | **10/24** | |
+
+- **Target for Phase 4: ceil(1.3 × 10) = 13/24.** The base leaves 14 items of headroom, so the +30 % is
+  measurable and no revision is needed.
+- **Failure check.** The failed exec items were re-run in a sandbox, on copies of the kept workdirs. Every failure
+  is a real error in the model's code, not a harness problem:
+  - B0–B4 mishandle the escaped leading `#`/`?`/`@` that the prompt specifies;
+  - A1 and A2 mis-parse expressions;
+  - C0 and C2 leave a bug;
+  - E4 gives the wrong output.
+- **Length limit.** A3 hit the 4096-token limit before the program was complete, so its import fails. A4 also hit the
+  limit but passed, and D3 stopped at 4028 tokens. This limit is part of the frozen protocol.
+- **Generation:** 39 068 tokens in total, mean decode 7.7 tok/s, prompts of 288 to 506 tokens.
+- **Memory** (`results/t0a_q36_35b/code_hard_dev.measure.json`):
+  - Janas RSS peak 7.7 GiB;
+  - GTT peak 7.33 GiB;
+  - system RAM in use peak 11.8 GiB;
+  - swap peak 4.0 GiB (growth 2.0 GiB);
+  - wall clock 6106 s.
+
 ## Incident during preparation (2026-11-16, my error)
 
 - **What happened.** The first version of the checker ran the deliberately buggy code inside its own process. One
