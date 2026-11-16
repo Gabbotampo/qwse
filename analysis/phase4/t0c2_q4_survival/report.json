@@ -1,0 +1,6822 @@
+{
+ "date": "2026-11-16 15:20:54",
+ "kind": "weight-difference survival under quantisation (not capability transfer)",
+ "evidence_level": "P (sampled real tensors)",
+ "bytes_read": 377487360,
+ "seconds": 169.4,
+ "layers": [
+  2,
+  10,
+  19,
+  29,
+  38
+ ],
+ "experts_per_layer": 4,
+ "lambdas": [
+  0.5,
+  1.0
+ ],
+ "quantiser": "ggml_quantize_chunk from tools/llama.cpp-p3 (no imatrix)",
+ "rows": [
+  {
+   "layer": 2,
+   "expert": 74,
+   "donor": "agentworld",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.885986328125,
+     "drift_rel": 0.005140541587024927,
+     "base_vs_official_rel": 0.0722941905260086
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.891845703125,
+     "drift_rel": 0.00479552149772644,
+     "base_vs_official_rel": 0.07232413440942764
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.858154296875,
+     "drift_rel": 0.0005054108332842588,
+     "base_vs_official_rel": 0.029354628175497055
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.02709118090569973,
+     "Q4_K": {
+      "cos": 0.10229472408864822,
+      "retention": 0.06017124652862549,
+      "error": 1.1071053743362427
+     },
+     "Q6_K": {
+      "cos": 0.7415854084942537,
+      "retention": 0.9987181425094604,
+      "error": 0.9034584760665894
+     },
+     "Q8_0": {
+      "cos": 0.9635669957160514,
+      "retention": 1.0001795291900635,
+      "error": 0.27762773633003235
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.027276307344436646,
+     "Q4_K": {
+      "cos": 0.10404127094106815,
+      "retention": 0.060931067913770676,
+      "error": 1.105053424835205
+     },
+     "Q6_K": {
+      "cos": 0.743844701005497,
+      "retention": 0.999644935131073,
+      "error": 0.8981820940971375
+     },
+     "Q8_0": {
+      "cos": 0.9639274685272201,
+      "retention": 0.9997527599334717,
+      "error": 0.276055246591568
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.02753140777349472,
+     "Q6_K": {
+      "cos": 0.8348499855617986,
+      "retention": 0.9475182890892029,
+      "error": 0.6269651651382446
+     },
+     "Q8_0": {
+      "cos": 0.9648029473140144,
+      "retention": 0.9993927478790283,
+      "error": 0.27240052819252014
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.44891948649138885,
+    "error": 0.970710039138794
+   }
+  },
+  {
+   "layer": 2,
+   "expert": 74,
+   "donor": "agentworld",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.885986328125,
+     "drift_rel": 0.005140541587024927,
+     "base_vs_official_rel": 0.0722941905260086
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.891845703125,
+     "drift_rel": 0.00479552149772644,
+     "base_vs_official_rel": 0.07232413440942764
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.858154296875,
+     "drift_rel": 0.0005054108332842588,
+     "base_vs_official_rel": 0.029354628175497055
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.05418236181139946,
+     "Q4_K": {
+      "cos": 0.4285290533199074,
+      "retention": 0.3510388433933258,
+      "error": 0.984365701675415
+     },
+     "Q6_K": {
+      "cos": 0.9086068232492516,
+      "retention": 0.999455988407135,
+      "error": 0.4594075381755829
+     },
+     "Q8_0": {
+      "cos": 0.9904556646176381,
+      "retention": 1.0001024007797241,
+      "error": 0.13917294144630432
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.05455261468887329,
+     "Q4_K": {
+      "cos": 0.4355589159809864,
+      "retention": 0.3606184422969818,
+      "error": 0.9819703698158264
+     },
+     "Q6_K": {
+      "cos": 0.9094964648564415,
+      "retention": 0.9996849894523621,
+      "error": 0.4569298028945923
+     },
+     "Q8_0": {
+      "cos": 0.990566903914163,
+      "retention": 0.9999508857727051,
+      "error": 0.13832691311836243
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.05506281554698944,
+     "Q6_K": {
+      "cos": 0.950978966510984,
+      "retention": 0.999339759349823,
+      "error": 0.3249804377555847
+     },
+     "Q8_0": {
+      "cos": 0.9908053046136391,
+      "retention": 0.9996760487556458,
+      "error": 0.136506125330925
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.6432739556551091,
+    "error": 0.8120376467704773
+   }
+  },
+  {
+   "layer": 2,
+   "expert": 74,
+   "donor": "collinzrj",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.885986328125,
+     "drift_rel": 0.005140541587024927,
+     "base_vs_official_rel": 0.0722941905260086
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.891845703125,
+     "drift_rel": 0.00479552149772644,
+     "base_vs_official_rel": 0.07232413440942764
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.858154296875,
+     "drift_rel": 0.0005054108332842588,
+     "base_vs_official_rel": 0.029354628175497055
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.009535971097648144,
+     "Q4_K": {
+      "cos": 0.021556997941780825,
+      "retention": 0.015726786106824875,
+      "error": 1.2250747680664062
+     },
+     "Q6_K": {
+      "cos": 0.423507155007934,
+      "retention": 0.9595000147819519,
+      "error": 2.0527844429016113
+     },
+     "Q8_0": {
+      "cos": 0.7919274713621777,
+      "retention": 1.0001167058944702,
+      "error": 0.7711395025253296
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.009888927452266216,
+     "Q4_K": {
+      "cos": 0.022093778909454572,
+      "retention": 0.015208736062049866,
+      "error": 1.2014434337615967
+     },
+     "Q6_K": {
+      "cos": 0.4319863614636627,
+      "retention": 0.9550693035125732,
+      "error": 1.9944440126419067
+     },
+     "Q8_0": {
+      "cos": 0.8018177706910927,
+      "retention": 0.999530553817749,
+      "error": 0.7449169158935547
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.016200194135308266,
+     "Q6_K": {
+      "cos": 0.6326703259052735,
+      "retention": 0.6538280248641968,
+      "error": 0.8719794750213623
+     },
+     "Q8_0": {
+      "cos": 0.9079001389931011,
+      "retention": 1.0003000497817993,
+      "error": 0.4618464410305023
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.41998623855789263,
+    "error": 1.0350587368011475
+   }
+  },
+  {
+   "layer": 2,
+   "expert": 74,
+   "donor": "collinzrj",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.885986328125,
+     "drift_rel": 0.005140541587024927,
+     "base_vs_official_rel": 0.0722941905260086
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.891845703125,
+     "drift_rel": 0.00479552149772644,
+     "base_vs_official_rel": 0.07232413440942764
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.858154296875,
+     "drift_rel": 0.0005054108332842588,
+     "base_vs_official_rel": 0.029354628175497055
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.019071942195296288,
+     "Q4_K": {
+      "cos": 0.07528988145421425,
+      "retention": 0.0457935705780983,
+      "error": 1.1306532621383667
+     },
+     "Q6_K": {
+      "cos": 0.6356768896667712,
+      "retention": 0.9899487495422363,
+      "error": 1.2022135257720947
+     },
+     "Q8_0": {
+      "cos": 0.9312249143959405,
+      "retention": 0.9998172521591187,
+      "error": 0.39128726720809937
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.019777854904532433,
+     "Q4_K": {
+      "cos": 0.0735755102128078,
+      "retention": 0.04328298941254616,
+      "error": 1.1222869157791138
+     },
+     "Q6_K": {
+      "cos": 0.6471225942062663,
+      "retention": 0.9889962673187256,
+      "error": 1.1652005910873413
+     },
+     "Q8_0": {
+      "cos": 0.9353943866738995,
+      "retention": 1.0002899169921875,
+      "error": 0.37813666462898254
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.03240038827061653,
+     "Q6_K": {
+      "cos": 0.8759288943089687,
+      "retention": 0.9707244038581848,
+      "error": 0.5354517698287964
+     },
+     "Q8_0": {
+      "cos": 0.9743929400818792,
+      "retention": 0.9998443722724915,
+      "error": 0.2307249754667282
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.6316709499938341,
+    "error": 0.8339260220527649
+   }
+  },
+  {
+   "layer": 2,
+   "expert": 138,
+   "donor": "agentworld",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.888427734375,
+     "drift_rel": 0.004792429506778717,
+     "base_vs_official_rel": 0.07231621444225311
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.900390625,
+     "drift_rel": 0.004574840888381004,
+     "base_vs_official_rel": 0.07231341302394867
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.8486328125,
+     "drift_rel": 0.0007614428759552538,
+     "base_vs_official_rel": 0.02887013554573059
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.02653832547366619,
+     "Q4_K": {
+      "cos": 0.10087665380626822,
+      "retention": 0.059041205793619156,
+      "error": 1.106571078300476
+     },
+     "Q6_K": {
+      "cos": 0.7348610989692941,
+      "retention": 0.9991563558578491,
+      "error": 0.9221299290657043
+     },
+     "Q8_0": {
+      "cos": 0.9618656008967013,
+      "retention": 0.999656617641449,
+      "error": 0.28426674008369446
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.026813769713044167,
+     "Q4_K": {
+      "cos": 0.10014065183849455,
+      "retention": 0.058744221925735474,
+      "error": 1.107546091079712
+     },
+     "Q6_K": {
+      "cos": 0.7385695344437562,
+      "retention": 0.9995447993278503,
+      "error": 0.912388801574707
+     },
+     "Q8_0": {
+      "cos": 0.9628203025144627,
+      "retention": 0.9999739527702332,
+      "error": 0.28056448698043823
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.027095278725028038,
+     "Q6_K": {
+      "cos": 0.8300926737723213,
+      "retention": 0.9434723854064941,
+      "error": 0.63630211353302
+     },
+     "Q8_0": {
+      "cos": 0.9636758060985853,
+      "retention": 0.9995730519294739,
+      "error": 0.2770211398601532
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.44565634172723184,
+    "error": 0.9689258337020874
+   }
+  },
+  {
+   "layer": 2,
+   "expert": 138,
+   "donor": "agentworld",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.888427734375,
+     "drift_rel": 0.004792429506778717,
+     "base_vs_official_rel": 0.07231621444225311
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.900390625,
+     "drift_rel": 0.004574840888381004,
+     "base_vs_official_rel": 0.07231341302394867
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.8486328125,
+     "drift_rel": 0.0007614428759552538,
+     "base_vs_official_rel": 0.02887013554573059
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.05307665094733238,
+     "Q4_K": {
+      "cos": 0.4106333107741008,
+      "retention": 0.3270978629589081,
+      "error": 0.9901204705238342
+     },
+     "Q6_K": {
+      "cos": 0.9049781194851353,
+      "retention": 0.9991249442100525,
+      "error": 0.4697147011756897
+     },
+     "Q8_0": {
+      "cos": 0.9900158909772406,
+      "retention": 1.000037670135498,
+      "error": 0.1423814594745636
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.05362753942608833,
+     "Q4_K": {
+      "cos": 0.4191479354131817,
+      "retention": 0.33833757042884827,
+      "error": 0.9873766899108887
+     },
+     "Q6_K": {
+      "cos": 0.9069360090430255,
+      "retention": 1.000388741493225,
+      "error": 0.46467161178588867
+     },
+     "Q8_0": {
+      "cos": 0.990294414448013,
+      "retention": 1.0000998973846436,
+      "error": 0.1403605043888092
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.054190557450056076,
+     "Q6_K": {
+      "cos": 0.949609447553998,
+      "retention": 0.9995222091674805,
+      "error": 0.32990798354148865
+     },
+     "Q8_0": {
+      "cos": 0.990521483891919,
+      "retention": 0.9995518922805786,
+      "error": 0.1386098712682724
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.6221235125355091,
+    "error": 0.8248604536056519
+   }
+  },
+  {
+   "layer": 2,
+   "expert": 138,
+   "donor": "collinzrj",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.888427734375,
+     "drift_rel": 0.004792429506778717,
+     "base_vs_official_rel": 0.07231621444225311
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.900390625,
+     "drift_rel": 0.004574840888381004,
+     "base_vs_official_rel": 0.07231341302394867
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.8486328125,
+     "drift_rel": 0.0007614428759552538,
+     "base_vs_official_rel": 0.02887013554573059
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.009061299264431,
+     "Q4_K": {
+      "cos": 0.019267544165019013,
+      "retention": 0.013736764900386333,
+      "error": 1.2169029712677002
+     },
+     "Q6_K": {
+      "cos": 0.4018095584430902,
+      "retention": 0.9506885409355164,
+      "error": 2.1671698093414307
+     },
+     "Q8_0": {
+      "cos": 0.7744120266326433,
+      "retention": 0.9989538192749023,
+      "error": 0.8161289691925049
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.009182038716971874,
+     "Q4_K": {
+      "cos": 0.020345221298386687,
+      "retention": 0.014136308804154396,
+      "error": 1.2060413360595703
+     },
+     "Q6_K": {
+      "cos": 0.40729827477825736,
+      "retention": 0.9542912244796753,
+      "error": 2.140307664871216
+     },
+     "Q8_0": {
+      "cos": 0.7793327680985432,
+      "retention": 0.9998147487640381,
+      "error": 0.8038859367370605
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.016246242448687553,
+     "Q6_K": {
+      "cos": 0.62941531274045,
+      "retention": 0.650716245174408,
+      "error": 0.8760136365890503
+     },
+     "Q8_0": {
+      "cos": 0.9083772172638843,
+      "retention": 0.9999550580978394,
+      "error": 0.46030595898628235
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.4122806431786136,
+    "error": 1.028385043144226
+   }
+  },
+  {
+   "layer": 2,
+   "expert": 138,
+   "donor": "collinzrj",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.888427734375,
+     "drift_rel": 0.004792429506778717,
+     "base_vs_official_rel": 0.07231621444225311
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.900390625,
+     "drift_rel": 0.004574840888381004,
+     "base_vs_official_rel": 0.07231341302394867
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.8486328125,
+     "drift_rel": 0.0007614428759552538,
+     "base_vs_official_rel": 0.02887013554573059
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.018122598528862,
+     "Q4_K": {
+      "cos": 0.05602862734853256,
+      "retention": 0.03365292400121689,
+      "error": 1.1373130083084106
+     },
+     "Q6_K": {
+      "cos": 0.6137937417302254,
+      "retention": 0.9893534183502197,
+      "error": 1.2725541591644287
+     },
+     "Q8_0": {
+      "cos": 0.924107384615621,
+      "retention": 0.9997878074645996,
+      "error": 0.41342613101005554
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.01836407743394375,
+     "Q4_K": {
+      "cos": 0.059025780351384276,
+      "retention": 0.03473801910877228,
+      "error": 1.1300015449523926
+     },
+     "Q6_K": {
+      "cos": 0.6193345623224982,
+      "retention": 0.9929682016372681,
+      "error": 1.2587954998016357
+     },
+     "Q8_0": {
+      "cos": 0.9263691590952517,
+      "retention": 1.0005720853805542,
+      "error": 0.4067825376987457
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.03249248489737511,
+     "Q6_K": {
+      "cos": 0.8764109304470159,
+      "retention": 0.9728403687477112,
+      "error": 0.5352383852005005
+     },
+     "Q8_0": {
+      "cos": 0.974535814083437,
+      "retention": 0.9999319911003113,
+      "error": 0.23007525503635406
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.6168705156689149,
+    "error": 0.8386273980140686
+   }
+  },
+  {
+   "layer": 2,
+   "expert": 202,
+   "donor": "agentworld",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.892333984375,
+     "drift_rel": 0.004858425352722406,
+     "base_vs_official_rel": 0.07234372943639755
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.89013671875,
+     "drift_rel": 0.004810109734535217,
+     "base_vs_official_rel": 0.07240890711545944
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.857666015625,
+     "drift_rel": 0.0008828813442960382,
+     "base_vs_official_rel": 0.029461480677127838
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.026288555935025215,
+     "Q4_K": {
+      "cos": 0.09825131355451183,
+      "retention": 0.05780572444200516,
+      "error": 1.1093089580535889
+     },
+     "Q6_K": {
+      "cos": 0.7321890733722636,
+      "retention": 0.9990009665489197,
+      "error": 0.9292861223220825
+     },
+     "Q8_0": {
+      "cos": 0.9614109960023328,
+      "retention": 1.0003770589828491,
+      "error": 0.28626444935798645
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.02671639248728752,
+     "Q4_K": {
+      "cos": 0.10045321271046377,
+      "retention": 0.05957741662859917,
+      "error": 1.1102361679077148
+     },
+     "Q6_K": {
+      "cos": 0.7366707202249723,
+      "retention": 0.9987460970878601,
+      "error": 0.9168228507041931
+     },
+     "Q8_0": {
+      "cos": 0.9624619008742742,
+      "retention": 1.0000805854797363,
+      "error": 0.2820228636264801
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.026554401963949203,
+     "Q6_K": {
+      "cos": 0.8252443126670111,
+      "retention": 0.9405131340026855,
+      "error": 0.6464025974273682
+     },
+     "Q8_0": {
+      "cos": 0.9622736559216419,
+      "retention": 0.9993858933448792,
+      "error": 0.28257492184638977
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.4317636069295163,
+    "error": 0.9777286052703857
+   }
+  },
+  {
+   "layer": 2,
+   "expert": 202,
+   "donor": "agentworld",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.892333984375,
+     "drift_rel": 0.004858425352722406,
+     "base_vs_official_rel": 0.07234372943639755
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.89013671875,
+     "drift_rel": 0.004810109734535217,
+     "base_vs_official_rel": 0.07240890711545944
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.857666015625,
+     "drift_rel": 0.0008828813442960382,
+     "base_vs_official_rel": 0.029461480677127838
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.05257711187005043,
+     "Q4_K": {
+      "cos": 0.40693540478809936,
+      "retention": 0.32278022170066833,
+      "error": 0.9917729496955872
+     },
+     "Q6_K": {
+      "cos": 0.9037261581746356,
+      "retention": 0.9995644688606262,
+      "error": 0.4735058546066284
+     },
+     "Q8_0": {
+      "cos": 0.9899064444205794,
+      "retention": 1.000162124633789,
+      "error": 0.1431894302368164
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.05343278497457504,
+     "Q4_K": {
+      "cos": 0.4158173813349246,
+      "retention": 0.3343365788459778,
+      "error": 0.9888527393341064
+     },
+     "Q6_K": {
+      "cos": 0.9061206873196078,
+      "retention": 0.9999613165855408,
+      "error": 0.4668225347995758
+     },
+     "Q8_0": {
+      "cos": 0.9901646076940458,
+      "retention": 1.000154733657837,
+      "error": 0.1413174718618393
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.05310880392789841,
+     "Q6_K": {
+      "cos": 0.9474971822433953,
+      "retention": 0.9982249736785889,
+      "error": 0.3368856906890869
+     },
+     "Q8_0": {
+      "cos": 0.9901038969063726,
+      "retention": 0.9997313618659973,
+      "error": 0.14170004427433014
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.6199454682154479,
+    "error": 0.829603910446167
+   }
+  },
+  {
+   "layer": 2,
+   "expert": 202,
+   "donor": "collinzrj",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.892333984375,
+     "drift_rel": 0.004858425352722406,
+     "base_vs_official_rel": 0.07234372943639755
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.89013671875,
+     "drift_rel": 0.004810109734535217,
+     "base_vs_official_rel": 0.07240890711545944
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.857666015625,
+     "drift_rel": 0.0008828813442960382,
+     "base_vs_official_rel": 0.029461480677127838
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.008896986022591591,
+     "Q4_K": {
+      "cos": 0.019731542661738356,
+      "retention": 0.014355722814798355,
+      "error": 1.2250103950500488
+     },
+     "Q6_K": {
+      "cos": 0.39801862923858816,
+      "retention": 0.9471360445022583,
+      "error": 2.1836471557617188
+     },
+     "Q8_0": {
+      "cos": 0.7700424069025777,
+      "retention": 0.9989988803863525,
+      "error": 0.8276879787445068
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.009279015474021435,
+     "Q4_K": {
+      "cos": 0.01772673963711026,
+      "retention": 0.012517149560153484,
+      "error": 1.2139172554016113
+     },
+     "Q6_K": {
+      "cos": 0.41018838263538426,
+      "retention": 0.952656090259552,
+      "error": 2.118624687194824
+     },
+     "Q8_0": {
+      "cos": 0.7819699179571591,
+      "retention": 0.9996742010116577,
+      "error": 0.7968497276306152
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.016666390001773834,
+     "Q6_K": {
+      "cos": 0.6461456452831944,
+      "retention": 0.6756720542907715,
+      "error": 0.8614745736122131
+     },
+     "Q8_0": {
+      "cos": 0.9121631099072182,
+      "retention": 0.9998467564582825,
+      "error": 0.44922077655792236
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.4508707197519853,
+    "error": 1.0204322338104248
+   }
+  },
+  {
+   "layer": 2,
+   "expert": 202,
+   "donor": "collinzrj",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.892333984375,
+     "drift_rel": 0.004858425352722406,
+     "base_vs_official_rel": 0.07234372943639755
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.89013671875,
+     "drift_rel": 0.004810109734535217,
+     "base_vs_official_rel": 0.07240890711545944
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.857666015625,
+     "drift_rel": 0.0008828813442960382,
+     "base_vs_official_rel": 0.029461480677127838
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.017793972045183182,
+     "Q4_K": {
+      "cos": 0.05575867092066441,
+      "retention": 0.033306021243333817,
+      "error": 1.1358721256256104
+     },
+     "Q6_K": {
+      "cos": 0.6085395452539287,
+      "retention": 0.9884494543075562,
+      "error": 1.288967251777649
+     },
+     "Q8_0": {
+      "cos": 0.9220739441510399,
+      "retention": 0.9999917149543762,
+      "error": 0.4197157323360443
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.01855803094804287,
+     "Q4_K": {
+      "cos": 0.058712134715822165,
+      "retention": 0.03547046706080437,
+      "error": 1.1375709772109985
+     },
+     "Q6_K": {
+      "cos": 0.622653885116061,
+      "retention": 0.9899923205375671,
+      "error": 1.2441723346710205
+     },
+     "Q8_0": {
+      "cos": 0.9274591034824119,
+      "retention": 1.0001698732376099,
+      "error": 0.40323778986930847
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.03333278000354767,
+     "Q6_K": {
+      "cos": 0.881952807664988,
+      "retention": 0.9753828048706055,
+      "error": 0.5218493938446045
+     },
+     "Q8_0": {
+      "cos": 0.9757292639200434,
+      "retention": 0.9998031258583069,
+      "error": 0.2243829369544983
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.6478647673399633,
+    "error": 0.8177492022514343
+   }
+  },
+  {
+   "layer": 2,
+   "expert": 10,
+   "donor": "agentworld",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.878173828125,
+     "drift_rel": 0.005161358043551445,
+     "base_vs_official_rel": 0.0729694589972496
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.874755859375,
+     "drift_rel": 0.005046437960118055,
+     "base_vs_official_rel": 0.07301920652389526
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.857421875,
+     "drift_rel": 0.0006943676271475852,
+     "base_vs_official_rel": 0.028764111921191216
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.028013085946440697,
+     "Q4_K": {
+      "cos": 0.10802692691166126,
+      "retention": 0.06321653723716736,
+      "error": 1.1027438640594482
+     },
+     "Q6_K": {
+      "cos": 0.7523187325931593,
+      "retention": 0.9991052746772766,
+      "error": 0.8748992681503296
+     },
+     "Q8_0": {
+      "cos": 0.9657981679901845,
+      "retention": 1.000118374824524,
+      "error": 0.2685069739818573
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.028334012255072594,
+     "Q4_K": {
+      "cos": 0.10861474888805427,
+      "retention": 0.06343001872301102,
+      "error": 1.101912498474121
+     },
+     "Q6_K": {
+      "cos": 0.7559093114067764,
+      "retention": 0.9998313188552856,
+      "error": 0.8659233450889587
+     },
+     "Q8_0": {
+      "cos": 0.9664665207992483,
+      "retention": 0.9999552369117737,
+      "error": 0.2656884491443634
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.028584370389580727,
+     "Q6_K": {
+      "cos": 0.8451548403883712,
+      "retention": 0.9575570225715637,
+      "error": 0.607093334197998
+     },
+     "Q8_0": {
+      "cos": 0.9672273969959939,
+      "retention": 1.0000420808792114,
+      "error": 0.2625238597393036
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.457380475499563,
+    "error": 0.9580954909324646
+   }
+  },
+  {
+   "layer": 2,
+   "expert": 10,
+   "donor": "agentworld",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.878173828125,
+     "drift_rel": 0.005161358043551445,
+     "base_vs_official_rel": 0.0729694589972496
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.874755859375,
+     "drift_rel": 0.005046437960118055,
+     "base_vs_official_rel": 0.07301920652389526
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.857421875,
+     "drift_rel": 0.0006943676271475852,
+     "base_vs_official_rel": 0.028764111921191216
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.05602617189288139,
+     "Q4_K": {
+      "cos": 0.4538886360442295,
+      "retention": 0.3860117197036743,
+      "error": 0.9753246307373047
+     },
+     "Q6_K": {
+      "cos": 0.9136623428976621,
+      "retention": 0.9998781085014343,
+      "error": 0.4448249340057373
+     },
+     "Q8_0": {
+      "cos": 0.9910711925173287,
+      "retention": 0.9999561905860901,
+      "error": 0.13452817499637604
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.05666802451014519,
+     "Q4_K": {
+      "cos": 0.4623379348168375,
+      "retention": 0.3978736102581024,
+      "error": 0.9720286726951599
+     },
+     "Q6_K": {
+      "cos": 0.9154492127784641,
+      "retention": 1.0004420280456543,
+      "error": 0.43979230523109436
+     },
+     "Q8_0": {
+      "cos": 0.9912403557733872,
+      "retention": 0.9999462366104126,
+      "error": 0.13322927057743073
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.05716874077916145,
+     "Q6_K": {
+      "cos": 0.9543067665620341,
+      "retention": 0.9996365904808044,
+      "error": 0.3130209743976593
+     },
+     "Q8_0": {
+      "cos": 0.9914573969275725,
+      "retention": 0.9998759031295776,
+      "error": 0.13153773546218872
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.6402842146321694,
+    "error": 0.8160995841026306
+   }
+  },
+  {
+   "layer": 2,
+   "expert": 10,
+   "donor": "collinzrj",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.878173828125,
+     "drift_rel": 0.005161358043551445,
+     "base_vs_official_rel": 0.0729694589972496
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.874755859375,
+     "drift_rel": 0.005046437960118055,
+     "base_vs_official_rel": 0.07301920652389526
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.857421875,
+     "drift_rel": 0.0006943676271475852,
+     "base_vs_official_rel": 0.028764111921191216
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.009572955779731274,
+     "Q4_K": {
+      "cos": 0.025576552025688114,
+      "retention": 0.018866976723074913,
+      "error": 1.2273732423782349
+     },
+     "Q6_K": {
+      "cos": 0.4232134651644031,
+      "retention": 0.9575524926185608,
+      "error": 2.050386667251587
+     },
+     "Q8_0": {
+      "cos": 0.7931172486978845,
+      "retention": 0.9993259310722351,
+      "error": 0.7674239277839661
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.009521699510514736,
+     "Q4_K": {
+      "cos": 0.023804078756362864,
+      "retention": 0.017621316015720367,
+      "error": 1.229949712753296
+     },
+     "Q6_K": {
+      "cos": 0.4197395935030733,
+      "retention": 0.952250063419342,
+      "error": 2.0596835613250732
+     },
+     "Q8_0": {
+      "cos": 0.791599392826421,
+      "retention": 1.0001733303070068,
+      "error": 0.7720384001731873
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.017020903527736664,
+     "Q6_K": {
+      "cos": 0.6593911971778033,
+      "retention": 0.6942123174667358,
+      "error": 0.8485172986984253
+     },
+     "Q8_0": {
+      "cos": 0.9152374343788516,
+      "retention": 0.9996370077133179,
+      "error": 0.4400682747364044
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.44061681928328034,
+    "error": 1.0344337224960327
+   }
+  },
+  {
+   "layer": 2,
+   "expert": 10,
+   "donor": "collinzrj",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.878173828125,
+     "drift_rel": 0.005161358043551445,
+     "base_vs_official_rel": 0.0729694589972496
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.874755859375,
+     "drift_rel": 0.005046437960118055,
+     "base_vs_official_rel": 0.07301920652389526
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.857421875,
+     "drift_rel": 0.0006943676271475852,
+     "base_vs_official_rel": 0.028764111921191216
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.019145911559462547,
+     "Q4_K": {
+      "cos": 0.07778367282577481,
+      "retention": 0.04786176234483719,
+      "error": 1.1326580047607422
+     },
+     "Q6_K": {
+      "cos": 0.6375302583085952,
+      "retention": 0.9927520751953125,
+      "error": 1.1997095346450806
+     },
+     "Q8_0": {
+      "cos": 0.9317831956419613,
+      "retention": 1.0002856254577637,
+      "error": 0.3897005617618561
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.019043399021029472,
+     "Q4_K": {
+      "cos": 0.0738754573428393,
+      "retention": 0.045369572937488556,
+      "error": 1.1342147588729858
+     },
+     "Q6_K": {
+      "cos": 0.634317978372855,
+      "retention": 0.9896693229675293,
+      "error": 1.2061948776245117
+     },
+     "Q8_0": {
+      "cos": 0.9309345323484144,
+      "retention": 1.000178337097168,
+      "error": 0.3923470675945282
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.03404180705547333,
+     "Q6_K": {
+      "cos": 0.886494664512506,
+      "retention": 0.977502167224884,
+      "error": 0.5107383728027344
+     },
+     "Q8_0": {
+      "cos": 0.9767183372527101,
+      "retention": 1.000169277191162,
+      "error": 0.21967613697052002
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.6384585524207834,
+    "error": 0.830748975276947
+   }
+  },
+  {
+   "layer": 10,
+   "expert": 114,
+   "donor": "agentworld",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.890625,
+     "drift_rel": 0.0047325436025857925,
+     "base_vs_official_rel": 0.07253244519233704
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.8916015625,
+     "drift_rel": 0.004841289948672056,
+     "base_vs_official_rel": 0.07271518558263779
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.86767578125,
+     "drift_rel": 0.00026559396064840257,
+     "base_vs_official_rel": 0.029871424660086632
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.03409838676452637,
+     "Q4_K": {
+      "cos": 0.15822280373434527,
+      "retention": 0.09208571165800095,
+      "error": 1.0745130777359009
+     },
+     "Q6_K": {
+      "cos": 0.808889488062787,
+      "retention": 0.9997336864471436,
+      "error": 0.7266700267791748
+     },
+     "Q8_0": {
+      "cos": 0.9762758571877546,
+      "retention": 1.0004745721817017,
+      "error": 0.22189629077911377
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.033454831689596176,
+     "Q4_K": {
+      "cos": 0.15098409242770525,
+      "retention": 0.08795637637376785,
+      "error": 1.078647494316101
+     },
+     "Q6_K": {
+      "cos": 0.8032694327805249,
+      "retention": 0.9995101690292358,
+      "error": 0.7411181330680847
+     },
+     "Q8_0": {
+      "cos": 0.9751963683321054,
+      "retention": 1.0000486373901367,
+      "error": 0.22698083519935608
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.03509419783949852,
+     "Q6_K": {
+      "cos": 0.8897493542929698,
+      "retention": 0.9844200611114502,
+      "error": 0.5052514672279358
+     },
+     "Q8_0": {
+      "cos": 0.9775206927320483,
+      "retention": 0.9998003840446472,
+      "error": 0.2156427800655365
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.49854797805597917,
+    "error": 0.9166454076766968
+   }
+  },
+  {
+   "layer": 10,
+   "expert": 114,
+   "donor": "agentworld",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.890625,
+     "drift_rel": 0.0047325436025857925,
+     "base_vs_official_rel": 0.07253244519233704
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.8916015625,
+     "drift_rel": 0.004841289948672056,
+     "base_vs_official_rel": 0.07271518558263779
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.86767578125,
+     "drift_rel": 0.00026559396064840257,
+     "base_vs_official_rel": 0.029871424660086632
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.06819677352905273,
+     "Q4_K": {
+      "cos": 0.6023533762379881,
+      "retention": 0.6156531572341919,
+      "error": 0.9018540978431702
+     },
+     "Q6_K": {
+      "cos": 0.9388846590825538,
+      "retention": 1.0000970363616943,
+      "error": 0.36666929721832275
+     },
+     "Q8_0": {
+      "cos": 0.9938893281529962,
+      "retention": 1.0002917051315308,
+      "error": 0.11109156906604767
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.06690966337919235,
+     "Q4_K": {
+      "cos": 0.5888324572751108,
+      "retention": 0.5946714878082275,
+      "error": 0.911366879940033
+     },
+     "Q6_K": {
+      "cos": 0.9365306438024185,
+      "retention": 0.9998911023139954,
+      "error": 0.37430015206336975
+     },
+     "Q8_0": {
+      "cos": 0.9936079043718715,
+      "retention": 1.0001163482666016,
+      "error": 0.1136251837015152
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.07018839567899704,
+     "Q6_K": {
+      "cos": 0.9685736561686908,
+      "retention": 0.9995193481445312,
+      "error": 0.25667041540145874
+     },
+     "Q8_0": {
+      "cos": 0.9942127173222906,
+      "retention": 1.0001029968261719,
+      "error": 0.10806474089622498
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.7304276931788067,
+    "error": 0.737006425857544
+   }
+  },
+  {
+   "layer": 10,
+   "expert": 114,
+   "donor": "collinzrj",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.890625,
+     "drift_rel": 0.0047325436025857925,
+     "base_vs_official_rel": 0.07253244519233704
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.8916015625,
+     "drift_rel": 0.004841289948672056,
+     "base_vs_official_rel": 0.07271518558263779
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.86767578125,
+     "drift_rel": 0.00026559396064840257,
+     "base_vs_official_rel": 0.029871424660086632
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.015480021946132183,
+     "Q4_K": {
+      "cos": 0.07636336622883581,
+      "retention": 0.046950653195381165,
+      "error": 1.1331992149353027
+     },
+     "Q6_K": {
+      "cos": 0.584038991591235,
+      "retention": 0.9881126880645752,
+      "error": 1.3733692169189453
+     },
+     "Q8_0": {
+      "cos": 0.9012726858351432,
+      "retention": 1.0010894536972046,
+      "error": 0.4812353849411011
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.013821562752127647,
+     "Q4_K": {
+      "cos": 0.06684153040813173,
+      "retention": 0.04289116710424423,
+      "error": 1.1515220403671265
+     },
+     "Q6_K": {
+      "cos": 0.5506531519333545,
+      "retention": 0.9832248687744141,
+      "error": 1.4905543327331543
+     },
+     "Q8_0": {
+      "cos": 0.8814502904233604,
+      "retention": 0.9993854761123657,
+      "error": 0.535465657711029
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.020343804731965065,
+     "Q6_K": {
+      "cos": 0.7359712601648497,
+      "retention": 0.8074439764022827,
+      "error": 0.7673122882843018
+     },
+     "Q8_0": {
+      "cos": 0.9375539463374034,
+      "retention": 0.999912679195404,
+      "error": 0.3709711730480194
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.4576174567178755,
+    "error": 0.9942570924758911
+   }
+  },
+  {
+   "layer": 10,
+   "expert": 114,
+   "donor": "collinzrj",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.890625,
+     "drift_rel": 0.0047325436025857925,
+     "base_vs_official_rel": 0.07253244519233704
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.8916015625,
+     "drift_rel": 0.004841289948672056,
+     "base_vs_official_rel": 0.07271518558263779
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.86767578125,
+     "drift_rel": 0.00026559396064840257,
+     "base_vs_official_rel": 0.029871424660086632
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.030960043892264366,
+     "Q4_K": {
+      "cos": 0.33250997425864326,
+      "retention": 0.24901795387268066,
+      "error": 1.0309381484985352
+     },
+     "Q6_K": {
+      "cos": 0.7934526378642279,
+      "retention": 0.9986391067504883,
+      "error": 0.7660217881202698
+     },
+     "Q8_0": {
+      "cos": 0.9716889763204817,
+      "retention": 1.000055193901062,
+      "error": 0.2431599497795105
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.027643125504255295,
+     "Q4_K": {
+      "cos": 0.2926531936854243,
+      "retention": 0.21216675639152527,
+      "error": 1.0494141578674316
+     },
+     "Q6_K": {
+      "cos": 0.7630197061009913,
+      "retention": 0.997062623500824,
+      "error": 0.8446415066719055
+     },
+     "Q8_0": {
+      "cos": 0.9648642308760911,
+      "retention": 0.9999825358390808,
+      "error": 0.2723115086555481
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.04068760946393013,
+     "Q6_K": {
+      "cos": 0.9153078120992818,
+      "retention": 0.9901477098464966,
+      "error": 0.43579402565956116
+     },
+     "Q8_0": {
+      "cos": 0.9832742441236677,
+      "retention": 1.000131368637085,
+      "error": 0.18525183200836182
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.645898626627789,
+    "error": 0.8209282755851746
+   }
+  },
+  {
+   "layer": 10,
+   "expert": 178,
+   "donor": "agentworld",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.887451171875,
+     "drift_rel": 0.004969075787812471,
+     "base_vs_official_rel": 0.07303318381309509
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.879638671875,
+     "drift_rel": 0.005086210556328297,
+     "base_vs_official_rel": 0.07311783730983734
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.864501953125,
+     "drift_rel": 0.000422841141698882,
+     "base_vs_official_rel": 0.031579889357089996
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.028652489185333252,
+     "Q4_K": {
+      "cos": 0.11185735580486059,
+      "retention": 0.06590484827756882,
+      "error": 1.102431297302246
+     },
+     "Q6_K": {
+      "cos": 0.7573972945544308,
+      "retention": 0.9997286796569824,
+      "error": 0.8618611693382263
+     },
+     "Q8_0": {
+      "cos": 0.9665559193493435,
+      "retention": 1.0001205205917358,
+      "error": 0.2653602957725525
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.028967810794711113,
+     "Q4_K": {
+      "cos": 0.1140682013951047,
+      "retention": 0.06654495745897293,
+      "error": 1.0987553596496582
+     },
+     "Q6_K": {
+      "cos": 0.7604817302550871,
+      "retention": 0.9992855787277222,
+      "error": 0.853261411190033
+     },
+     "Q8_0": {
+      "cos": 0.9672841146518635,
+      "retention": 1.0006630420684814,
+      "error": 0.2624495327472687
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.03076767548918724,
+     "Q6_K": {
+      "cos": 0.8625072182523988,
+      "retention": 0.9669814109802246,
+      "error": 0.5682985186576843
+     },
+     "Q8_0": {
+      "cos": 0.9712496108474574,
+      "retention": 0.9994226098060608,
+      "error": 0.24496862292289734
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.48992138528391466,
+    "error": 0.9344605207443237
+   }
+  },
+  {
+   "layer": 10,
+   "expert": 178,
+   "donor": "agentworld",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.887451171875,
+     "drift_rel": 0.004969075787812471,
+     "base_vs_official_rel": 0.07303318381309509
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.879638671875,
+     "drift_rel": 0.005086210556328297,
+     "base_vs_official_rel": 0.07311783730983734
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.864501953125,
+     "drift_rel": 0.000422841141698882,
+     "base_vs_official_rel": 0.031579889357089996
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.057304978370666504,
+     "Q4_K": {
+      "cos": 0.47307499120113405,
+      "retention": 0.4139024317264557,
+      "error": 0.9683423638343811
+     },
+     "Q6_K": {
+      "cos": 0.916182809463114,
+      "retention": 1.0013583898544312,
+      "error": 0.43801602721214294
+     },
+     "Q8_0": {
+      "cos": 0.9912854314765515,
+      "retention": 0.9999291896820068,
+      "error": 0.1328796148300171
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.057935621589422226,
+     "Q4_K": {
+      "cos": 0.4770991266245687,
+      "retention": 0.41875502467155457,
+      "error": 0.9658533930778503
+     },
+     "Q6_K": {
+      "cos": 0.9175132890274454,
+      "retention": 0.9993003606796265,
+      "error": 0.4331529140472412
+     },
+     "Q8_0": {
+      "cos": 0.9914577977345503,
+      "retention": 1.000077247619629,
+      "error": 0.13156116008758545
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.06153535097837448,
+     "Q6_K": {
+      "cos": 0.9600295821680895,
+      "retention": 0.9999063014984131,
+      "error": 0.2915230095386505
+     },
+     "Q8_0": {
+      "cos": 0.9925540897376706,
+      "retention": 0.9996063709259033,
+      "error": 0.12267051637172699
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.678084611795905,
+    "error": 0.7810897827148438
+   }
+  },
+  {
+   "layer": 10,
+   "expert": 178,
+   "donor": "collinzrj",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.887451171875,
+     "drift_rel": 0.004969075787812471,
+     "base_vs_official_rel": 0.07303318381309509
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.879638671875,
+     "drift_rel": 0.005086210556328297,
+     "base_vs_official_rel": 0.07311783730983734
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.864501953125,
+     "drift_rel": 0.000422841141698882,
+     "base_vs_official_rel": 0.031579889357089996
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.009965508244931698,
+     "Q4_K": {
+      "cos": 0.027922285339669013,
+      "retention": 0.019589852541685104,
+      "error": 1.2054345607757568
+     },
+     "Q6_K": {
+      "cos": 0.439350266997672,
+      "retention": 0.9658378958702087,
+      "error": 1.9750770330429077
+     },
+     "Q8_0": {
+      "cos": 0.8037511922189665,
+      "retention": 0.9998859167098999,
+      "error": 0.7401508092880249
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.009740212932229042,
+     "Q4_K": {
+      "cos": 0.022864494395642646,
+      "retention": 0.016412418335676193,
+      "error": 1.2175633907318115
+     },
+     "Q6_K": {
+      "cos": 0.4336080858950381,
+      "retention": 0.9641973376274109,
+      "error": 2.0040502548217773
+     },
+     "Q8_0": {
+      "cos": 0.7974561172941965,
+      "retention": 1.0010000467300415,
+      "error": 0.7573838233947754
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.016823017969727516,
+     "Q6_K": {
+      "cos": 0.6561860262658611,
+      "retention": 0.6827056407928467,
+      "error": 0.8467901945114136
+     },
+     "Q8_0": {
+      "cos": 0.9131751731687412,
+      "retention": 0.999500036239624,
+      "error": 0.44609299302101135
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.432943261909551,
+    "error": 1.00734281539917
+   }
+  },
+  {
+   "layer": 10,
+   "expert": 178,
+   "donor": "collinzrj",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.887451171875,
+     "drift_rel": 0.004969075787812471,
+     "base_vs_official_rel": 0.07303318381309509
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.879638671875,
+     "drift_rel": 0.005086210556328297,
+     "base_vs_official_rel": 0.07311783730983734
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.864501953125,
+     "drift_rel": 0.000422841141698882,
+     "base_vs_official_rel": 0.031579889357089996
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.019931016489863396,
+     "Q4_K": {
+      "cos": 0.0934164231264636,
+      "retention": 0.057116445153951645,
+      "error": 1.122327208518982
+     },
+     "Q6_K": {
+      "cos": 0.6526284436097681,
+      "retention": 0.9931806921958923,
+      "error": 1.1530611515045166
+     },
+     "Q8_0": {
+      "cos": 0.9352633893520436,
+      "retention": 0.9998816251754761,
+      "error": 0.3784048855304718
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.019480425864458084,
+     "Q4_K": {
+      "cos": 0.0929963063425939,
+      "retention": 0.05683393031358719,
+      "error": 1.1224287748336792
+     },
+     "Q6_K": {
+      "cos": 0.6453912305568437,
+      "retention": 0.9942014217376709,
+      "error": 1.1766937971115112
+     },
+     "Q8_0": {
+      "cos": 0.9328031256333871,
+      "retention": 1.0001801252365112,
+      "error": 0.3864153325557709
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.03364603593945503,
+     "Q6_K": {
+      "cos": 0.8835425580370663,
+      "retention": 0.9729527235031128,
+      "error": 0.5164530277252197
+     },
+     "Q8_0": {
+      "cos": 0.9760537348259702,
+      "retention": 0.9997836351394653,
+      "error": 0.22281751036643982
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.6280397786911401,
+    "error": 0.8224929571151733
+   }
+  },
+  {
+   "layer": 10,
+   "expert": 242,
+   "donor": "agentworld",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.88818359375,
+     "drift_rel": 0.0050701298750936985,
+     "base_vs_official_rel": 0.07327268272638321
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.892333984375,
+     "drift_rel": 0.005045371130108833,
+     "base_vs_official_rel": 0.07303842902183533
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.85791015625,
+     "drift_rel": 0.00036608183290809393,
+     "base_vs_official_rel": 0.029353884980082512
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.03396457061171532,
+     "Q4_K": {
+      "cos": 0.15096103163929442,
+      "retention": 0.08796601742506027,
+      "error": 1.0787205696105957
+     },
+     "Q6_K": {
+      "cos": 0.8048220604149539,
+      "retention": 0.999790370464325,
+      "error": 0.737288236618042
+     },
+     "Q8_0": {
+      "cos": 0.9754479703175578,
+      "retention": 0.999849259853363,
+      "error": 0.22573810815811157
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.033762332051992416,
+     "Q4_K": {
+      "cos": 0.15046147041356858,
+      "retention": 0.08754988759756088,
+      "error": 1.0786571502685547
+     },
+     "Q6_K": {
+      "cos": 0.8036358674677951,
+      "retention": 0.9993510842323303,
+      "error": 0.7400482296943665
+     },
+     "Q8_0": {
+      "cos": 0.97533865896716,
+      "retention": 1.0001736879348755,
+      "error": 0.22633260488510132
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.03514910861849785,
+     "Q6_K": {
+      "cos": 0.889515116010533,
+      "retention": 0.9832717180252075,
+      "error": 0.5053369998931885
+     },
+     "Q8_0": {
+      "cos": 0.9773868460355685,
+      "retention": 0.999692440032959,
+      "error": 0.21628332138061523
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.4982814891733977,
+    "error": 0.9189143180847168
+   }
+  },
+  {
+   "layer": 10,
+   "expert": 242,
+   "donor": "agentworld",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.88818359375,
+     "drift_rel": 0.0050701298750936985,
+     "base_vs_official_rel": 0.07327268272638321
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.892333984375,
+     "drift_rel": 0.005045371130108833,
+     "base_vs_official_rel": 0.07303842902183533
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.85791015625,
+     "drift_rel": 0.00036608183290809393,
+     "base_vs_official_rel": 0.029353884980082512
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.06792914122343063,
+     "Q4_K": {
+      "cos": 0.5949377557510364,
+      "retention": 0.6041291356086731,
+      "error": 0.9071272015571594
+     },
+     "Q6_K": {
+      "cos": 0.9373753365739124,
+      "retention": 0.9998977184295654,
+      "error": 0.37154990434646606
+     },
+     "Q8_0": {
+      "cos": 0.993665346648152,
+      "retention": 1.0000309944152832,
+      "error": 0.11309897899627686
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.06752466410398483,
+     "Q4_K": {
+      "cos": 0.5908001505748726,
+      "retention": 0.5969425439834595,
+      "error": 0.9094052910804749
+     },
+     "Q6_K": {
+      "cos": 0.9367718936647316,
+      "retention": 0.9995366334915161,
+      "error": 0.37338370084762573
+     },
+     "Q8_0": {
+      "cos": 0.9936444503798841,
+      "retention": 1.0001364946365356,
+      "error": 0.11329913884401321
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.0702982172369957,
+     "Q6_K": {
+      "cos": 0.9685260245260067,
+      "retention": 1.0003039836883545,
+      "error": 0.2570766806602478
+     },
+     "Q8_0": {
+      "cos": 0.9941879657707889,
+      "retention": 0.9999132752418518,
+      "error": 0.10827736556529999
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.7236399823775306,
+    "error": 0.7500014901161194
+   }
+  },
+  {
+   "layer": 10,
+   "expert": 242,
+   "donor": "collinzrj",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.88818359375,
+     "drift_rel": 0.0050701298750936985,
+     "base_vs_official_rel": 0.07327268272638321
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.892333984375,
+     "drift_rel": 0.005045371130108833,
+     "base_vs_official_rel": 0.07303842902183533
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.85791015625,
+     "drift_rel": 0.00036608183290809393,
+     "base_vs_official_rel": 0.029353884980082512
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.012656938284635544,
+     "Q4_K": {
+      "cos": 0.05348911581907747,
+      "retention": 0.0355495885014534,
+      "error": 1.1707425117492676
+     },
+     "Q6_K": {
+      "cos": 0.514572113045463,
+      "retention": 0.9770475625991821,
+      "error": 1.6282352209091187
+     },
+     "Q8_0": {
+      "cos": 0.8611781932785024,
+      "retention": 0.9998934864997864,
+      "error": 0.5901774168014526
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.012638361193239689,
+     "Q4_K": {
+      "cos": 0.057601375169929636,
+      "retention": 0.03841863572597504,
+      "error": 1.1696354150772095
+     },
+     "Q6_K": {
+      "cos": 0.516702649137527,
+      "retention": 0.9763929843902588,
+      "error": 1.6180217266082764
+     },
+     "Q8_0": {
+      "cos": 0.8622559095127016,
+      "retention": 1.0008513927459717,
+      "error": 0.5878806710243225
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.01969197578728199,
+     "Q6_K": {
+      "cos": 0.7228908008087342,
+      "retention": 0.7897881865501404,
+      "error": 0.7836263179779053
+     },
+     "Q8_0": {
+      "cos": 0.9331771985403168,
+      "retention": 0.9994505047798157,
+      "error": 0.38493812084198
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.4753425226552042,
+    "error": 0.9926097989082336
+   }
+  },
+  {
+   "layer": 10,
+   "expert": 242,
+   "donor": "collinzrj",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.88818359375,
+     "drift_rel": 0.0050701298750936985,
+     "base_vs_official_rel": 0.07327268272638321
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.892333984375,
+     "drift_rel": 0.005045371130108833,
+     "base_vs_official_rel": 0.07303842902183533
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.85791015625,
+     "drift_rel": 0.00036608183290809393,
+     "base_vs_official_rel": 0.029353884980082512
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.025313876569271088,
+     "Q4_K": {
+      "cos": 0.20621329909348426,
+      "retention": 0.13648547232151031,
+      "error": 1.0794024467468262
+     },
+     "Q6_K": {
+      "cos": 0.7317003692500397,
+      "retention": 0.9964393973350525,
+      "error": 0.9282501935958862
+     },
+     "Q8_0": {
+      "cos": 0.9576972064390732,
+      "retention": 1.0001676082611084,
+      "error": 0.3005382716655731
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.025276722386479378,
+     "Q4_K": {
+      "cos": 0.23766803549398682,
+      "retention": 0.16230590641498566,
+      "error": 1.0685367584228516
+     },
+     "Q6_K": {
+      "cos": 0.7327390545716784,
+      "retention": 0.9949200749397278,
+      "error": 0.9240114092826843
+     },
+     "Q8_0": {
+      "cos": 0.9580104114550544,
+      "retention": 1.000054955482483,
+      "error": 0.299315869808197
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.03938395157456398,
+     "Q6_K": {
+      "cos": 0.910105286321219,
+      "retention": 0.9879289269447327,
+      "error": 0.44996923208236694
+     },
+     "Q8_0": {
+      "cos": 0.9819439579757302,
+      "retention": 1.0002787113189697,
+      "error": 0.19270280003547668
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.6546511644479781,
+    "error": 0.8042765855789185
+   }
+  },
+  {
+   "layer": 10,
+   "expert": 50,
+   "donor": "agentworld",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.887451171875,
+     "drift_rel": 0.005064636934548616,
+     "base_vs_official_rel": 0.07258494198322296
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.89208984375,
+     "drift_rel": 0.004800707101821899,
+     "base_vs_official_rel": 0.07242604345083237
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.854248046875,
+     "drift_rel": 0.0006222169031389058,
+     "base_vs_official_rel": 0.028842518106102943
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.02639976516366005,
+     "Q4_K": {
+      "cos": 0.09887447530279794,
+      "retention": 0.05842328816652298,
+      "error": 1.1101000308990479
+     },
+     "Q6_K": {
+      "cos": 0.7332820337532415,
+      "retention": 0.9990253448486328,
+      "error": 0.9263208508491516
+     },
+     "Q8_0": {
+      "cos": 0.961527396081202,
+      "retention": 1.0002702474594116,
+      "error": 0.2857758402824402
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.02695566788315773,
+     "Q4_K": {
+      "cos": 0.10157336061854408,
+      "retention": 0.06036156788468361,
+      "error": 1.110160231590271
+     },
+     "Q6_K": {
+      "cos": 0.7391033689525212,
+      "retention": 0.9982401132583618,
+      "error": 0.909750759601593
+     },
+     "Q8_0": {
+      "cos": 0.9630592359950392,
+      "retention": 0.9994443655014038,
+      "error": 0.27946189045906067
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.028296759352087975,
+     "Q6_K": {
+      "cos": 0.842052238722282,
+      "retention": 0.9541929364204407,
+      "error": 0.6129414439201355
+     },
+     "Q8_0": {
+      "cos": 0.9664766732726775,
+      "retention": 0.9992653131484985,
+      "error": 0.265463650226593
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.47546585320086454,
+    "error": 0.9519912600517273
+   }
+  },
+  {
+   "layer": 10,
+   "expert": 50,
+   "donor": "agentworld",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.887451171875,
+     "drift_rel": 0.005064636934548616,
+     "base_vs_official_rel": 0.07258494198322296
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.89208984375,
+     "drift_rel": 0.004800707101821899,
+     "base_vs_official_rel": 0.07242604345083237
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.854248046875,
+     "drift_rel": 0.0006222169031389058,
+     "base_vs_official_rel": 0.028842518106102943
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.0527995303273201,
+     "Q4_K": {
+      "cos": 0.4066701293164959,
+      "retention": 0.3232598304748535,
+      "error": 0.9926473498344421
+     },
+     "Q6_K": {
+      "cos": 0.9043616955228939,
+      "retention": 1.0004534721374512,
+      "error": 0.47210693359375
+     },
+     "Q8_0": {
+      "cos": 0.9899148540314932,
+      "retention": 1.0000797510147095,
+      "error": 0.14311715960502625
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.05391133576631546,
+     "Q4_K": {
+      "cos": 0.4214616706281486,
+      "retention": 0.3421548306941986,
+      "error": 0.9873029589653015
+     },
+     "Q6_K": {
+      "cos": 0.907155863786381,
+      "retention": 0.9999530911445618,
+      "error": 0.4638344347476959
+     },
+     "Q8_0": {
+      "cos": 0.9903260415993295,
+      "retention": 0.999880850315094,
+      "error": 0.1400977373123169
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.05659351870417595,
+     "Q6_K": {
+      "cos": 0.9534109310588623,
+      "retention": 0.9997279047966003,
+      "error": 0.316327840089798
+     },
+     "Q8_0": {
+      "cos": 0.9912845091871373,
+      "retention": 0.9997607469558716,
+      "error": 0.13286413252353668
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.6543215596609478,
+    "error": 0.7974569201469421
+   }
+  },
+  {
+   "layer": 10,
+   "expert": 50,
+   "donor": "collinzrj",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.887451171875,
+     "drift_rel": 0.005064636934548616,
+     "base_vs_official_rel": 0.07258494198322296
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.89208984375,
+     "drift_rel": 0.004800707101821899,
+     "base_vs_official_rel": 0.07242604345083237
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.854248046875,
+     "drift_rel": 0.0006222169031389058,
+     "base_vs_official_rel": 0.028842518106102943
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.008986888453364372,
+     "Q4_K": {
+      "cos": 0.022826038755788265,
+      "retention": 0.017146576195955276,
+      "error": 1.2369375228881836
+     },
+     "Q6_K": {
+      "cos": 0.4064080264691284,
+      "retention": 0.9506456851959229,
+      "error": 2.1378138065338135
+     },
+     "Q8_0": {
+      "cos": 0.7753014700214959,
+      "retention": 0.998934268951416,
+      "error": 0.8137722015380859
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.009486575610935688,
+     "Q4_K": {
+      "cos": 0.024791574153897367,
+      "retention": 0.017549235373735428,
+      "error": 1.2107892036437988
+     },
+     "Q6_K": {
+      "cos": 0.420234745192909,
+      "retention": 0.9601476192474365,
+      "error": 2.0736236572265625
+     },
+     "Q8_0": {
+      "cos": 0.7894166116293766,
+      "retention": 0.9983597993850708,
+      "error": 0.7763354182243347
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.018654784187674522,
+     "Q6_K": {
+      "cos": 0.7076040726371694,
+      "retention": 0.7616042494773865,
+      "error": 0.7970220446586609
+     },
+     "Q8_0": {
+      "cos": 0.9281439062784159,
+      "retention": 1.0003694295883179,
+      "error": 0.4011836051940918
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.5302938729667572,
+    "error": 0.9605587124824524
+   }
+  },
+  {
+   "layer": 10,
+   "expert": 50,
+   "donor": "collinzrj",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.887451171875,
+     "drift_rel": 0.005064636934548616,
+     "base_vs_official_rel": 0.07258494198322296
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.89208984375,
+     "drift_rel": 0.004800707101821899,
+     "base_vs_official_rel": 0.07242604345083237
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.854248046875,
+     "drift_rel": 0.0006222169031389058,
+     "base_vs_official_rel": 0.028842518106102943
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.017973776906728745,
+     "Q4_K": {
+      "cos": 0.06933575493393956,
+      "retention": 0.04292801767587662,
+      "error": 1.1390740871429443
+     },
+     "Q6_K": {
+      "cos": 0.6166157934036934,
+      "retention": 0.9896612763404846,
+      "error": 1.2635868787765503
+     },
+     "Q8_0": {
+      "cos": 0.9234375401063208,
+      "retention": 0.999555766582489,
+      "error": 0.4153788387775421
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.018973151221871376,
+     "Q4_K": {
+      "cos": 0.08470302934880888,
+      "retention": 0.051351308822631836,
+      "error": 1.1246598958969116
+     },
+     "Q6_K": {
+      "cos": 0.6330767817703138,
+      "retention": 0.9919388890266418,
+      "error": 1.2129064798355103
+     },
+     "Q8_0": {
+      "cos": 0.9301013421252399,
+      "retention": 0.9992843270301819,
+      "error": 0.39462244510650635
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.037309568375349045,
+     "Q6_K": {
+      "cos": 0.9030989638697342,
+      "retention": 0.9838762879371643,
+      "error": 0.46811842918395996
+     },
+     "Q8_0": {
+      "cos": 0.9804365139066097,
+      "retention": 1.0001449584960938,
+      "error": 0.2007911503314972
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.709595956207931,
+    "error": 0.7486118078231812
+   }
+  },
+  {
+   "layer": 19,
+   "expert": 191,
+   "donor": "agentworld",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.888671875,
+     "drift_rel": 0.004986178129911423,
+     "base_vs_official_rel": 0.0723131075501442
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.895263671875,
+     "drift_rel": 0.004639692138880491,
+     "base_vs_official_rel": 0.07228808104991913
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.8671875,
+     "drift_rel": 0.0002635418204590678,
+     "base_vs_official_rel": 0.027844201773405075
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.033561356365680695,
+     "Q4_K": {
+      "cos": 0.15594324313726785,
+      "retention": 0.09077873080968857,
+      "error": 1.07579505443573
+     },
+     "Q6_K": {
+      "cos": 0.8053314954341348,
+      "retention": 0.9994354844093323,
+      "error": 0.7357025742530823
+     },
+     "Q8_0": {
+      "cos": 0.9756887197029517,
+      "retention": 1.0000059604644775,
+      "error": 0.22462205588817596
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.03369348123669624,
+     "Q4_K": {
+      "cos": 0.16063732031223527,
+      "retention": 0.09398537129163742,
+      "error": 1.0744142532348633
+     },
+     "Q6_K": {
+      "cos": 0.8064125021388692,
+      "retention": 1.0000767707824707,
+      "error": 0.7333633899688721
+     },
+     "Q8_0": {
+      "cos": 0.9758619661832251,
+      "retention": 0.9997476935386658,
+      "error": 0.22373263537883759
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.0351431667804718,
+     "Q6_K": {
+      "cos": 0.8911151278072458,
+      "retention": 0.983514666557312,
+      "error": 0.5010972023010254
+     },
+     "Q8_0": {
+      "cos": 0.9778652057774997,
+      "retention": 0.9996151328086853,
+      "error": 0.21388858556747437
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.5084645530313001,
+    "error": 0.9135072231292725
+   }
+  },
+  {
+   "layer": 19,
+   "expert": 191,
+   "donor": "agentworld",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.888671875,
+     "drift_rel": 0.004986178129911423,
+     "base_vs_official_rel": 0.0723131075501442
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.895263671875,
+     "drift_rel": 0.004639692138880491,
+     "base_vs_official_rel": 0.07228808104991913
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.8671875,
+     "drift_rel": 0.0002635418204590678,
+     "base_vs_official_rel": 0.027844201773405075
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.06712271273136139,
+     "Q4_K": {
+      "cos": 0.6001958858095979,
+      "retention": 0.6108800768852234,
+      "error": 0.9023076295852661
+     },
+     "Q6_K": {
+      "cos": 0.9372532684322332,
+      "retention": 0.99997878074646,
+      "error": 0.37197867035865784
+     },
+     "Q8_0": {
+      "cos": 0.9937295545519681,
+      "retention": 1.0000121593475342,
+      "error": 0.11251676827669144
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.06738696247339249,
+     "Q4_K": {
+      "cos": 0.6030976561958997,
+      "retention": 0.6150317192077637,
+      "error": 0.8999468684196472
+     },
+     "Q6_K": {
+      "cos": 0.9378458479329667,
+      "retention": 1.0002652406692505,
+      "error": 0.3701474964618683
+     },
+     "Q8_0": {
+      "cos": 0.9937757086416645,
+      "retention": 0.9998095035552979,
+      "error": 0.11207558214664459
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.0702863335609436,
+     "Q6_K": {
+      "cos": 0.9689894987730948,
+      "retention": 0.9994817972183228,
+      "error": 0.25487589836120605
+     },
+     "Q8_0": {
+      "cos": 0.9943170353720521,
+      "retention": 1.0000998973846436,
+      "error": 0.10707800835371017
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.7298139239322068,
+    "error": 0.7397209405899048
+   }
+  },
+  {
+   "layer": 19,
+   "expert": 191,
+   "donor": "collinzrj",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.888671875,
+     "drift_rel": 0.004986178129911423,
+     "base_vs_official_rel": 0.0723131075501442
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.895263671875,
+     "drift_rel": 0.004639692138880491,
+     "base_vs_official_rel": 0.07228808104991913
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.8671875,
+     "drift_rel": 0.0002635418204590678,
+     "base_vs_official_rel": 0.027844201773405075
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.01486456673592329,
+     "Q4_K": {
+      "cos": 0.09836105920625185,
+      "retention": 0.06313332915306091,
+      "error": 1.1339010000228882
+     },
+     "Q6_K": {
+      "cos": 0.5889262649679907,
+      "retention": 0.9878029227256775,
+      "error": 1.3556143045425415
+     },
+     "Q8_0": {
+      "cos": 0.8997160383082644,
+      "retention": 0.9997357726097107,
+      "error": 0.4849972426891327
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.013266831636428833,
+     "Q4_K": {
+      "cos": 0.07571686036664747,
+      "retention": 0.04850011691451073,
+      "error": 1.1460039615631104
+     },
+     "Q6_K": {
+      "cos": 0.5464426566867113,
+      "retention": 0.983281672000885,
+      "error": 1.5070937871932983
+     },
+     "Q8_0": {
+      "cos": 0.8786347872167708,
+      "retention": 1.0002700090408325,
+      "error": 0.5435962080955505
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.012218459509313107,
+     "Q6_K": {
+      "cos": 0.5534231265849219,
+      "retention": 0.5134338736534119,
+      "error": 0.9131469130516052
+     },
+     "Q8_0": {
+      "cos": 0.8557940848028504,
+      "retention": 0.9982946515083313,
+      "error": 0.603455662727356
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.21353013028312415,
+    "error": 1.0727934837341309
+   }
+  },
+  {
+   "layer": 19,
+   "expert": 191,
+   "donor": "collinzrj",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.888671875,
+     "drift_rel": 0.004986178129911423,
+     "base_vs_official_rel": 0.0723131075501442
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.895263671875,
+     "drift_rel": 0.004639692138880491,
+     "base_vs_official_rel": 0.07228808104991913
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.8671875,
+     "drift_rel": 0.0002635418204590678,
+     "base_vs_official_rel": 0.027844201773405075
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.02972913347184658,
+     "Q4_K": {
+      "cos": 0.4015446629351898,
+      "retention": 0.3275381326675415,
+      "error": 1.0051316022872925
+     },
+     "Q6_K": {
+      "cos": 0.7930354881336331,
+      "retention": 0.9985438585281372,
+      "error": 0.7670366168022156
+     },
+     "Q8_0": {
+      "cos": 0.9703346985869963,
+      "retention": 0.9995594620704651,
+      "error": 0.24904663860797882
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.026533663272857666,
+     "Q4_K": {
+      "cos": 0.31468694871007075,
+      "retention": 0.23106150329113007,
+      "error": 1.0377979278564453
+     },
+     "Q6_K": {
+      "cos": 0.757621419010725,
+      "retention": 0.9971441626548767,
+      "error": 0.8590446710586548
+     },
+     "Q8_0": {
+      "cos": 0.9630444849363868,
+      "retention": 1.0001589059829712,
+      "error": 0.27972128987312317
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.024436919018626213,
+     "Q6_K": {
+      "cos": 0.8157452020515628,
+      "retention": 0.8901654481887817,
+      "error": 0.6406651735305786
+     },
+     "Q8_0": {
+      "cos": 0.9565345401525727,
+      "retention": 0.9998679757118225,
+      "error": 0.3048290014266968
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.501879246176511,
+    "error": 0.9150992631912231
+   }
+  },
+  {
+   "layer": 19,
+   "expert": 255,
+   "donor": "agentworld",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.897705078125,
+     "drift_rel": 0.004586292430758476,
+     "base_vs_official_rel": 0.07243911921977997
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.887939453125,
+     "drift_rel": 0.004857438616454601,
+     "base_vs_official_rel": 0.07248932868242264
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.84912109375,
+     "drift_rel": 0.0002670055837370455,
+     "base_vs_official_rel": 0.030574960634112358
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.029008977115154266,
+     "Q4_K": {
+      "cos": 0.11328070644709666,
+      "retention": 0.06511320918798447,
+      "error": 1.095530390739441
+     },
+     "Q6_K": {
+      "cos": 0.7611357747622118,
+      "retention": 0.9976422190666199,
+      "error": 0.8501234650611877
+     },
+     "Q8_0": {
+      "cos": 0.9676719118076385,
+      "retention": 1.0000641345977783,
+      "error": 0.26065364480018616
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.031522028148174286,
+     "Q4_K": {
+      "cos": 0.12807561200100537,
+      "retention": 0.0736212283372879,
+      "error": 1.0877529382705688
+     },
+     "Q6_K": {
+      "cos": 0.7858693501654731,
+      "retention": 0.9985105991363525,
+      "error": 0.7857108116149902
+     },
+     "Q8_0": {
+      "cos": 0.9724541000704671,
+      "retention": 0.9998670220375061,
+      "error": 0.23966403305530548
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.03142397478222847,
+     "Q6_K": {
+      "cos": 0.8676579916369844,
+      "retention": 0.9711676239967346,
+      "error": 0.5572150349617004
+     },
+     "Q8_0": {
+      "cos": 0.9726227440227655,
+      "retention": 0.9997572302818298,
+      "error": 0.2388717383146286
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.4773611421628602,
+    "error": 0.9359837770462036
+   }
+  },
+  {
+   "layer": 19,
+   "expert": 255,
+   "donor": "agentworld",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.897705078125,
+     "drift_rel": 0.004586292430758476,
+     "base_vs_official_rel": 0.07243911921977997
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.887939453125,
+     "drift_rel": 0.004857438616454601,
+     "base_vs_official_rel": 0.07248932868242264
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.84912109375,
+     "drift_rel": 0.0002670055837370455,
+     "base_vs_official_rel": 0.030574960634112358
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.05801795423030853,
+     "Q4_K": {
+      "cos": 0.47770456607597656,
+      "retention": 0.41989076137542725,
+      "error": 0.9658281803131104
+     },
+     "Q6_K": {
+      "cos": 0.9182959955567286,
+      "retention": 0.9998540282249451,
+      "error": 0.43105122447013855
+     },
+     "Q8_0": {
+      "cos": 0.991581830621303,
+      "retention": 1.0001384019851685,
+      "error": 0.13059823215007782
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.06304405629634857,
+     "Q4_K": {
+      "cos": 0.5402580393679088,
+      "retention": 0.5159742832183838,
+      "error": 0.9381781816482544
+     },
+     "Q6_K": {
+      "cos": 0.929363054389901,
+      "retention": 0.9998666644096375,
+      "error": 0.3971692621707916
+     },
+     "Q8_0": {
+      "cos": 0.9928505962048931,
+      "retention": 1.0000379085540771,
+      "error": 0.12022706866264343
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.06284794956445694,
+     "Q6_K": {
+      "cos": 0.9617169450276698,
+      "retention": 0.9995603561401367,
+      "error": 0.2848263680934906
+     },
+     "Q8_0": {
+      "cos": 0.992902721878255,
+      "retention": 0.999828577041626,
+      "error": 0.1197584867477417
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.6832203782279209,
+    "error": 0.7769832015037537
+   }
+  },
+  {
+   "layer": 19,
+   "expert": 255,
+   "donor": "collinzrj",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.897705078125,
+     "drift_rel": 0.004586292430758476,
+     "base_vs_official_rel": 0.07243911921977997
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.887939453125,
+     "drift_rel": 0.004857438616454601,
+     "base_vs_official_rel": 0.07248932868242264
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.84912109375,
+     "drift_rel": 0.0002670055837370455,
+     "base_vs_official_rel": 0.030574960634112358
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.007956496439874172,
+     "Q4_K": {
+      "cos": 0.01670650691163112,
+      "retention": 0.012525377795100212,
+      "error": 1.2397880554199219
+     },
+     "Q6_K": {
+      "cos": 0.37226689551057607,
+      "retention": 0.946806788444519,
+      "error": 2.361145257949829
+     },
+     "Q8_0": {
+      "cos": 0.7369920474367975,
+      "retention": 1.0019458532333374,
+      "error": 0.9188979268074036
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.009198936633765697,
+     "Q4_K": {
+      "cos": 0.024515941153714037,
+      "retention": 0.017574356868863106,
+      "error": 1.216042399406433
+     },
+     "Q6_K": {
+      "cos": 0.4092940207559649,
+      "retention": 0.9516189694404602,
+      "error": 2.1219005584716797
+     },
+     "Q8_0": {
+      "cos": 0.7791877489971191,
+      "retention": 0.9997508525848389,
+      "error": 0.8042154312133789
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.016261152923107147,
+     "Q6_K": {
+      "cos": 0.6414171731435574,
+      "retention": 0.66302889585495,
+      "error": 0.8616651892662048
+     },
+     "Q8_0": {
+      "cos": 0.9081504857566511,
+      "retention": 0.9991450309753418,
+      "error": 0.4605896472930908
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.4692663429537479,
+    "error": 1.0070909261703491
+   }
+  },
+  {
+   "layer": 19,
+   "expert": 255,
+   "donor": "collinzrj",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.897705078125,
+     "drift_rel": 0.004586292430758476,
+     "base_vs_official_rel": 0.07243911921977997
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.887939453125,
+     "drift_rel": 0.004857438616454601,
+     "base_vs_official_rel": 0.07248932868242264
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.84912109375,
+     "drift_rel": 0.0002670055837370455,
+     "base_vs_official_rel": 0.030574960634112358
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.015912992879748344,
+     "Q4_K": {
+      "cos": 0.04952572864484035,
+      "retention": 0.030268141999840736,
+      "error": 1.145862340927124
+     },
+     "Q6_K": {
+      "cos": 0.5727583949438714,
+      "retention": 0.985512912273407,
+      "error": 1.4105257987976074
+     },
+     "Q8_0": {
+      "cos": 0.904803945657613,
+      "retention": 1.0004545450210571,
+      "error": 0.4708437919616699
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.018397873267531395,
+     "Q4_K": {
+      "cos": 0.0736711530760609,
+      "retention": 0.0441572330892086,
+      "error": 1.1273715496063232
+     },
+     "Q6_K": {
+      "cos": 0.6208283846245153,
+      "retention": 0.9886772036552429,
+      "error": 1.248491644859314
+     },
+     "Q8_0": {
+      "cos": 0.9258977418058546,
+      "retention": 1.0001771450042725,
+      "error": 0.4080791771411896
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.032522305846214294,
+     "Q6_K": {
+      "cos": 0.8773139528885138,
+      "retention": 0.9692597985267639,
+      "error": 0.5311038494110107
+     },
+     "Q8_0": {
+      "cos": 0.9745371319320835,
+      "retention": 0.9996733069419861,
+      "error": 0.23000958561897278
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.6635377769313635,
+    "error": 0.8050056099891663
+   }
+  },
+  {
+   "layer": 19,
+   "expert": 63,
+   "donor": "agentworld",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.88427734375,
+     "drift_rel": 0.0051657031290233135,
+     "base_vs_official_rel": 0.07273037731647491
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.8876953125,
+     "drift_rel": 0.005220423452556133,
+     "base_vs_official_rel": 0.07240556925535202
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.85986328125,
+     "drift_rel": 0.0005984868621453643,
+     "base_vs_official_rel": 0.027362821623682976
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.038310352712869644,
+     "Q4_K": {
+      "cos": 0.2110474865743215,
+      "retention": 0.1292271465063095,
+      "error": 1.0566481351852417
+     },
+     "Q6_K": {
+      "cos": 0.8370913007198238,
+      "retention": 1.000041127204895,
+      "error": 0.6535423994064331
+     },
+     "Q8_0": {
+      "cos": 0.9806386775808137,
+      "retention": 1.0000357627868652,
+      "error": 0.19969677925109863
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.03873332589864731,
+     "Q4_K": {
+      "cos": 0.21078393684954622,
+      "retention": 0.12800726294517517,
+      "error": 1.0549029111862183
+     },
+     "Q6_K": {
+      "cos": 0.8407931978462349,
+      "retention": 0.9994673132896423,
+      "error": 0.6435081958770752
+     },
+     "Q8_0": {
+      "cos": 0.9812813940891854,
+      "retention": 0.9999756813049316,
+      "error": 0.19624526798725128
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.03935516998171806,
+     "Q6_K": {
+      "cos": 0.9096805143127054,
+      "retention": 0.9926564693450928,
+      "error": 0.4532431662082672
+     },
+     "Q8_0": {
+      "cos": 0.9820664592962753,
+      "retention": 0.9997026920318604,
+      "error": 0.1919182538986206
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.5320342728813706,
+    "error": 0.8904974460601807
+   }
+  },
+  {
+   "layer": 19,
+   "expert": 63,
+   "donor": "agentworld",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.88427734375,
+     "drift_rel": 0.0051657031290233135,
+     "base_vs_official_rel": 0.07273037731647491
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.8876953125,
+     "drift_rel": 0.005220423452556133,
+     "base_vs_official_rel": 0.07240556925535202
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.85986328125,
+     "drift_rel": 0.0005984868621453643,
+     "base_vs_official_rel": 0.027362821623682976
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.07662070542573929,
+     "Q4_K": {
+      "cos": 0.677627546099595,
+      "retention": 0.7410678863525391,
+      "error": 0.8449048399925232
+     },
+     "Q6_K": {
+      "cos": 0.9500029386552186,
+      "retention": 1.000244379043579,
+      "error": 0.32874709367752075
+     },
+     "Q8_0": {
+      "cos": 0.9950290775734061,
+      "retention": 1.0000548362731934,
+      "error": 0.10008635371923447
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.07746665179729462,
+     "Q4_K": {
+      "cos": 0.683147690469688,
+      "retention": 0.7524543404579163,
+      "error": 0.8415929079055786
+     },
+     "Q6_K": {
+      "cos": 0.9512937632652022,
+      "retention": 0.9997454285621643,
+      "error": 0.32398104667663574
+     },
+     "Q8_0": {
+      "cos": 0.9952068930870983,
+      "retention": 1.0001921653747559,
+      "error": 0.09828037023544312
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.07871033996343613,
+     "Q6_K": {
+      "cos": 0.9748664586945505,
+      "retention": 1.0001943111419678,
+      "error": 0.2285740077495575
+     },
+     "Q8_0": {
+      "cos": 0.9954198873814395,
+      "retention": 0.9999851584434509,
+      "error": 0.09603641927242279
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.7773150221877466,
+    "error": 0.6951366066932678
+   }
+  },
+  {
+   "layer": 19,
+   "expert": 63,
+   "donor": "collinzrj",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.88427734375,
+     "drift_rel": 0.0051657031290233135,
+     "base_vs_official_rel": 0.07273037731647491
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.8876953125,
+     "drift_rel": 0.005220423452556133,
+     "base_vs_official_rel": 0.07240556925535202
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.85986328125,
+     "drift_rel": 0.0005984868621453643,
+     "base_vs_official_rel": 0.027362821623682976
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.01426308136433363,
+     "Q4_K": {
+      "cos": 0.05821822028163011,
+      "retention": 0.03706564009189606,
+      "error": 1.1537938117980957
+     },
+     "Q6_K": {
+      "cos": 0.5617490464949045,
+      "retention": 0.9853122234344482,
+      "error": 1.4511704444885254
+     },
+     "Q8_0": {
+      "cos": 0.8872298035306911,
+      "retention": 1.000722050666809,
+      "error": 0.52033931016922
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.013260332867503166,
+     "Q4_K": {
+      "cos": 0.054507031551445595,
+      "retention": 0.03612950071692467,
+      "error": 1.1692432165145874
+     },
+     "Q6_K": {
+      "cos": 0.5374613918945471,
+      "retention": 0.9835323095321655,
+      "error": 1.5432610511779785
+     },
+     "Q8_0": {
+      "cos": 0.8743486244927497,
+      "retention": 0.9994084239006042,
+      "error": 0.5547106862068176
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.02273787558078766,
+     "Q6_K": {
+      "cos": 0.779081206911886,
+      "retention": 0.8650441765785217,
+      "error": 0.7090566754341125
+     },
+     "Q8_0": {
+      "cos": 0.9490405679579332,
+      "retention": 0.9998922348022461,
+      "error": 0.33203691244125366
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.5321955422049729,
+    "error": 0.9345496892929077
+   }
+  },
+  {
+   "layer": 19,
+   "expert": 63,
+   "donor": "collinzrj",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.88427734375,
+     "drift_rel": 0.0051657031290233135,
+     "base_vs_official_rel": 0.07273037731647491
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.8876953125,
+     "drift_rel": 0.005220423452556133,
+     "base_vs_official_rel": 0.07240556925535202
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.85986328125,
+     "drift_rel": 0.0005984868621453643,
+     "base_vs_official_rel": 0.027362821623682976
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.02852616272866726,
+     "Q4_K": {
+      "cos": 0.28195420730378884,
+      "retention": 0.20036926865577698,
+      "error": 1.050852656364441
+     },
+     "Q6_K": {
+      "cos": 0.7727947245122894,
+      "retention": 0.9966639876365662,
+      "error": 0.8185111284255981
+     },
+     "Q8_0": {
+      "cos": 0.9665006002669484,
+      "retention": 1.000199317932129,
+      "error": 0.26561257243156433
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.026520665735006332,
+     "Q4_K": {
+      "cos": 0.24386608005064686,
+      "retention": 0.16692835092544556,
+      "error": 1.06522798538208
+     },
+     "Q6_K": {
+      "cos": 0.7514111672386942,
+      "retention": 0.996228814125061,
+      "error": 0.8748185038566589
+     },
+     "Q8_0": {
+      "cos": 0.9620474580123655,
+      "retention": 0.9999597072601318,
+      "error": 0.2836342751979828
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.04547575116157532,
+     "Q6_K": {
+      "cos": 0.9307409513503502,
+      "retention": 0.9953606724739075,
+      "error": 0.3910917341709137
+     },
+     "Q8_0": {
+      "cos": 0.9865262174524724,
+      "retention": 0.9999915957450867,
+      "error": 0.16583459079265594
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.7063992978655889,
+    "error": 0.7369439601898193
+   }
+  },
+  {
+   "layer": 19,
+   "expert": 127,
+   "donor": "agentworld",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.899658203125,
+     "drift_rel": 0.004708234686404467,
+     "base_vs_official_rel": 0.07257406413555145
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.898681640625,
+     "drift_rel": 0.004701141733676195,
+     "base_vs_official_rel": 0.07254087179899216
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.87060546875,
+     "drift_rel": 0.0004438610631041229,
+     "base_vs_official_rel": 0.031224846839904785
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.037465084344148636,
+     "Q4_K": {
+      "cos": 0.19933654973842396,
+      "retention": 0.11985444277524948,
+      "error": 1.0591723918914795
+     },
+     "Q6_K": {
+      "cos": 0.8314757745059447,
+      "retention": 0.9995482563972473,
+      "error": 0.6678467988967896
+     },
+     "Q8_0": {
+      "cos": 0.9798833687797578,
+      "retention": 1.0000238418579102,
+      "error": 0.20367005467414856
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.03837067261338234,
+     "Q4_K": {
+      "cos": 0.20514929074904956,
+      "retention": 0.1241183802485466,
+      "error": 1.057279348373413
+     },
+     "Q6_K": {
+      "cos": 0.8375891496511911,
+      "retention": 0.9999808669090271,
+      "error": 0.6522029042243958
+     },
+     "Q8_0": {
+      "cos": 0.9808114465435634,
+      "retention": 1.0001403093338013,
+      "error": 0.19879813492298126
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.039452362805604935,
+     "Q6_K": {
+      "cos": 0.9103914971734526,
+      "retention": 0.9928059577941895,
+      "error": 0.4512520730495453
+     },
+     "Q8_0": {
+      "cos": 0.9821825334335347,
+      "retention": 0.9995492696762085,
+      "error": 0.19125017523765564
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.5305760349250868,
+    "error": 0.88995760679245
+   }
+  },
+  {
+   "layer": 19,
+   "expert": 127,
+   "donor": "agentworld",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.899658203125,
+     "drift_rel": 0.004708234686404467,
+     "base_vs_official_rel": 0.07257406413555145
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.898681640625,
+     "drift_rel": 0.004701141733676195,
+     "base_vs_official_rel": 0.07254087179899216
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.87060546875,
+     "drift_rel": 0.0004438610631041229,
+     "base_vs_official_rel": 0.031224846839904785
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.07493016868829727,
+     "Q4_K": {
+      "cos": 0.6624861553363466,
+      "retention": 0.7150128483772278,
+      "error": 0.8572208881378174
+     },
+     "Q6_K": {
+      "cos": 0.9479839314927024,
+      "retention": 1.0000033378601074,
+      "error": 0.33577829599380493
+     },
+     "Q8_0": {
+      "cos": 0.9948372618052458,
+      "retention": 1.0001215934753418,
+      "error": 0.10202064365148544
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.07674134522676468,
+     "Q4_K": {
+      "cos": 0.6742339462018436,
+      "retention": 0.7377660870552063,
+      "error": 0.8495856523513794
+     },
+     "Q6_K": {
+      "cos": 0.9501430599330175,
+      "retention": 1.0001640319824219,
+      "error": 0.32822322845458984
+     },
+     "Q8_0": {
+      "cos": 0.9950802602596738,
+      "retention": 1.0000404119491577,
+      "error": 0.09956448525190353
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.07890472561120987,
+     "Q6_K": {
+      "cos": 0.9750448741084118,
+      "retention": 1.000135064125061,
+      "error": 0.22771626710891724
+     },
+     "Q8_0": {
+      "cos": 0.9954383644076804,
+      "retention": 0.9999536275863647,
+      "error": 0.09583818167448044
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.7749829021207588,
+    "error": 0.6905314922332764
+   }
+  },
+  {
+   "layer": 19,
+   "expert": 127,
+   "donor": "collinzrj",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.899658203125,
+     "drift_rel": 0.004708234686404467,
+     "base_vs_official_rel": 0.07257406413555145
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.898681640625,
+     "drift_rel": 0.004701141733676195,
+     "base_vs_official_rel": 0.07254087179899216
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.87060546875,
+     "drift_rel": 0.0004438610631041229,
+     "base_vs_official_rel": 0.031224846839904785
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.01065509207546711,
+     "Q4_K": {
+      "cos": 0.032306726687339665,
+      "retention": 0.021570125594735146,
+      "error": 1.1843419075012207
+     },
+     "Q6_K": {
+      "cos": 0.46295783951599634,
+      "retention": 0.972508430480957,
+      "error": 1.8621569871902466
+     },
+     "Q8_0": {
+      "cos": 0.821391795107387,
+      "retention": 0.9990788698196411,
+      "error": 0.6937482357025146
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.01095184963196516,
+     "Q4_K": {
+      "cos": 0.033993651283968196,
+      "retention": 0.022464072331786156,
+      "error": 1.1797455549240112
+     },
+     "Q6_K": {
+      "cos": 0.46817950268800346,
+      "retention": 0.9699546098709106,
+      "error": 1.8309085369110107
+     },
+     "Q8_0": {
+      "cos": 0.8276794887518893,
+      "retention": 1.0003353357315063,
+      "error": 0.6782682538032532
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.019158367067575455,
+     "Q6_K": {
+      "cos": 0.714185761151421,
+      "retention": 0.7725497484207153,
+      "error": 0.7905824184417725
+     },
+     "Q8_0": {
+      "cos": 0.9307823443176467,
+      "retention": 1.0007190704345703,
+      "error": 0.39303845167160034
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.5005815214781281,
+    "error": 0.9734758734703064
+   }
+  },
+  {
+   "layer": 19,
+   "expert": 127,
+   "donor": "collinzrj",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.899658203125,
+     "drift_rel": 0.004708234686404467,
+     "base_vs_official_rel": 0.07257406413555145
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.898681640625,
+     "drift_rel": 0.004701141733676195,
+     "base_vs_official_rel": 0.07254087179899216
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.87060546875,
+     "drift_rel": 0.0004438610631041229,
+     "base_vs_official_rel": 0.031224846839904785
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.02131018415093422,
+     "Q4_K": {
+      "cos": 0.12058059266477114,
+      "retention": 0.07246102392673492,
+      "error": 1.10282301902771
+     },
+     "Q6_K": {
+      "cos": 0.6765927762649451,
+      "retention": 0.9939879179000854,
+      "error": 1.0817996263504028
+     },
+     "Q8_0": {
+      "cos": 0.9423827603425328,
+      "retention": 0.9991158843040466,
+      "error": 0.354675829410553
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.02190369926393032,
+     "Q4_K": {
+      "cos": 0.14127151871190174,
+      "retention": 0.08720998466014862,
+      "error": 1.0984917879104614
+     },
+     "Q6_K": {
+      "cos": 0.6841108365062113,
+      "retention": 0.994583010673523,
+      "error": 1.0604023933410645
+     },
+     "Q8_0": {
+      "cos": 0.9452727109791897,
+      "retention": 1.0002353191375732,
+      "error": 0.3452509641647339
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.03831673413515091,
+     "Q6_K": {
+      "cos": 0.9063012133507021,
+      "retention": 0.9862291812896729,
+      "error": 0.4601077139377594
+     },
+     "Q8_0": {
+      "cos": 0.9812025643830642,
+      "retention": 1.000387191772461,
+      "error": 0.19675259292125702
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.6694501283577727,
+    "error": 0.7853840589523315
+   }
+  },
+  {
+   "layer": 29,
+   "expert": 49,
+   "donor": "agentworld",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.869140625,
+     "drift_rel": 0.006273097358644009,
+     "base_vs_official_rel": 0.07541631162166595
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.864013671875,
+     "drift_rel": 0.0060932934284210205,
+     "base_vs_official_rel": 0.07459636777639389
+    },
+    "down": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.871826171875,
+     "drift_rel": 0.005431158468127251,
+     "base_vs_official_rel": 0.07667964696884155
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.039983950555324554,
+     "Q4_K": {
+      "cos": 0.24683464148818143,
+      "retention": 0.1612667292356491,
+      "error": 1.0508811473846436
+     },
+     "Q6_K": {
+      "cos": 0.8421341491932256,
+      "retention": 0.9997053146362305,
+      "error": 0.6401553750038147
+     },
+     "Q8_0": {
+      "cos": 0.9807530691967274,
+      "retention": 0.9998855590820312,
+      "error": 0.19905810058116913
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.040007565170526505,
+     "Q4_K": {
+      "cos": 0.2218889334447237,
+      "retention": 0.13888297975063324,
+      "error": 1.0554782152175903
+     },
+     "Q6_K": {
+      "cos": 0.8435299926042227,
+      "retention": 0.9995381236076355,
+      "error": 0.6363995671272278
+     },
+     "Q8_0": {
+      "cos": 0.9813904372371441,
+      "retention": 0.9999701976776123,
+      "error": 0.19565533101558685
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.03867523372173309,
+     "Q4_K": {
+      "cos": 0.2157457259440396,
+      "retention": 0.13278955221176147,
+      "error": 1.05512273311615
+     },
+     "Q6_K": {
+      "cos": 0.8405962251613013,
+      "retention": 1.0006890296936035,
+      "error": 0.644809365272522
+     },
+     "Q8_0": {
+      "cos": 0.9812424970071345,
+      "retention": 1.0000252723693848,
+      "error": 0.19646458327770233
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.23022179482919314,
+    "error": 1.0582424402236938
+   }
+  },
+  {
+   "layer": 29,
+   "expert": 49,
+   "donor": "agentworld",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.869140625,
+     "drift_rel": 0.006273097358644009,
+     "base_vs_official_rel": 0.07541631162166595
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.864013671875,
+     "drift_rel": 0.0060932934284210205,
+     "base_vs_official_rel": 0.07459636777639389
+    },
+    "down": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.871826171875,
+     "drift_rel": 0.005431158468127251,
+     "base_vs_official_rel": 0.07667964696884155
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.07996790111064911,
+     "Q4_K": {
+      "cos": 0.7025888923895123,
+      "retention": 0.7765029072761536,
+      "error": 0.8175925016403198
+     },
+     "Q6_K": {
+      "cos": 0.9511742283310712,
+      "retention": 1.0002912282943726,
+      "error": 0.3245857059955597
+     },
+     "Q8_0": {
+      "cos": 0.9950619275962482,
+      "retention": 1.000133991241455,
+      "error": 0.09976032376289368
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.08001513034105301,
+     "Q4_K": {
+      "cos": 0.6927213147793007,
+      "retention": 0.765397846698761,
+      "error": 0.830681324005127
+     },
+     "Q6_K": {
+      "cos": 0.9521764653105697,
+      "retention": 1.0001729726791382,
+      "error": 0.32094335556030273
+     },
+     "Q8_0": {
+      "cos": 0.9952352868519255,
+      "retention": 1.0001184940338135,
+      "error": 0.09797927737236023
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.07735046744346619,
+     "Q4_K": {
+      "cos": 0.6812687029926038,
+      "retention": 0.7472504377365112,
+      "error": 0.8417681455612183
+     },
+     "Q6_K": {
+      "cos": 0.95144237587953,
+      "retention": 1.0002415180206299,
+      "error": 0.3236083388328552
+     },
+     "Q8_0": {
+      "cos": 0.9951957443616023,
+      "retention": 0.9999488592147827,
+      "error": 0.09837143868207932
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.6883377913663798,
+    "error": 0.8377188444137573
+   }
+  },
+  {
+   "layer": 29,
+   "expert": 49,
+   "donor": "collinzrj",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.869140625,
+     "drift_rel": 0.006273097358644009,
+     "base_vs_official_rel": 0.07541631162166595
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.864013671875,
+     "drift_rel": 0.0060932934284210205,
+     "base_vs_official_rel": 0.07459636777639389
+    },
+    "down": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.871826171875,
+     "drift_rel": 0.005431158468127251,
+     "base_vs_official_rel": 0.07667964696884155
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.017084255814552307,
+     "Q4_K": {
+      "cos": 0.09539576830358706,
+      "retention": 0.06313740462064743,
+      "error": 1.1453347206115723
+     },
+     "Q6_K": {
+      "cos": 0.6111333744407157,
+      "retention": 0.9877221584320068,
+      "error": 1.2793269157409668
+     },
+     "Q8_0": {
+      "cos": 0.9102288055074982,
+      "retention": 0.9999234080314636,
+      "error": 0.45490899682044983
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.01685183122754097,
+     "Q4_K": {
+      "cos": 0.08138562729764026,
+      "retention": 0.05332618206739426,
+      "error": 1.150084376335144
+     },
+     "Q6_K": {
+      "cos": 0.6044562650407139,
+      "retention": 0.9887061715126038,
+      "error": 1.303095817565918
+     },
+     "Q8_0": {
+      "cos": 0.9092535288236537,
+      "retention": 0.9994600415229797,
+      "error": 0.45753660798072815
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.026269501075148582,
+     "Q4_K": {
+      "cos": 0.12223314733173846,
+      "retention": 0.07298476994037628,
+      "error": 1.1002627611160278
+     },
+     "Q6_K": {
+      "cos": 0.7341166128054528,
+      "retention": 0.9969428777694702,
+      "error": 0.9221197366714478
+     },
+     "Q8_0": {
+      "cos": 0.9607540629176234,
+      "retention": 0.9998548030853271,
+      "error": 0.28868886828422546
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.09408687974616138,
+    "error": 1.1166425943374634
+   }
+  },
+  {
+   "layer": 29,
+   "expert": 49,
+   "donor": "collinzrj",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.869140625,
+     "drift_rel": 0.006273097358644009,
+     "base_vs_official_rel": 0.07541631162166595
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.864013671875,
+     "drift_rel": 0.0060932934284210205,
+     "base_vs_official_rel": 0.07459636777639389
+    },
+    "down": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.871826171875,
+     "drift_rel": 0.005431158468127251,
+     "base_vs_official_rel": 0.07667964696884155
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.034168511629104614,
+     "Q4_K": {
+      "cos": 0.40273526054164266,
+      "retention": 0.33273425698280334,
+      "error": 1.0085259675979614
+     },
+     "Q6_K": {
+      "cos": 0.8130277611584333,
+      "retention": 0.9967229962348938,
+      "error": 0.7137740254402161
+     },
+     "Q8_0": {
+      "cos": 0.9743208791881162,
+      "retention": 0.9998835921287537,
+      "error": 0.23106971383094788
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.03370366245508194,
+     "Q4_K": {
+      "cos": 0.37393652836484836,
+      "retention": 0.2996757924556732,
+      "error": 1.0212316513061523
+     },
+     "Q6_K": {
+      "cos": 0.8093193667810495,
+      "retention": 0.9974005818367004,
+      "error": 0.7238698601722717
+     },
+     "Q8_0": {
+      "cos": 0.9743440893908062,
+      "retention": 1.0002319812774658,
+      "error": 0.23104237020015717
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.052539002150297165,
+     "Q4_K": {
+      "cos": 0.4857494757328444,
+      "retention": 0.4291681945323944,
+      "error": 0.9603506922721863
+     },
+     "Q6_K": {
+      "cos": 0.903285711430509,
+      "retention": 1.000603199005127,
+      "error": 0.47525808215141296
+     },
+     "Q8_0": {
+      "cos": 0.9897257555968799,
+      "retention": 1.000011920928955,
+      "error": 0.14446374773979187
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.44967263110364863,
+    "error": 0.962134838104248
+   }
+  },
+  {
+   "layer": 29,
+   "expert": 113,
+   "donor": "agentworld",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.875,
+     "drift_rel": 0.005391094367951155,
+     "base_vs_official_rel": 0.07295990735292435
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.8916015625,
+     "drift_rel": 0.005000500939786434,
+     "base_vs_official_rel": 0.07284268736839294
+    },
+    "down": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.89208984375,
+     "drift_rel": 0.004622452426701784,
+     "base_vs_official_rel": 0.0756753608584404
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.03276539221405983,
+     "Q4_K": {
+      "cos": 0.14023218533200768,
+      "retention": 0.08094799518585205,
+      "error": 1.0822856426239014
+     },
+     "Q6_K": {
+      "cos": 0.7975699264687666,
+      "retention": 1.0000650882720947,
+      "error": 0.7563682198524475
+     },
+     "Q8_0": {
+      "cos": 0.974222395411163,
+      "retention": 0.9996333718299866,
+      "error": 0.23147182166576385
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.03468594327569008,
+     "Q4_K": {
+      "cos": 0.15849667742195778,
+      "retention": 0.09171837568283081,
+      "error": 1.0730611085891724
+     },
+     "Q6_K": {
+      "cos": 0.813025012822427,
+      "retention": 0.999355137348175,
+      "error": 0.7156529426574707
+     },
+     "Q8_0": {
+      "cos": 0.9770609882680231,
+      "retention": 0.9999967217445374,
+      "error": 0.21795637905597687
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.03481275960803032,
+     "Q4_K": {
+      "cos": 0.1865165611953319,
+      "retention": 0.11217684298753738,
+      "error": 1.0664867162704468
+     },
+     "Q6_K": {
+      "cos": 0.8162413010464958,
+      "retention": 1.0005320310592651,
+      "error": 0.7081345319747925
+     },
+     "Q8_0": {
+      "cos": 0.9775225800213703,
+      "retention": 0.9997467994689941,
+      "error": 0.21562179923057556
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.16590430665558495,
+    "error": 1.0752393007278442
+   }
+  },
+  {
+   "layer": 29,
+   "expert": 113,
+   "donor": "agentworld",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.875,
+     "drift_rel": 0.005391094367951155,
+     "base_vs_official_rel": 0.07295990735292435
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.8916015625,
+     "drift_rel": 0.005000500939786434,
+     "base_vs_official_rel": 0.07284268736839294
+    },
+    "down": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.89208984375,
+     "drift_rel": 0.004622452426701784,
+     "base_vs_official_rel": 0.0756753608584404
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.06553078442811966,
+     "Q4_K": {
+      "cos": 0.5716306065913903,
+      "retention": 0.56614750623703,
+      "error": 0.921203076839447
+     },
+     "Q6_K": {
+      "cos": 0.9343252221990314,
+      "retention": 0.999999463558197,
+      "error": 0.3814682960510254
+     },
+     "Q8_0": {
+      "cos": 0.9933279698763189,
+      "retention": 0.9997880458831787,
+      "error": 0.11607273668050766
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.06937188655138016,
+     "Q4_K": {
+      "cos": 0.6093469956404488,
+      "retention": 0.6289357542991638,
+      "error": 0.8985849618911743
+     },
+     "Q6_K": {
+      "cos": 0.9407363937155943,
+      "retention": 0.9997518658638,
+      "error": 0.3604077994823456
+     },
+     "Q8_0": {
+      "cos": 0.9941065899202348,
+      "retention": 1.0000289678573608,
+      "error": 0.10905171930789948
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.06962551921606064,
+     "Q4_K": {
+      "cos": 0.6213781527906916,
+      "retention": 0.6417001485824585,
+      "error": 0.8849170804023743
+     },
+     "Q6_K": {
+      "cos": 0.9421099938091864,
+      "retention": 1.0005123615264893,
+      "error": 0.35608407855033875
+     },
+     "Q8_0": {
+      "cos": 0.9942163917170639,
+      "retention": 0.9999774098396301,
+      "error": 0.10801655054092407
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.5989526200027283,
+    "error": 0.9002028703689575
+   }
+  },
+  {
+   "layer": 29,
+   "expert": 113,
+   "donor": "collinzrj",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.875,
+     "drift_rel": 0.005391094367951155,
+     "base_vs_official_rel": 0.07295990735292435
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.8916015625,
+     "drift_rel": 0.005000500939786434,
+     "base_vs_official_rel": 0.07284268736839294
+    },
+    "down": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.89208984375,
+     "drift_rel": 0.004622452426701784,
+     "base_vs_official_rel": 0.0756753608584404
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.0071767354384064674,
+     "Q4_K": {
+      "cos": 0.01914459345427101,
+      "retention": 0.017295392230153084,
+      "error": 1.3347597122192383
+     },
+     "Q6_K": {
+      "cos": 0.3512501095868231,
+      "retention": 0.9429169297218323,
+      "error": 2.514051675796509
+     },
+     "Q8_0": {
+      "cos": 0.7061747057961548,
+      "retention": 1.00312340259552,
+      "error": 1.0057780742645264
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.00798326637595892,
+     "Q4_K": {
+      "cos": 0.018039565932272295,
+      "retention": 0.01431380957365036,
+      "error": 1.2653027772903442
+     },
+     "Q6_K": {
+      "cos": 0.37238730218130556,
+      "retention": 0.941308319568634,
+      "error": 2.3466882705688477
+     },
+     "Q8_0": {
+      "cos": 0.737864564627097,
+      "retention": 0.9999383687973022,
+      "error": 0.9146786332130432
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.014598524197936058,
+     "Q4_K": {
+      "cos": 0.044714428710281015,
+      "retention": 0.027852721512317657,
+      "error": 1.1542648077011108
+     },
+     "Q6_K": {
+      "cos": 0.5450597869674909,
+      "retention": 0.9820120930671692,
+      "error": 1.5106059312820435
+     },
+     "Q8_0": {
+      "cos": 0.8899618352753261,
+      "retention": 0.9998726844787598,
+      "error": 0.5123550295829773
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.03819504303159753,
+    "error": 1.193964958190918
+   }
+  },
+  {
+   "layer": 29,
+   "expert": 113,
+   "donor": "collinzrj",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.875,
+     "drift_rel": 0.005391094367951155,
+     "base_vs_official_rel": 0.07295990735292435
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.8916015625,
+     "drift_rel": 0.005000500939786434,
+     "base_vs_official_rel": 0.07284268736839294
+    },
+    "down": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.89208984375,
+     "drift_rel": 0.004622452426701784,
+     "base_vs_official_rel": 0.0756753608584404
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.014353470876812935,
+     "Q4_K": {
+      "cos": 0.054165541582782216,
+      "retention": 0.03557177260518074,
+      "error": 1.1662615537643433
+     },
+     "Q6_K": {
+      "cos": 0.5404038338380843,
+      "retention": 0.9765113592147827,
+      "error": 1.5206021070480347
+     },
+     "Q8_0": {
+      "cos": 0.8868719877284449,
+      "retention": 1.0011500120162964,
+      "error": 0.5215478539466858
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.01596653275191784,
+     "Q4_K": {
+      "cos": 0.05605619573628178,
+      "retention": 0.03512915223836899,
+      "error": 1.1499946117401123
+     },
+     "Q6_K": {
+      "cos": 0.5736975418955232,
+      "retention": 0.9833757281303406,
+      "error": 1.4040607213974
+     },
+     "Q8_0": {
+      "cos": 0.9054465573449956,
+      "retention": 0.9999076724052429,
+      "error": 0.4687405824661255
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.029197048395872116,
+     "Q4_K": {
+      "cos": 0.15978500590079692,
+      "retention": 0.09578287601470947,
+      "error": 1.0806427001953125
+     },
+     "Q6_K": {
+      "cos": 0.7686188935995981,
+      "retention": 0.9994961619377136,
+      "error": 0.8318577408790588
+     },
+     "Q8_0": {
+      "cos": 0.9687296906719468,
+      "retention": 1.0001012086868286,
+      "error": 0.256153404712677
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.1328051884359097,
+    "error": 1.0956907272338867
+   }
+  },
+  {
+   "layer": 29,
+   "expert": 177,
+   "donor": "agentworld",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.8857421875,
+     "drift_rel": 0.005223269108682871,
+     "base_vs_official_rel": 0.07349773496389389
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.889404296875,
+     "drift_rel": 0.005231271497905254,
+     "base_vs_official_rel": 0.07340281456708908
+    },
+    "down": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.897705078125,
+     "drift_rel": 0.004867338575422764,
+     "base_vs_official_rel": 0.0752534419298172
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.037664592266082764,
+     "Q4_K": {
+      "cos": 0.20628113416109306,
+      "retention": 0.1268816739320755,
+      "error": 1.0604742765426636
+     },
+     "Q6_K": {
+      "cos": 0.8317825847839929,
+      "retention": 0.9980224967002869,
+      "error": 0.6660319566726685
+     },
+     "Q8_0": {
+      "cos": 0.9798436380448112,
+      "retention": 0.999721884727478,
+      "error": 0.20381580293178558
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.038661304861307144,
+     "Q4_K": {
+      "cos": 0.20828711110902226,
+      "retention": 0.12653571367263794,
+      "error": 1.0564212799072266
+     },
+     "Q6_K": {
+      "cos": 0.838250657092343,
+      "retention": 0.998963475227356,
+      "error": 0.6498152613639832
+     },
+     "Q8_0": {
+      "cos": 0.9810132462117466,
+      "retention": 0.9999514222145081,
+      "error": 0.19768185913562775
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.039642296731472015,
+     "Q4_K": {
+      "cos": 0.2495683377119312,
+      "retention": 0.16028055548667908,
+      "error": 1.0449556112289429
+     },
+     "Q6_K": {
+      "cos": 0.8470048293116403,
+      "retention": 0.9989356994628906,
+      "error": 0.6269247531890869
+     },
+     "Q8_0": {
+      "cos": 0.9823096514000402,
+      "retention": 1.0002782344818115,
+      "error": 0.19068659842014313
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.2255583863450868,
+    "error": 1.0494701862335205
+   }
+  },
+  {
+   "layer": 29,
+   "expert": 177,
+   "donor": "agentworld",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.8857421875,
+     "drift_rel": 0.005223269108682871,
+     "base_vs_official_rel": 0.07349773496389389
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.889404296875,
+     "drift_rel": 0.005231271497905254,
+     "base_vs_official_rel": 0.07340281456708908
+    },
+    "down": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.897705078125,
+     "drift_rel": 0.004867338575422764,
+     "base_vs_official_rel": 0.0752534419298172
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.07532918453216553,
+     "Q4_K": {
+      "cos": 0.6658190756091343,
+      "retention": 0.7196991443634033,
+      "error": 0.8538087606430054
+     },
+     "Q6_K": {
+      "cos": 0.9480259591859261,
+      "retention": 0.9995519518852234,
+      "error": 0.33547985553741455
+     },
+     "Q8_0": {
+      "cos": 0.9948454775839711,
+      "retention": 1.0001145601272583,
+      "error": 0.10193808376789093
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.07732260972261429,
+     "Q4_K": {
+      "cos": 0.6789844405627019,
+      "retention": 0.7452253699302673,
+      "error": 0.8450894951820374
+     },
+     "Q6_K": {
+      "cos": 0.9506348646100324,
+      "retention": 0.9995580315589905,
+      "error": 0.3262750506401062
+     },
+     "Q8_0": {
+      "cos": 0.9951316130866422,
+      "retention": 1.0001448392868042,
+      "error": 0.09904997050762177
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.07928459346294403,
+     "Q4_K": {
+      "cos": 0.6966971732688382,
+      "retention": 0.7676186561584473,
+      "error": 0.8238378763198853
+     },
+     "Q6_K": {
+      "cos": 0.9537060369793033,
+      "retention": 0.9999101758003235,
+      "error": 0.31530341506004333
+     },
+     "Q8_0": {
+      "cos": 0.9954643649072267,
+      "retention": 1.0001189708709717,
+      "error": 0.09557849168777466
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.6779507733520941,
+    "error": 0.8328990936279297
+   }
+  },
+  {
+   "layer": 29,
+   "expert": 177,
+   "donor": "collinzrj",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.8857421875,
+     "drift_rel": 0.005223269108682871,
+     "base_vs_official_rel": 0.07349773496389389
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.889404296875,
+     "drift_rel": 0.005231271497905254,
+     "base_vs_official_rel": 0.07340281456708908
+    },
+    "down": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.897705078125,
+     "drift_rel": 0.004867338575422764,
+     "base_vs_official_rel": 0.0752534419298172
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.012468772009015083,
+     "Q4_K": {
+      "cos": 0.03631096441918169,
+      "retention": 0.023816678673028946,
+      "error": 1.1758458614349365
+     },
+     "Q6_K": {
+      "cos": 0.5018898625578393,
+      "retention": 0.9734020829200745,
+      "error": 1.6777106523513794
+     },
+     "Q8_0": {
+      "cos": 0.8557156249179207,
+      "retention": 1.0004327297210693,
+      "error": 0.6049553155899048
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.012947222217917442,
+     "Q4_K": {
+      "cos": 0.039891474827446254,
+      "retention": 0.026310956105589867,
+      "error": 1.1757681369781494
+     },
+     "Q6_K": {
+      "cos": 0.5111151042951336,
+      "retention": 0.9747269153594971,
+      "error": 1.639326810836792
+     },
+     "Q8_0": {
+      "cos": 0.8640255217163494,
+      "retention": 1.0007426738739014,
+      "error": 0.5831101536750793
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.022406594827771187,
+     "Q4_K": {
+      "cos": 0.09990374661683775,
+      "retention": 0.05887477844953537,
+      "error": 1.1088604927062988
+     },
+     "Q6_K": {
+      "cos": 0.6857233907544319,
+      "retention": 0.9947691559791565,
+      "error": 1.0558985471725464
+     },
+     "Q8_0": {
+      "cos": 0.9477631120936542,
+      "retention": 1.0007137060165405,
+      "error": 0.3367936611175537
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.07234092757806598,
+    "error": 1.1331554651260376
+   }
+  },
+  {
+   "layer": 29,
+   "expert": 177,
+   "donor": "collinzrj",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.8857421875,
+     "drift_rel": 0.005223269108682871,
+     "base_vs_official_rel": 0.07349773496389389
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.889404296875,
+     "drift_rel": 0.005231271497905254,
+     "base_vs_official_rel": 0.07340281456708908
+    },
+    "down": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.897705078125,
+     "drift_rel": 0.004867338575422764,
+     "base_vs_official_rel": 0.0752534419298172
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.024937544018030167,
+     "Q4_K": {
+      "cos": 0.15422183639723464,
+      "retention": 0.09674233198165894,
+      "error": 1.095458745956421
+     },
+     "Q6_K": {
+      "cos": 0.7217233136036734,
+      "retention": 0.9957622289657593,
+      "error": 0.955007016658783
+     },
+     "Q8_0": {
+      "cos": 0.956495459292454,
+      "retention": 1.0001431703567505,
+      "error": 0.3050591051578522
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.025894444435834885,
+     "Q4_K": {
+      "cos": 0.1762954358140036,
+      "retention": 0.11338329315185547,
+      "error": 1.089442491531372
+     },
+     "Q6_K": {
+      "cos": 0.7319065784096875,
+      "retention": 0.9972050786018372,
+      "error": 0.9283974766731262
+     },
+     "Q8_0": {
+      "cos": 0.9594751484659914,
+      "retention": 1.0004132986068726,
+      "error": 0.29381558299064636
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.044813189655542374,
+     "Q4_K": {
+      "cos": 0.40787542488993317,
+      "retention": 0.3272058069705963,
+      "error": 0.9945641160011292
+     },
+     "Q6_K": {
+      "cos": 0.8746519070719012,
+      "retention": 0.999721109867096,
+      "error": 0.5540603995323181
+     },
+     "Q8_0": {
+      "cos": 0.9861334392697582,
+      "retention": 1.0004576444625854,
+      "error": 0.16836366057395935
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.30836901506660885,
+    "error": 1.0438590049743652
+   }
+  },
+  {
+   "layer": 29,
+   "expert": 241,
+   "donor": "agentworld",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.882568359375,
+     "drift_rel": 0.005244105122983456,
+     "base_vs_official_rel": 0.07274886965751648
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.8798828125,
+     "drift_rel": 0.005282329395413399,
+     "base_vs_official_rel": 0.072858527302742
+    },
+    "down": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.894287109375,
+     "drift_rel": 0.004664563108235598,
+     "base_vs_official_rel": 0.07592055201530457
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.03749203309416771,
+     "Q4_K": {
+      "cos": 0.20203399138570277,
+      "retention": 0.12181808799505234,
+      "error": 1.0582795143127441
+     },
+     "Q6_K": {
+      "cos": 0.834769563509363,
+      "retention": 0.9999216794967651,
+      "error": 0.6595165133476257
+     },
+     "Q8_0": {
+      "cos": 0.9805121719227361,
+      "retention": 1.0003069639205933,
+      "error": 0.2004217803478241
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.03774604946374893,
+     "Q4_K": {
+      "cos": 0.2061008674961708,
+      "retention": 0.12513235211372375,
+      "error": 1.0575389862060547
+     },
+     "Q6_K": {
+      "cos": 0.8363270595712989,
+      "retention": 0.9999699592590332,
+      "error": 0.6554878950119019
+     },
+     "Q8_0": {
+      "cos": 0.9807145076631286,
+      "retention": 0.999997615814209,
+      "error": 0.1992858201265335
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.039535656571388245,
+     "Q4_K": {
+      "cos": 0.2257416662051268,
+      "retention": 0.139562726020813,
+      "error": 1.0502991676330566
+     },
+     "Q6_K": {
+      "cos": 0.8478380536570708,
+      "retention": 0.9997755289077759,
+      "error": 0.6252660751342773
+     },
+     "Q8_0": {
+      "cos": 0.9824856106218717,
+      "retention": 1.0000321865081787,
+      "error": 0.18966370820999146
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.19240753101825847,
+    "error": 1.0683685541152954
+   }
+  },
+  {
+   "layer": 29,
+   "expert": 241,
+   "donor": "agentworld",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.882568359375,
+     "drift_rel": 0.005244105122983456,
+     "base_vs_official_rel": 0.07274886965751648
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.8798828125,
+     "drift_rel": 0.005282329395413399,
+     "base_vs_official_rel": 0.072858527302742
+    },
+    "down": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.894287109375,
+     "drift_rel": 0.004664563108235598,
+     "base_vs_official_rel": 0.07592055201530457
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.07498406618833542,
+     "Q4_K": {
+      "cos": 0.6686048618005591,
+      "retention": 0.725913941860199,
+      "error": 0.8526082634925842
+     },
+     "Q6_K": {
+      "cos": 0.9492340195995141,
+      "retention": 1.0000805854797363,
+      "error": 0.33141404390335083
+     },
+     "Q8_0": {
+      "cos": 0.9949943194682769,
+      "retention": 1.00010347366333,
+      "error": 0.10044324398040771
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.07549209892749786,
+     "Q4_K": {
+      "cos": 0.6707143765987875,
+      "retention": 0.7295794486999512,
+      "error": 0.850920557975769
+     },
+     "Q6_K": {
+      "cos": 0.9497417917944248,
+      "retention": 1.000334620475769,
+      "error": 0.3297026455402374
+     },
+     "Q8_0": {
+      "cos": 0.995057466969115,
+      "retention": 0.9998547434806824,
+      "error": 0.09977823495864868
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.07907131314277649,
+     "Q4_K": {
+      "cos": 0.6977866651520562,
+      "retention": 0.7769935727119446,
+      "error": 0.8281969428062439
+     },
+     "Q6_K": {
+      "cos": 0.9540399652700736,
+      "retention": 0.9999707937240601,
+      "error": 0.31409984827041626
+     },
+     "Q8_0": {
+      "cos": 0.995517836137755,
+      "retention": 0.999991238117218,
+      "error": 0.0949975997209549
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.6766314395179096,
+    "error": 0.8472257256507874
+   }
+  },
+  {
+   "layer": 29,
+   "expert": 241,
+   "donor": "collinzrj",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.882568359375,
+     "drift_rel": 0.005244105122983456,
+     "base_vs_official_rel": 0.07274886965751648
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.8798828125,
+     "drift_rel": 0.005282329395413399,
+     "base_vs_official_rel": 0.072858527302742
+    },
+    "down": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.894287109375,
+     "drift_rel": 0.004664563108235598,
+     "base_vs_official_rel": 0.07592055201530457
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.018086066469550133,
+     "Q4_K": {
+      "cos": 0.10245568785988163,
+      "retention": 0.06387373059988022,
+      "error": 1.122915506362915
+     },
+     "Q6_K": {
+      "cos": 0.6435995655404246,
+      "retention": 0.9898924231529236,
+      "error": 1.177201271057129
+     },
+     "Q8_0": {
+      "cos": 0.9266628032504213,
+      "retention": 1.0000056028366089,
+      "error": 0.4056413471698761
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.01841295138001442,
+     "Q4_K": {
+      "cos": 0.11245063851558249,
+      "retention": 0.06946327537298203,
+      "error": 1.1147551536560059
+     },
+     "Q6_K": {
+      "cos": 0.6477974126739502,
+      "retention": 0.9907644391059875,
+      "error": 1.1651660203933716
+     },
+     "Q8_0": {
+      "cos": 0.9285842210913011,
+      "retention": 0.9996245503425598,
+      "error": 0.3995107412338257
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.021895596757531166,
+     "Q4_K": {
+      "cos": 0.1222653707330384,
+      "retention": 0.07459459453821182,
+      "error": 1.1059223413467407
+     },
+     "Q6_K": {
+      "cos": 0.6850430198672246,
+      "retention": 0.9937041401863098,
+      "error": 1.0567517280578613
+     },
+     "Q8_0": {
+      "cos": 0.9462987927764241,
+      "retention": 1.0000369548797607,
+      "error": 0.3416491746902466
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.0779985233816868,
+    "error": 1.1438003778457642
+   }
+  },
+  {
+   "layer": 29,
+   "expert": 241,
+   "donor": "collinzrj",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.882568359375,
+     "drift_rel": 0.005244105122983456,
+     "base_vs_official_rel": 0.07274886965751648
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.8798828125,
+     "drift_rel": 0.005282329395413399,
+     "base_vs_official_rel": 0.072858527302742
+    },
+    "down": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.894287109375,
+     "drift_rel": 0.004664563108235598,
+     "base_vs_official_rel": 0.07592055201530457
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.036172132939100266,
+     "Q4_K": {
+      "cos": 0.43662069613683163,
+      "retention": 0.36892566084861755,
+      "error": 0.9879822731018066
+     },
+     "Q6_K": {
+      "cos": 0.8388796102333401,
+      "retention": 0.9986217021942139,
+      "error": 0.647962749004364
+     },
+     "Q8_0": {
+      "cos": 0.979442991411586,
+      "retention": 0.9999695420265198,
+      "error": 0.20594681799411774
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.03682590276002884,
+     "Q4_K": {
+      "cos": 0.4521790834773339,
+      "retention": 0.38631922006607056,
+      "error": 0.9784091114997864
+     },
+     "Q6_K": {
+      "cos": 0.8416976774673465,
+      "retention": 0.9976924657821655,
+      "error": 0.6400167942047119
+     },
+     "Q8_0": {
+      "cos": 0.9800955499834607,
+      "retention": 0.9999707937240601,
+      "error": 0.20255015790462494
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.04379119351506233,
+     "Q4_K": {
+      "cos": 0.449880879274799,
+      "retention": 0.37945908308029175,
+      "error": 0.9759742021560669
+     },
+     "Q6_K": {
+      "cos": 0.8722131157792576,
+      "retention": 0.999684751033783,
+      "error": 0.5606040358543396
+     },
+     "Q8_0": {
+      "cos": 0.9857031183981894,
+      "retention": 1.0002564191818237,
+      "error": 0.17097754776477814
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.4396966173090084,
+    "error": 0.992178201675415
+   }
+  },
+  {
+   "layer": 38,
+   "expert": 126,
+   "donor": "agentworld",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.87939453125,
+     "drift_rel": 0.005403737537562847,
+     "base_vs_official_rel": 0.0729437991976738
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.873291015625,
+     "drift_rel": 0.005610857158899307,
+     "base_vs_official_rel": 0.07287237793207169
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.849609375,
+     "drift_rel": 0.0006201431970112026,
+     "base_vs_official_rel": 0.0280962735414505
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.03213205561041832,
+     "Q4_K": {
+      "cos": 0.15672349061082075,
+      "retention": 0.09304942935705185,
+      "error": 1.0800120830535889
+     },
+     "Q6_K": {
+      "cos": 0.7917920009907206,
+      "retention": 0.9979472756385803,
+      "error": 0.7698129415512085
+     },
+     "Q8_0": {
+      "cos": 0.9733543615970459,
+      "retention": 1.0003201961517334,
+      "error": 0.23565706610679626
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.031293101608753204,
+     "Q4_K": {
+      "cos": 0.13229280191990186,
+      "retention": 0.07696753740310669,
+      "error": 1.0883816480636597
+     },
+     "Q6_K": {
+      "cos": 0.7841644641367802,
+      "retention": 0.9985181093215942,
+      "error": 0.7901761531829834
+     },
+     "Q8_0": {
+      "cos": 0.9719610913769211,
+      "retention": 1.0003212690353394,
+      "error": 0.24200192093849182
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.031021395698189735,
+     "Q6_K": {
+      "cos": 0.8646796145915787,
+      "retention": 0.970396876335144,
+      "error": 0.5645114779472351
+     },
+     "Q8_0": {
+      "cos": 0.9715488088824625,
+      "retention": 0.999642014503479,
+      "error": 0.24368639290332794
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.4909459215052212,
+    "error": 0.9280762672424316
+   }
+  },
+  {
+   "layer": 38,
+   "expert": 126,
+   "donor": "agentworld",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.87939453125,
+     "drift_rel": 0.005403737537562847,
+     "base_vs_official_rel": 0.0729437991976738
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.873291015625,
+     "drift_rel": 0.005610857158899307,
+     "base_vs_official_rel": 0.07287237793207169
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.849609375,
+     "drift_rel": 0.0006201431970112026,
+     "base_vs_official_rel": 0.0280962735414505
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.06426411122083664,
+     "Q4_K": {
+      "cos": 0.5767045881895257,
+      "retention": 0.5681121945381165,
+      "error": 0.913346529006958
+     },
+     "Q6_K": {
+      "cos": 0.9318011482350422,
+      "retention": 1.000259280204773,
+      "error": 0.38963037729263306
+     },
+     "Q8_0": {
+      "cos": 0.9930905257492416,
+      "retention": 1.0000224113464355,
+      "error": 0.11816895008087158
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.06258620321750641,
+     "Q4_K": {
+      "cos": 0.5435679354894352,
+      "retention": 0.5193375945091248,
+      "error": 0.9349669814109802
+     },
+     "Q6_K": {
+      "cos": 0.9285513358441362,
+      "retention": 0.9991803169250488,
+      "error": 0.3994356691837311
+     },
+     "Q8_0": {
+      "cos": 0.9927053619002816,
+      "retention": 0.9999262690544128,
+      "error": 0.12144206464290619
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.06204279139637947,
+     "Q6_K": {
+      "cos": 0.9606161546718077,
+      "retention": 1.000138521194458,
+      "error": 0.28930869698524475
+     },
+     "Q8_0": {
+      "cos": 0.9926228643000911,
+      "retention": 0.9999289512634277,
+      "error": 0.12213468551635742
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.6961886879834179,
+    "error": 0.7716957926750183
+   }
+  },
+  {
+   "layer": 38,
+   "expert": 126,
+   "donor": "collinzrj",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.87939453125,
+     "drift_rel": 0.005403737537562847,
+     "base_vs_official_rel": 0.0729437991976738
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.873291015625,
+     "drift_rel": 0.005610857158899307,
+     "base_vs_official_rel": 0.07287237793207169
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.849609375,
+     "drift_rel": 0.0006201431970112026,
+     "base_vs_official_rel": 0.0280962735414505
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.012057851999998093,
+     "Q4_K": {
+      "cos": 0.04594612227258622,
+      "retention": 0.032180726528167725,
+      "error": 1.1942474842071533
+     },
+     "Q6_K": {
+      "cos": 0.5096726406799811,
+      "retention": 0.9799934029579163,
+      "error": 1.6544188261032104
+     },
+     "Q8_0": {
+      "cos": 0.8550154247384071,
+      "retention": 0.9995336532592773,
+      "error": 0.6062586903572083
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.01129570696502924,
+     "Q4_K": {
+      "cos": 0.03276944463021246,
+      "retention": 0.023620977997779846,
+      "error": 1.213415265083313
+     },
+     "Q6_K": {
+      "cos": 0.4813112233735816,
+      "retention": 0.9753059148788452,
+      "error": 1.776357650756836
+     },
+     "Q8_0": {
+      "cos": 0.836982882966492,
+      "retention": 0.9999420046806335,
+      "error": 0.6537730693817139
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.01953990012407303,
+     "Q6_K": {
+      "cos": 0.7373969283993257,
+      "retention": 0.7935864925384521,
+      "error": 0.7556666135787964
+     },
+     "Q8_0": {
+      "cos": 0.9329921187858673,
+      "retention": 0.9996659755706787,
+      "error": 0.3856115937232971
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.5487181059426544,
+    "error": 0.9198082089424133
+   }
+  },
+  {
+   "layer": 38,
+   "expert": 126,
+   "donor": "collinzrj",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.87939453125,
+     "drift_rel": 0.005403737537562847,
+     "base_vs_official_rel": 0.0729437991976738
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.873291015625,
+     "drift_rel": 0.005610857158899307,
+     "base_vs_official_rel": 0.07287237793207169
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.849609375,
+     "drift_rel": 0.0006201431970112026,
+     "base_vs_official_rel": 0.0280962735414505
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.024115703999996185,
+     "Q4_K": {
+      "cos": 0.22166585340057282,
+      "retention": 0.1527193784713745,
+      "error": 1.0813168287277222
+     },
+     "Q6_K": {
+      "cos": 0.7225630735884929,
+      "retention": 0.9937353134155273,
+      "error": 0.9507618546485901
+     },
+     "Q8_0": {
+      "cos": 0.9549866731611759,
+      "retention": 1.0001060962677002,
+      "error": 0.31066277623176575
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.02259141393005848,
+     "Q4_K": {
+      "cos": 0.1416152684675459,
+      "retention": 0.09046978503465652,
+      "error": 1.1077896356582642
+     },
+     "Q6_K": {
+      "cos": 0.6968355958864607,
+      "retention": 0.9947583675384521,
+      "error": 1.0238819122314453
+     },
+     "Q8_0": {
+      "cos": 0.9489295319024785,
+      "retention": 0.999847948551178,
+      "error": 0.332415372133255
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.03907980024814606,
+     "Q6_K": {
+      "cos": 0.9107953840763224,
+      "retention": 0.9820781350135803,
+      "error": 0.4455276429653168
+     },
+     "Q8_0": {
+      "cos": 0.9818997114351412,
+      "retention": 0.9998258352279663,
+      "error": 0.19285783171653748
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.7050180548813497,
+    "error": 0.744621217250824
+   }
+  },
+  {
+   "layer": 38,
+   "expert": 190,
+   "donor": "agentworld",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.88671875,
+     "drift_rel": 0.005362824071198702,
+     "base_vs_official_rel": 0.0732528418302536
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.89013671875,
+     "drift_rel": 0.005183144938200712,
+     "base_vs_official_rel": 0.0729309692978859
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.848876953125,
+     "drift_rel": 0.0011094975052401423,
+     "base_vs_official_rel": 0.029087744653224945
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.03210974484682083,
+     "Q4_K": {
+      "cos": 0.16031173213863176,
+      "retention": 0.09636208415031433,
+      "error": 1.0810264348983765
+     },
+     "Q6_K": {
+      "cos": 0.7910698128453715,
+      "retention": 0.9997439980506897,
+      "error": 0.7730769515037537
+     },
+     "Q8_0": {
+      "cos": 0.9727973099116677,
+      "retention": 0.9999644160270691,
+      "error": 0.23812392354011536
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.03340878710150719,
+     "Q4_K": {
+      "cos": 0.16712903367288334,
+      "retention": 0.1005086824297905,
+      "error": 1.077346920967102
+     },
+     "Q6_K": {
+      "cos": 0.802951404023119,
+      "retention": 0.999701976776123,
+      "error": 0.7420811057090759
+     },
+     "Q8_0": {
+      "cos": 0.9751086895383143,
+      "retention": 1.0003974437713623,
+      "error": 0.22747495770454407
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.03171628341078758,
+     "Q6_K": {
+      "cos": 0.8679414767692392,
+      "retention": 0.9655840992927551,
+      "error": 0.5536057949066162
+     },
+     "Q8_0": {
+      "cos": 0.971945586170824,
+      "retention": 0.999769389629364,
+      "error": 0.24193625152111053
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.47861987063187367,
+    "error": 0.9345292448997498
+   }
+  },
+  {
+   "layer": 38,
+   "expert": 190,
+   "donor": "agentworld",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.88671875,
+     "drift_rel": 0.005362824071198702,
+     "base_vs_official_rel": 0.0732528418302536
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.89013671875,
+     "drift_rel": 0.005183144938200712,
+     "base_vs_official_rel": 0.0729309692978859
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.848876953125,
+     "drift_rel": 0.0011094975052401423,
+     "base_vs_official_rel": 0.029087744653224945
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.06421948969364166,
+     "Q4_K": {
+      "cos": 0.5766192016954156,
+      "retention": 0.567319929599762,
+      "error": 0.9128898978233337
+     },
+     "Q6_K": {
+      "cos": 0.9311654849671189,
+      "retention": 0.9995824694633484,
+      "error": 0.3913782238960266
+     },
+     "Q8_0": {
+      "cos": 0.9929519620561302,
+      "retention": 0.9999382495880127,
+      "error": 0.11934982240200043
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.06681757420301437,
+     "Q4_K": {
+      "cos": 0.5987793881312442,
+      "retention": 0.6040456295013428,
+      "error": 0.8997651934623718
+     },
+     "Q6_K": {
+      "cos": 0.9362538149785173,
+      "retention": 1.0001400709152222,
+      "error": 0.3752904236316681
+     },
+     "Q8_0": {
+      "cos": 0.9935692321529672,
+      "retention": 1.000024437904358,
+      "error": 0.11396034061908722
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.06343256682157516,
+     "Q6_K": {
+      "cos": 0.9612682558424989,
+      "retention": 0.9992451667785645,
+      "error": 0.28650030493736267
+     },
+     "Q8_0": {
+      "cos": 0.9927323682244598,
+      "retention": 0.9997645020484924,
+      "error": 0.12119441479444504
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.7054676917024407,
+    "error": 0.7725392580032349
+   }
+  },
+  {
+   "layer": 38,
+   "expert": 190,
+   "donor": "collinzrj",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.88671875,
+     "drift_rel": 0.005362824071198702,
+     "base_vs_official_rel": 0.0732528418302536
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.89013671875,
+     "drift_rel": 0.005183144938200712,
+     "base_vs_official_rel": 0.0729309692978859
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.848876953125,
+     "drift_rel": 0.0011094975052401423,
+     "base_vs_official_rel": 0.029087744653224945
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.009319356642663479,
+     "Q4_K": {
+      "cos": 0.02357730796204409,
+      "retention": 0.017783384770154953,
+      "error": 1.2382932901382446
+     },
+     "Q6_K": {
+      "cos": 0.4202759157127582,
+      "retention": 0.959391176700592,
+      "error": 2.0717577934265137
+     },
+     "Q8_0": {
+      "cos": 0.7847040250780385,
+      "retention": 1.0005995035171509,
+      "error": 0.7904142737388611
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.009932644665241241,
+     "Q4_K": {
+      "cos": 0.02479206216178338,
+      "retention": 0.017719816416502,
+      "error": 1.2146766185760498
+     },
+     "Q6_K": {
+      "cos": 0.43737695527493126,
+      "retention": 0.9597235918045044,
+      "error": 1.9736604690551758
+     },
+     "Q8_0": {
+      "cos": 0.8022622243713508,
+      "retention": 0.9992237687110901,
+      "error": 0.7435328960418701
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.016803067177534103,
+     "Q6_K": {
+      "cos": 0.6508367853824234,
+      "retention": 0.6786355972290039,
+      "error": 0.8543886542320251
+     },
+     "Q8_0": {
+      "cos": 0.9103043218314805,
+      "retention": 0.9984075427055359,
+      "error": 0.4540006220340729
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.472233103592576,
+    "error": 0.9973244667053223
+   }
+  },
+  {
+   "layer": 38,
+   "expert": 190,
+   "donor": "collinzrj",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.88671875,
+     "drift_rel": 0.005362824071198702,
+     "base_vs_official_rel": 0.0732528418302536
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.89013671875,
+     "drift_rel": 0.005183144938200712,
+     "base_vs_official_rel": 0.0729309692978859
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.848876953125,
+     "drift_rel": 0.0011094975052401423,
+     "base_vs_official_rel": 0.029087744653224945
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.018638713285326958,
+     "Q4_K": {
+      "cos": 0.0952671084926917,
+      "retention": 0.05938774347305298,
+      "error": 1.1268751621246338
+     },
+     "Q6_K": {
+      "cos": 0.6291974508799559,
+      "retention": 0.9896637797355652,
+      "error": 1.2225645780563354
+     },
+     "Q8_0": {
+      "cos": 0.9270509099377381,
+      "retention": 1.000813603401184,
+      "error": 0.4047657549381256
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.019865289330482483,
+     "Q4_K": {
+      "cos": 0.09460264726447518,
+      "retention": 0.0577167309820652,
+      "error": 1.1210720539093018
+     },
+     "Q6_K": {
+      "cos": 0.6511871158330467,
+      "retention": 0.9917135834693909,
+      "error": 1.1558030843734741
+     },
+     "Q8_0": {
+      "cos": 0.9350443282597122,
+      "retention": 1.0000683069229126,
+      "error": 0.3791830539703369
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.03360613435506821,
+     "Q6_K": {
+      "cos": 0.881130842866579,
+      "retention": 0.9698952436447144,
+      "error": 0.5213766694068909
+     },
+     "Q8_0": {
+      "cos": 0.9750649949183775,
+      "retention": 0.9996389746665955,
+      "error": 0.22751083970069885
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.6770189848214289,
+    "error": 0.7836446166038513
+   }
+  },
+  {
+   "layer": 38,
+   "expert": 254,
+   "donor": "agentworld",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.873779296875,
+     "drift_rel": 0.005963090341538191,
+     "base_vs_official_rel": 0.07357314229011536
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.885009765625,
+     "drift_rel": 0.005404969677329063,
+     "base_vs_official_rel": 0.0735693946480751
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.847900390625,
+     "drift_rel": 0.0008764374069869518,
+     "base_vs_official_rel": 0.029459990561008453
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.03021610528230667,
+     "Q4_K": {
+      "cos": 0.16348980632380225,
+      "retention": 0.10138293355703354,
+      "error": 1.0871106386184692
+     },
+     "Q6_K": {
+      "cos": 0.7726514444670487,
+      "retention": 0.9974937438964844,
+      "error": 0.8195558786392212
+     },
+     "Q8_0": {
+      "cos": 0.9690677897833748,
+      "retention": 1.0002367496490479,
+      "error": 0.2547287940979004
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.033518239855766296,
+     "Q4_K": {
+      "cos": 0.16805230478053723,
+      "retention": 0.10134255886077881,
+      "error": 1.0774998664855957
+     },
+     "Q6_K": {
+      "cos": 0.8008056318581556,
+      "retention": 0.9993317127227783,
+      "error": 0.7473875880241394
+     },
+     "Q8_0": {
+      "cos": 0.9746243838276593,
+      "retention": 1.0000829696655273,
+      "error": 0.22969049215316772
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.03431176394224167,
+     "Q6_K": {
+      "cos": 0.8838391513940762,
+      "retention": 0.9798262715339661,
+      "error": 0.518978476524353
+     },
+     "Q8_0": {
+      "cos": 0.9759649416901666,
+      "retention": 0.9996045231819153,
+      "error": 0.22320343554019928
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.5404392687975356,
+    "error": 0.8910152912139893
+   }
+  },
+  {
+   "layer": 38,
+   "expert": 254,
+   "donor": "agentworld",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.873779296875,
+     "drift_rel": 0.005963090341538191,
+     "base_vs_official_rel": 0.07357314229011536
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.885009765625,
+     "drift_rel": 0.005404969677329063,
+     "base_vs_official_rel": 0.0735693946480751
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.847900390625,
+     "drift_rel": 0.0008764374069869518,
+     "base_vs_official_rel": 0.029459990561008453
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.06043221056461334,
+     "Q4_K": {
+      "cos": 0.5571725074921082,
+      "retention": 0.5317668318748474,
+      "error": 0.9205183982849121
+     },
+     "Q6_K": {
+      "cos": 0.9223547651818683,
+      "retention": 1.0000382661819458,
+      "error": 0.4188745319843292
+     },
+     "Q8_0": {
+      "cos": 0.9919529877861529,
+      "retention": 1.0000370740890503,
+      "error": 0.12763671576976776
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.06703647971153259,
+     "Q4_K": {
+      "cos": 0.5971464138381831,
+      "retention": 0.6005058288574219,
+      "error": 0.9001509547233582
+     },
+     "Q6_K": {
+      "cos": 0.935382848870551,
+      "retention": 0.9996550679206848,
+      "error": 0.37792837619781494
+     },
+     "Q8_0": {
+      "cos": 0.9934509509745953,
+      "retention": 1.0000871419906616,
+      "error": 0.11502091586589813
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.06862352788448334,
+     "Q6_K": {
+      "cos": 0.966669731984389,
+      "retention": 0.9999789595603943,
+      "error": 0.2648439109325409
+     },
+     "Q8_0": {
+      "cos": 0.9938205208165017,
+      "retention": 0.9998746514320374,
+      "error": 0.11167379468679428
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.7290609285856329,
+    "error": 0.7277153134346008
+   }
+  },
+  {
+   "layer": 38,
+   "expert": 254,
+   "donor": "collinzrj",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.873779296875,
+     "drift_rel": 0.005963090341538191,
+     "base_vs_official_rel": 0.07357314229011536
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.885009765625,
+     "drift_rel": 0.005404969677329063,
+     "base_vs_official_rel": 0.0735693946480751
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.847900390625,
+     "drift_rel": 0.0008764374069869518,
+     "base_vs_official_rel": 0.029459990561008453
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.007359379902482033,
+     "Q4_K": {
+      "cos": 0.018102098931291832,
+      "retention": 0.017371831461787224,
+      "error": 1.3734016418457031
+     },
+     "Q6_K": {
+      "cos": 0.36146805486145683,
+      "retention": 0.9480774402618408,
+      "error": 2.4460439682006836
+     },
+     "Q8_0": {
+      "cos": 0.7156563791856068,
+      "retention": 0.9993581771850586,
+      "error": 0.9753342270851135
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.008267608471214771,
+     "Q4_K": {
+      "cos": 0.018374233737046615,
+      "retention": 0.01487195398658514,
+      "error": 1.2749124765396118
+     },
+     "Q6_K": {
+      "cos": 0.38689412888675556,
+      "retention": 0.9568355083465576,
+      "error": 2.280917167663574
+     },
+     "Q8_0": {
+      "cos": 0.7467192115683272,
+      "retention": 0.998280942440033,
+      "error": 0.8892182111740112
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.015020269900560379,
+     "Q6_K": {
+      "cos": 0.5974702086243193,
+      "retention": 0.591172456741333,
+      "error": 0.8925739526748657
+     },
+     "Q8_0": {
+      "cos": 0.8922214787687729,
+      "retention": 1.0002663135528564,
+      "error": 0.506281316280365
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.429592719147477,
+    "error": 1.047701358795166
+   }
+  },
+  {
+   "layer": 38,
+   "expert": 254,
+   "donor": "collinzrj",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.873779296875,
+     "drift_rel": 0.005963090341538191,
+     "base_vs_official_rel": 0.07357314229011536
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.885009765625,
+     "drift_rel": 0.005404969677329063,
+     "base_vs_official_rel": 0.0735693946480751
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.847900390625,
+     "drift_rel": 0.0008764374069869518,
+     "base_vs_official_rel": 0.029459990561008453
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.014718759804964066,
+     "Q4_K": {
+      "cos": 0.05114807574966806,
+      "retention": 0.03455589339137077,
+      "error": 1.177858591079712
+     },
+     "Q6_K": {
+      "cos": 0.5549916154690957,
+      "retention": 0.9839951992034912,
+      "error": 1.4749525785446167
+     },
+     "Q8_0": {
+      "cos": 0.8903009695067857,
+      "retention": 1.0004311800003052,
+      "error": 0.5116985440254211
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.016535216942429543,
+     "Q4_K": {
+      "cos": 0.05875525160341008,
+      "retention": 0.03646755591034889,
+      "error": 1.1455625295639038
+     },
+     "Q6_K": {
+      "cos": 0.5873844065853212,
+      "retention": 0.9869971871376038,
+      "error": 1.35995614528656
+     },
+     "Q8_0": {
+      "cos": 0.9087875403313881,
+      "retention": 0.9997977018356323,
+      "error": 0.45904189348220825
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.030040539801120758,
+     "Q6_K": {
+      "cos": 0.8571051867020423,
+      "retention": 0.9502744674682617,
+      "error": 0.573297381401062
+     },
+     "Q8_0": {
+      "cos": 0.9693865869381865,
+      "retention": 1.0001710653305054,
+      "error": 0.253335565328598
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.6730069862740883,
+    "error": 0.8012272715568542
+   }
+  },
+  {
+   "layer": 38,
+   "expert": 62,
+   "donor": "agentworld",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.899169921875,
+     "drift_rel": 0.005128585267812014,
+     "base_vs_official_rel": 0.07291555404663086
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.892578125,
+     "drift_rel": 0.005002288147807121,
+     "base_vs_official_rel": 0.07255575060844421
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.846923828125,
+     "drift_rel": 0.0004956785123795271,
+     "base_vs_official_rel": 0.028571750968694687
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.027361443266272545,
+     "Q4_K": {
+      "cos": 0.10440304852437571,
+      "retention": 0.06092856451869011,
+      "error": 1.103966474533081
+     },
+     "Q6_K": {
+      "cos": 0.7416016672104598,
+      "retention": 0.9978458285331726,
+      "error": 0.9026294946670532
+     },
+     "Q8_0": {
+      "cos": 0.9626911303087844,
+      "retention": 1.000291109085083,
+      "error": 0.2811702787876129
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.027849804610013962,
+     "Q4_K": {
+      "cos": 0.10657807955977565,
+      "retention": 0.06338313221931458,
+      "error": 1.1076719760894775
+     },
+     "Q6_K": {
+      "cos": 0.7480121976373046,
+      "retention": 0.998919665813446,
+      "error": 0.8862992525100708
+     },
+     "Q8_0": {
+      "cos": 0.9645838365324613,
+      "retention": 1.0000123977661133,
+      "error": 0.2734633982181549
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.027695052325725555,
+     "Q6_K": {
+      "cos": 0.8358283578538033,
+      "retention": 0.9440090656280518,
+      "error": 0.6225671768188477
+     },
+     "Q8_0": {
+      "cos": 0.9646847736120898,
+      "retention": 0.9993215203285217,
+      "error": 0.27286407351493835
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.4535823472855204,
+    "error": 0.9613507986068726
+   }
+  },
+  {
+   "layer": 38,
+   "expert": 62,
+   "donor": "agentworld",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.899169921875,
+     "drift_rel": 0.005128585267812014,
+     "base_vs_official_rel": 0.07291555404663086
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.892578125,
+     "drift_rel": 0.005002288147807121,
+     "base_vs_official_rel": 0.07255575060844421
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.846923828125,
+     "drift_rel": 0.0004956785123795271,
+     "base_vs_official_rel": 0.028571750968694687
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.05472288653254509,
+     "Q4_K": {
+      "cos": 0.4441051320663537,
+      "retention": 0.3726675808429718,
+      "error": 0.979200005531311
+     },
+     "Q6_K": {
+      "cos": 0.9080080840776177,
+      "retention": 0.9997674226760864,
+      "error": 0.4612860083580017
+     },
+     "Q8_0": {
+      "cos": 0.9902493011184558,
+      "retention": 1.0000734329223633,
+      "error": 0.1406879723072052
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.055699609220027924,
+     "Q4_K": {
+      "cos": 0.45371698361199025,
+      "retention": 0.3859730064868927,
+      "error": 0.9755704998970032
+     },
+     "Q6_K": {
+      "cos": 0.9116097394804045,
+      "retention": 0.9999859929084778,
+      "error": 0.45090246200561523
+     },
+     "Q8_0": {
+      "cos": 0.9907350933439486,
+      "retention": 0.9999986886978149,
+      "error": 0.13707776367664337
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.05539010465145111,
+     "Q6_K": {
+      "cos": 0.9511302817012104,
+      "retention": 0.9991605281829834,
+      "error": 0.3243822157382965
+     },
+     "Q8_0": {
+      "cos": 0.9907971260155082,
+      "retention": 0.999893307685852,
+      "error": 0.13659749925136566
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.6434178471826362,
+    "error": 0.810120701789856
+   }
+  },
+  {
+   "layer": 38,
+   "expert": 62,
+   "donor": "collinzrj",
+   "lambda": 0.5,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.899169921875,
+     "drift_rel": 0.005128585267812014,
+     "base_vs_official_rel": 0.07291555404663086
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.892578125,
+     "drift_rel": 0.005002288147807121,
+     "base_vs_official_rel": 0.07255575060844421
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.846923828125,
+     "drift_rel": 0.0004956785123795271,
+     "base_vs_official_rel": 0.028571750968694687
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.006024192087352276,
+     "Q4_K": {
+      "cos": 0.011299920599229794,
+      "retention": 0.011048839427530766,
+      "error": 1.3906807899475098
+     },
+     "Q6_K": {
+      "cos": 0.31202127583595457,
+      "retention": 0.941676676273346,
+      "error": 2.8678977489471436
+     },
+     "Q8_0": {
+      "cos": 0.6477940717242435,
+      "retention": 1.0006290674209595,
+      "error": 1.1767590045928955
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.006490650586783886,
+     "Q4_K": {
+      "cos": 0.012709746476796789,
+      "retention": 0.011449853889644146,
+      "error": 1.3374241590499878
+     },
+     "Q6_K": {
+      "cos": 0.3230085230501082,
+      "retention": 0.9348262548446655,
+      "error": 2.7397525310516357
+     },
+     "Q8_0": {
+      "cos": 0.6685730941076957,
+      "retention": 1.0003855228424072,
+      "error": 1.112721562385559
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.013742189854383469,
+     "Q6_K": {
+      "cos": 0.5518898745003339,
+      "retention": 0.524608314037323,
+      "error": 0.9243183135986328
+     },
+     "Q8_0": {
+      "cos": 0.8773916908500214,
+      "retention": 0.9998562335968018,
+      "error": 0.5467385649681091
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.3985810248210042,
+    "error": 1.0825436115264893
+   }
+  },
+  {
+   "layer": 38,
+   "expert": 62,
+   "donor": "collinzrj",
+   "lambda": 1.0,
+   "control": {
+    "gate": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.899169921875,
+     "drift_rel": 0.005128585267812014,
+     "base_vs_official_rel": 0.07291555404663086
+    },
+    "up": {
+     "type": "Q4_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.892578125,
+     "drift_rel": 0.005002288147807121,
+     "base_vs_official_rel": 0.07255575060844421
+    },
+    "down": {
+     "type": "Q6_K",
+     "bytes_identical": false,
+     "blocks_identical_share": 0.846923828125,
+     "drift_rel": 0.0004956785123795271,
+     "base_vs_official_rel": 0.028571750968694687
+    }
+   },
+   "matrices": {
+    "gate": {
+     "delta_rel_to_base": 0.012048384174704552,
+     "Q4_K": {
+      "cos": 0.026572479594108873,
+      "retention": 0.01748569868505001,
+      "error": 1.1823996305465698
+     },
+     "Q6_K": {
+      "cos": 0.48459321905136993,
+      "retention": 0.9745328426361084,
+      "error": 1.759310245513916
+     },
+     "Q8_0": {
+      "cos": 0.848527007417493,
+      "retention": 1.0003652572631836,
+      "error": 0.623837947845459
+     }
+    },
+    "up": {
+     "delta_rel_to_base": 0.012981301173567772,
+     "Q4_K": {
+      "cos": 0.03006779532766555,
+      "retention": 0.019254818558692932,
+      "error": 1.1711550951004028
+     },
+     "Q6_K": {
+      "cos": 0.5015271428863249,
+      "retention": 0.9698358774185181,
+      "error": 1.6732511520385742
+     },
+     "Q8_0": {
+      "cos": 0.8655816754203363,
+      "retention": 1.0000849962234497,
+      "error": 0.5785802602767944
+     }
+    },
+    "down": {
+     "delta_rel_to_base": 0.027484379708766937,
+     "Q6_K": {
+      "cos": 0.837034948294444,
+      "retention": 0.9337570667266846,
+      "error": 0.6139587759971619
+     },
+     "Q8_0": {
+      "cos": 0.9645045762984308,
+      "retention": 0.9999351501464844,
+      "error": 0.2737663686275482
+     }
+    }
+   },
+   "output_proxy_gaussian": {
+    "cos": 0.6803140198350108,
+    "error": 0.8089393973350525
+   }
+  }
+ ]
+}

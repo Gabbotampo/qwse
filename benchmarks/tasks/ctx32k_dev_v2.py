@@ -1,10 +1,14 @@
-"""ctx32k-dev-v2 (PROPOSED 2026-11-16, not approved, not run): ctx32k-dev-v1 re-sized with the model's real tokenizer.
+"""ctx32k-dev-v2 (APPROVED by the owner and FROZEN 2026-11-16, before any run): ctx32k-dev-v1 re-sized with the real
+tokenizer.
 
 ctx32k-dev-v1 was sized with the llama.cpp test vocabulary ggml-vocab-qwen35.gguf, which counts 9 % fewer tokens
 than Qwen3.6's tokenizer: its prompts are ~32.2k real tokens and, with the frozen 2048 answer tokens, exceed the
 32 768-token context (janas-server: context_length_exceeded). v1 was never run, so no result has been seen.
 v2 uses the same generator, seeds, depths and pass rule; only TARGET_CHARS changes, so that each prompt is about
-29.6k real tokens (prompt + 2048 <= 32 768). Measured with llama-tokenize on the base model's GGUF.
+29.6k real tokens (prompt + 2048 <= 32 768). Verified with the official Qwen3.6 tokenizer (tokenizer.json of
+Qwen/Qwen3.6-35B-A3B at 345d467b, sha256 5f9e4d49...): 29 743 / 29 816 / 29 607 tokens for the whole serialized
+prompt, which is identical to the official chat template's output (user message, no system message, thinking
+off); the base GGUF tokenizer and janas-server give the same counts. Runner: scripts/run_ctx32k_dev_v2.sh.
 """
 import importlib.util
 from pathlib import Path
