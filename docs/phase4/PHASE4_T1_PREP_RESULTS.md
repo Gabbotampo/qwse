@@ -1,0 +1,244 @@
+# Phase 4 — T1 preparation, results of the authorised activities (2026-11-16)
+
+Owner's authorisation of 2026-11-16 ("Autorizzazioni per la preparazione di T1"). Authorised:
+1. the REAP convention correction;
+2. verifications V1 and V2, read-only, under one hour;
+3. the missing baselines reason-dev-v1 and ctx32k-dev-v2 on the original model;
+4. the patch tool on synthetic models only;
+5. disk strategy S1.
+
+Not done, because it is not authorised:
+- any conversion, GGUF or Janas variant, I0/C8/T1-a on real checkpoints;
+- transplant, weight change, REAP, T0-d, inference on modified models;
+- held-out runs, moving or deleting files, downloads.
+
+The frozen Phase 4 plan is unchanged (`sha256sum -c FROZEN_phase4-plan.sha256`: 0 mismatches).
+
+Evidence labels: [V] verified, [E] estimate, [I] inference.
+
+---
+
+## 1. REAP convention: corrected
+
+Canonical (owner, 2026-11-16):
+- **A: Qwen3.6 → REAP → AgentWorld transplant**;
+- **B: Qwen3.6 → AgentWorld transplant → REAP recomputed**.
+
+This equals the frozen PHASE4_REAP_PLAN §4.
+
+| document | change |
+|---|---|
+| PHASE4_T1_PREPARATION.md §3.9 | the uncertainty note is withdrawn and replaced by the canonical convention; the table already used it; mentions of "transplant first" now say "REAP order B" |
+| PHASE4_TRANSPLANT_PROPOSAL.md §8.8 | erratum added; the letters recorded on 2026-11-15 are superseded, and the content of both orders is unchanged |
+| frozen files | none changed |
+
+No order is chosen; both remain to be evaluated.
+
+## 2. Read-only verifications V1 and V2 [V]
+
+- Script: `analysis/phase4/t1_v1v2_quant_checks.py`. Report: `analysis/phase4/t1_v1v2_quant_checks/report.json`.
+- **Run:** 120 s; 0.25 GB of byte-range reads of official Qwen3.6 slices (revision 345d467b), nothing stored.
+  AgentWorld was read locally (read-only, revision 60d2b043). Memory was capped at 3 GB. No model file was written.
+- **Sample, fixed in the script:** layers 30–39, 4 experts each (indices (37·L + {0, 64, 128, 192}) mod 256), so
+  40 experts and 120 matrices:
+  - gate and up are Q4_K in every sample;
+  - down is Q6_K in 28 samples (layers 31, 34–39) and Q4_K in 12 (layers 30, 32, 33).
+- **These are weight-level measurements with Gaussian probes, not evidence that a capability transfers.**
+
+### V1 — what re-encoding to Q8_0 changes in unmodified values (the C8 control)
+
+| matrix, base type | drift ‖deq(Q8_0(W_b)) − W_b‖ / ‖W_b‖, median [min–max] | for reference: to Q6_K |
+|---|---|---|
+| gate, Q4_K (40) | 0.0054 [0.0053–0.0063] | 0.0175 |
+| up, Q4_K (40) | 0.0054 [0.0053–0.0060] | 0.0175 |
+| down, Q4_K (12) | 0.0053 [0.0053–0.0056] | 0.0174 |
+| down, Q6_K (28) | 0.0053 [0.0053–0.0055] | 0.0007 |
+
+- Expert output on Gaussian probes after re-encoding all three matrices: cos 1.0000, relative error 0.0092
+  [0.0083–0.0097].
+- Re-encoding is **not bit-identical** but small: about 0.5 % of the weights' norm.
+  - This is 8 % of the λ = 1 change and 16 % of the λ = 0.5 change (V2, "Q8_0 drift / ‖λΔ‖").
+  - It is 13 times smaller than the base's own Q4 error (base vs official: 0.073 for gate and up).
+- Its functional effect is unmeasured. That is what C8 is for, once a C8 build is authorised.
+
+### V2 — does AgentWorld's Δ survive in layers 30–39? Each matrix is measured on its own
+
+Retention = ⟨R, λΔ⟩/‖λΔ‖², where R is the change that lands in the file. Values are medians [min–max].
+
+| λ | matrix, base type | Δ / base | Q8_0: retention | Q8_0: cos | Q8_0: error | at the base's own type: retention, cos | Q6_K (experimental): cos |
+|---|---|---|---|---|---|---|---|
+| 0.5 | gate, Q4_K | 0.032 | 1.0001 | 0.973 [0.956–0.983] | 0.24 | 0.085, 0.144 | 0.789 |
+| 0.5 | up, Q4_K | 0.033 | 1.0000 | 0.975 [0.960–0.984] | 0.23 | 0.088, 0.150 | 0.801 |
+| 0.5 | down, Q4_K | 0.035 | 1.0001 | 0.977 [0.971–0.981] | 0.22 | 0.122, 0.200 | 0.815 |
+| 0.5 | down, Q6_K | 0.032 | 0.9997 | 0.973 [0.956–0.984] | 0.24 | 0.973, 0.870 | (base type) |
+| 1.0 | gate, Q4_K | 0.064 | 1.0000 | 0.993 [0.989–0.996] | 0.12 | 0.537, 0.557 | 0.930 |
+| 1.0 | up, Q4_K | 0.067 | 1.0000 | 0.994 [0.990–0.996] | 0.12 | 0.588, 0.586 | 0.935 |
+| 1.0 | down, Q4_K | 0.070 | 1.0000 | 0.994 [0.993–0.995] | 0.11 | 0.645, 0.625 | 0.941 |
+| 1.0 | down, Q6_K | 0.064 | 0.9999 | 0.993 [0.988–0.996] | 0.12 | 1.000, 0.962 | (base type) |
+
+Expert output change on Gaussian probes, all three matrices in Q8_0:
+- λ 0.5: cos 0.974 with the intended change;
+- λ 1.0: cos 0.993.
+
+**Reading [V on the sample]:**
+- In layers 30–39, Q8_0 keeps AgentWorld's delta for **gate, up and down alike**: retention 1.000, cos 0.97 at
+  λ 0.5 and 0.99 at λ 1.0.
+- The down matrices were measured directly, 40 of them with both base types. They are not inferred from gate/up.
+- Leaving the base's types unchanged would erase most of the change in the Q4_K matrices: 9–12 % retained at
+  λ 0.5, 54–65 % at λ 1.0.
+- Q6_K keeps the projection but adds noise, cos 0.79–0.94, so it stays experimental.
+
+**Limits:**
+- 4 of 256 experts per layer (1.6 %).
+- Gaussian probes, not real activations.
+- Only layers 30–39.
+- Weight survival, not capability.
+
+Observation [I]: the base's down matrices stored in Q6_K differ from the official weights by 2.7–3.0 %, against
+7.3 % for Q4_K matrices. That is consistent with Q6_K's finer grid. Whether abliteration touched any expert is not
+determined by this measurement.
+
+## 3. Additional quantisation verification requested (point 6): what is still needed
+
+The owner's request: before proposing Q8_0 for all experts of layers 30–39, check that the results apply to the
+other FFN tensors involved, without extending gate/up results to them.
+- V2 above measured the down matrices directly, as part of the authorised V2.
+- The checks below are **documented only, not run**.
+
+| id | check | why | needs | status |
+|---|---|---|---|---|
+| Q1 | larger sample in the band: 16 experts per layer (640 experts, about 1 GB of byte-range reads), all three matrices, per-expert tails | 4 experts per layer cannot bound the worst experts | read-only authorisation | not run |
+| Q2 | activation-weighted error: expert outputs on real MoE-input states routed to each expert, instead of Gaussian probes | real inputs are not Gaussian; errors could concentrate on the directions that matter | T0-d states (not authorised) | not run |
+| Q3 | model-level effect of re-encoding alone: C8 on DEV, plus KLD on nll-v1 against the base | V1 shows a 0.5 % weight drift; only a model run shows its effect | C8 build and evaluation (not authorised) | not run |
+| Q4 | model-level fidelity of the patch: KLD and DEV of T1-a against C8 and the base | weight survival is not functional transfer | T1-a (not authorised) | not run |
+| Q5 | shared expert (`ffn_*_shexp`: gate/up Q4_K; down Q6_K or Q4_K) | not part of T1-a; needed only for the separate shared-expert arm | read-only, ≤ 3 GB | not run |
+| Q6 | router columns (r1 arm) | F32, so no quantisation; a hash check is enough | none | — |
+| Q7 | Janas numerics for Q8_0 expert matrices (CPU and GPU kernels; the GPU MoE path for Q8_0 is untiled) | the runtime must compute what the file holds | Janas's own self-checks (`gpu_check`) on Q8_0, then the first variant | not run |
+| Q8 | Q6_K, experimental: a functional check before any use | V2: cos 0.79–0.94, i.e. noise added | after Q3/Q4 | not run |
+
+## 4. Missing baselines on the original model
+
+- Unit `qwse-p4t1base` runs `scripts/run_t1prep_baselines.sh`. Before starting, it checks the freezes and the base
+  `model.jns` sha256 (`da1fc9d1…`).
+- The two runs go one at a time, each after `wait_idle.sh`.
+- `t0a_measure.py` records RSS, GTT, swap and wall time.
+- Only DEV suites are used.
+
+### 4.1 ctx32k-dev-v2
+
+*Running at the time of writing (started 21:31 after the idle check); results are added when it finishes.*
+
+### 4.2 reason-dev-v1
+
+- **Runner:** no reason-dev runner existed. `benchmarks/harness/run_reason_dev.py` was written before the first
+  model run and frozen in `FROZEN_reason-dev-runner-v1.sha256`: runner `2c0a9cfc…`, `common.py` `c18f8a28…`.
+- It implements the pre-registered protocol of REASONING_EFFICIENCY_TRANSFER §9–§10:
+  - 48 DEV problems × seeds 1 and 2;
+  - thinking at temperature 0.6, top-k 20, top-p 0.95;
+  - budgets 512/1024/2048/4096: the natural answer if the trace closed within the budget, otherwise a cut at b
+    tokens, `</think>` appended, and an answer of at most 256 tokens.
+- Two parameters are not specified in the protocol text and were fixed in the runner before any run:
+  - the answer after a cut is greedy;
+  - a trace may use 4096 + 256 tokens, so that a trace closing near 4096 can still answer.
+- The cut decodes the token ids with the base GGUF's byte-level vocabulary. The round trip was checked exactly on
+  all 48 prompts and on mixed Italian, Chinese and code text.
+- The scoring logic was tested with a fake server: natural answers, cuts, unclosed traces.
+- The DEV items' sha256 is asserted against the freeze (`46a41261…`). The held-out split is never loaded.
+
+*Queued after ctx32k-dev-v2; results are added when it finishes.*
+
+## 5. Patch tool (synthetic models only) [V, level S]
+
+- `phase4/qwse_p4/gguf_patch.py` (sha256 `5de71db3…`) and `phase4/tests/test_gguf_patch.py` (`b60f0011…`).
+- **11/11 tests pass** on tiny synthetic GGUFs written by gguf-py: 2 MoE layers, 4 experts, Q4_K/Q6_K, F32 router.
+- Tests ran in a scope with 2 GB `MemoryMax`, at the lowest priority on one thread, while ctx32k ran.
+- No real checkpoint was read or written. The tool refuses base files above 1 GiB unless `allow_real=True`; that
+  guard is tested.
+
+What the tool does:
+- **Writing:** the header's key/value section is copied verbatim, with no metadata added (provenance goes to
+  `<out>.patch.json`).
+  - The tensor-info section is rebuilt with the new types and offsets; data keep their original order and
+    alignment.
+  - Untouched tensors are copied byte for byte.
+  - Patched matrices are rewritten whole in the target type with llama.cpp's `ggml_quantize_chunk`.
+- **Operations:**
+  - `delta`: W' = deq(W_base) + λ(W_donor − W_reference) on the selected experts;
+  - `requant`: the C8 control;
+  - no operation: the I0 control.
+  - Selecting only some experts of a matrix is refused unless `allow_reencode_unmodified` is set. Re-encoding the
+    others is not bit-identical (V1), so it needs the owner's approval.
+- **Integrity:**
+  - the base sha256 is checked before anything else;
+  - the output is written as `.partial` and renamed only when complete; an existing output is refused;
+  - an inconsistent base layout is refused (alignment declared but not followed), because byte identity could
+    not be guaranteed;
+  - the manifest records per-tensor output sha256, per-expert input and output sha256, and the tool, library and
+    spec hashes;
+  - `verify` re-reads base and output independently.
+- **Backup and rollback:**
+  - optional backup of the original bytes of every rewritten tensor, with sha256;
+  - `rollback` rebuilds the base from the variant plus the backup, and checks the base sha256;
+  - a corrupted backup is detected.
+
+| test | result |
+|---|---|
+| parser equals gguf-py's reader (names, types, offsets, sizes) | ok |
+| **I0**: no operation → output byte-identical to the base (sha256), both written and hash-only (no disk) | ok |
+| I0 with a custom alignment (64) | ok |
+| inconsistent layout refused | ok |
+| wrong base sha256, existing output, file above the "real" limit, unknown mode, C8 on a subset, delta without sources: all refused | ok |
+| **C8**: layer 1 re-encoded to Q8_0; other tensors byte-identical; gguf-py opens the file; drift < 1 % | ok |
+| delta at λ 0.5 and 1.0: landed change against intended, cos > 0.9 and retention 1 ± 0.05 per expert and matrix; untouched layer byte-identical; `verify` ok | ok |
+| expert subset refused without approval; with it, unselected experts re-encoded and flagged | ok |
+| determinism: two builds give the same sha256 | ok |
+| backup and rollback restore the exact base; a corrupted backup is detected | ok |
+| `verify` detects a flipped byte in an untouched tensor | ok |
+
+The first test run found one bug: in the parser, `pos += take(...)` lost the 8-byte length read when skipping
+string values. It was fixed before any result was used.
+
+### 5.1 I0 and C8, specified for a future real run (not authorised now)
+
+- **I0 (identity):**
+  - `build({"base": <base GGUF>, "base_sha256": "17409d9b…", "ops": []}, out=None, allow_real=True)`;
+  - pass if the output stream's sha256 equals `17409d9b…`;
+  - no file is written, 0 bytes of disk;
+  - it reads the 21.2 GB base twice (hash check and stream), a few minutes [E].
+  - If it fails, the base layout is not reproducible and no variant is built until that is understood.
+- **C8 (re-quantisation only):**
+  - ops `[{"layer": L, "mode": "requant", "target_type": "Q8_0"}]` for L = 30…39;
+  - output 24.71 GB, plus 24.71 GB for its `.jns` [V, sizes from the header];
+  - `verify` must pass, with every tensor outside the 30 rewritten matrices byte-identical.
+  - Expected weight drift: 0.53–0.63 % (V1).
+  - Evaluated with gates G0–G2 as the control for T1-a.
+- Before either: disk re-check and peak computation (S1), and authorisation.
+
+## 6. Disk (2026-11-16, after the activities) [V]
+
+| filesystem | free | change |
+|---|---:|---|
+| `/` | 16.04 GB | none |
+| `/home` | 85.75 GB | none; the reports and the tool are small |
+| QWSE_DATA (USB) | 11.22 GB | none |
+
+- Strategy **S1** chosen by the owner: the internal disk only.
+- Under S1, one complete L30–39 variant (GGUF 24.71 GB plus JNS 24.71 GB) fits with 36 GB left.
+- Before any conversion: re-check space and the temporary peak.
+- Deleting temporary GGUFs needs a per-file authorisation.
+- The 23 series-E files are **not** moved.
+
+## 7. Authorisations still needed
+
+| # | what |
+|---|---|
+| 1 | Q1 (larger read-only sample in the band) and Q5 (shared expert), if wanted |
+| 2 | I0 on the real base (hash-only, no disk) |
+| 3 | the T1 spec freeze: band, selection mode, λ, router arm, controls, reason-dev rule (once its baseline is in) |
+| 4 | C8 and T1-a builds: conversion, GGUF and JNS creation, weight modification, about 32 GB of byte-range reads of official slices; per-file deletion of temporary GGUFs under S1 |
+| 5 | evaluation of C8 and T1-a (G0–G3) |
+| 6 | T0-d pilot and base capture (for Q2, selection mode M2, and both REAP orders) |
+| 7 | REAP A and/or B (canonical convention above) |
+| 8 | held-out confirmation of 1–2 finalists |
+
+Work stops here until a new explicit authorisation.

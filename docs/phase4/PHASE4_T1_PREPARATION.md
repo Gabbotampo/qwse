@@ -7,6 +7,10 @@ Date: 2026-11-16. Planning only, at the owner's request of 2026-11-16.
   source code.
 - The frozen Phase 4 plan is unchanged: `sha256sum -c FROZEN_phase4-plan.sha256` reports 0 mismatches.
 
+**Update (2026-11-16, second round):** results of the authorised activities are in PHASE4_T1_PREP_RESULTS.md:
+V1 and V2 done, missing baselines running, patch tool on synthetic models, REAP convention corrected, disk
+strategy S1 chosen by the owner.
+
 Evidence labels:
 - **[V]** verified now or in an earlier verified step, with the source named;
 - **[C]** claim from a model card or documentation;
@@ -144,7 +148,7 @@ are changed inside them (§1.3).
 
 - A `.jns` file is about the size of its GGUF: base 21 167 374 336 against 21 166 759 072 [V].
 - One evaluated variant therefore needs GGUF plus JNS, **49.4 GB for L30–39**.
-- The GGUF is also needed by llama.cpp for routing captures (T0-d on a variant, REAP order "transplant first").
+- The GGUF is also needed by llama.cpp for routing captures (T0-d on a variant, REAP order B).
 
 Inputs and temporary data during a build [E]:
 - AgentWorld slices are read in place from the USB disk.
@@ -168,11 +172,11 @@ Peak per strategy, for T1-a in §3.5 (three builds: C8, λ 0.5, λ 1.0; band L30
 - QWSE_DATA, with 11.2 GB free, holds none.
 - A sequence of three variants needs one of the strategies below.
 
-### 2.2 Strategy S1: internal disk only, one variant at a time, temporary GGUF removed after verification
+### 2.2 Strategy S1: internal disk only (CHOSEN by the owner, 2026-11-16), one variant at a time, temporary GGUF removed after verification
 
 1. Build the GGUF on /home.
 2. Convert it with `gguf2jns` and verify with `jns_check` and sha256.
-3. Keep the GGUF only while it is needed: T0-d capture for order "transplant first", or a determinism check.
+3. Keep the GGUF only while it is needed: T0-d capture for REAP order B, or a determinism check.
 4. Delete it once the JNS is verified. It is rebuildable bit for bit from VARIANT.json, if determinism is shown
    (§3.8).
 5. Kept JNS files: at most two on /home (2 × 24.7 = 49.4 GB, leaving 36 GB). Others go to the ThinkPad by verified
@@ -382,9 +386,14 @@ See §4.3 for the list (V1–V9) and for what each verification needs.
 
 ### 3.9 REAP order: A = REAP before the transplant, B = transplant before recomputing REAP
 
-**Label note.** This brief's labels are the reverse of the owner's labels of 2026-11-15 (PROPOSAL §8.8: "A =
-transplant → REAP, B = REAP → transplant"). This document uses the brief's labels. The owner should confirm which
-labelling is canonical, so the frozen records stay consistent.
+**Canonical convention (owner, 2026-11-16, mandatory correction):**
+- **A: Qwen3.6 → REAP → AgentWorld transplant.**
+- **B: Qwen3.6 → AgentWorld transplant → REAP recomputed.**
+
+This is also the order of the frozen PHASE4_REAP_PLAN §4 ("A: prune → merge", "B: merge → prune"). The first
+version of this section said the convention was uncertain; that note is withdrawn. The record of 2026-11-15 in
+PHASE4_TRANSPLANT_PROPOSAL §8.8 had the letters the other way round and now carries an erratum. No order is chosen:
+both remain to be evaluated.
 
 Common requirements for both orders:
 - T0-d routing capture on the calibration corpora (calib-v1, frozen), pilot first;
@@ -438,14 +447,14 @@ Neither order is chosen here. Both depend on T0-d, which is not authorised.
 
 | id | what | why | cost | status |
 |---|---|---|---|---|
-| V1 | drift of re-encoding Q4_K/Q6_K values to Q8_0, on the sampled experts | defines what C8 changes; required before any expert-level selection (M2/M3) | read-only, local CPU, minutes | not done |
-| V2 | extend T0-c2 to the chosen band: AgentWorld retention and cos in Q8_0 on layers 30–39, 4 experts each | the T0-c2 sample (2, 10, 19, 29, 38) has only one layer inside L30–39; do not generalise | byte-range reads ≤ 3 GB | not done |
+| V1 | drift of re-encoding Q4_K/Q6_K values to Q8_0, on the sampled experts | defines what C8 changes; required before any expert-level selection (M2/M3) | read-only, local CPU, minutes | **done**: 0.53–0.63 % (PHASE4_T1_PREP_RESULTS §2) |
+| V2 | extend T0-c2 to the chosen band: AgentWorld retention and cos in Q8_0 on layers 30–39, 4 experts each | the T0-c2 sample (2, 10, 19, 29, 38) has only one layer inside L30–39; do not generalise | byte-range reads ≤ 3 GB | **done** (0.25 GB): Q8_0 retention 1.000 for gate, up and down, measured separately (PHASE4_T1_PREP_RESULTS §2) |
 | V3 | shared expert (Q4_K, Q6_K) survival | only for the shared-expert arm | ≤ 3 GB | not done |
 | V4 | DeltaNet `ssm_alpha/beta`, attention | never touched (owner) | — | not needed |
 | V5 | `gguf2jns` on a GGUF with Q8_0 expert matrices, `jns_check`, and Janas loading it | runtime support from source only | first build | not done |
 | V6 | `gguf2jns` of the unchanged base GGUF gives `da1fc9d1…` | identity at JNS level, needed to compare C8 and variants fairly; if not identical, the base JNS must be rebuilt with the current tool as the reference | 21 GB write, or a streaming hash | not done |
 | V7 | llama.cpp (fork `2bcfeb9fb`) loads the mixed GGUF and `llama-qwse-moe` captures it | REAP order B | first capture | not done |
-| V8 | gguf patch tool: synthetic and mini tests (S/M); identity I0 on the real base by streaming hash; determinism | the λ = 0 rule | hours of development, then minutes | tool not written |
+| V8 | gguf patch tool: synthetic and mini tests (S/M); identity I0 on the real base by streaming hash; determinism | the λ = 0 rule | hours of development, then minutes | **tool written, 11/11 synthetic tests pass**; I0 on the real base not authorised |
 | V9 | Janas with pruned expert counts | REAP | first pruned run | not done |
 
 ---

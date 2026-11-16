@@ -317,6 +317,9 @@ T1 onwards produces model variants and is asked separately, with the T0 results 
        control, λ = 0 forced through the quantiser, measures the quantiser's own effect.
 8. **REAP orders, owner's labels:** **A = transplant → REAP**, with the REAP scores recomputed on the transplanted
    model; **B = REAP → transplant**. These replace the labels of §2.6. No REAP operation is authorised now.
+   - **Erratum (owner, 2026-11-16):** the canonical convention is **A = Qwen3.6 → REAP → transplant** and
+     **B = Qwen3.6 → transplant → REAP recomputed**, as in the frozen PHASE4_REAP_PLAN §4. The letters above are
+     superseded; the content of both orders is unchanged.
 9. **Future criteria.**
    - DEV agent-dev-24-v1 and held-out agent-v1, each 24 episodes, target `ceil(1.3 × baseline)` on both, one final
      held-out confirmation.
