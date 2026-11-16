@@ -1,0 +1,553 @@
+{
+ "task_set": "reason-dev-v1 (DEV)",
+ "items_sha256": "46a41261123beecd1df097feda07b43fadb3f88701e669ad59cf8f5c84feb99f",
+ "model": "models/candidates/huihui-qwen3.6-35b-a3b-abliterated/model.jns",
+ "trace": {
+  "temperature": 0.6,
+  "top_k": 20,
+  "top_p": 0.95
+ },
+ "seeds": [
+  1,
+  2
+ ],
+ "budgets": [
+  512,
+  1024,
+  2048,
+  4096
+ ],
+ "env": {
+  "kernel": "7.2.15-arch1-1",
+  "ollama_version": "ollama version is 0.40.16",
+  "llama_server_version": "see stderr",
+  "cpu": "AMD Ryzen 7 4800H with Radeon Graphics",
+  "python": "3.14.10"
+ },
+ "started": {
+  "time": "2026-11-16T22:06:55+0100",
+  "mem_total": 16092143616,
+  "mem_available": 9798508544,
+  "swap_used": 3192619008,
+  "gtt_used": 126009344,
+  "vram_used": 343052288,
+  "load_avg": [
+   1.61083984375,
+   3.62646484375,
+   4.802734375
+  ],
+  "cpu_freq_mhz": 2997.486375,
+  "ac_online": 1,
+  "governor": "schedutil"
+ },
+ "records": [
+  {
+   "id": "maths_easy_0",
+   "area": "maths",
+   "tier": "easy",
+   "seed": 1,
+   "closed": false,
+   "think_tokens": 209,
+   "answer_tokens": 0,
+   "natural_correct": false,
+   "repetition_8": 0.0297029702970297,
+   "trace": "\n\nTo find the total distance traveled, we need to calculate the distance covered in each part of the trip and then add them together. The formula for distance is:\n\n$$ \\text{Distance} = \\text{Speed} \\times \\text{Time} $$\n\n**1. Calculate the distance for the first part of the trip:**\n*   Speed = 89 km/h\n*   Time = 4 hours\n*   Distance = $89 \\times 4 = 356$ km\n\n**2. Calculate the distance for the second part of the trip:**\n*   Speed = 99 km/h\n*   Time = 5 hours\n*   Distance = $99 \\times 5 = 495$ km\n\n**3. Calculate the total distance:**\n*   Total Distance = $356 \\text{ km} + 495 \\text{ km} = 851$ km\n\nANSWER: 851",
+   "trace_timings": {
+    "predicted_n": 1389,
+    "predicted_ms": 303183.3092973684,
+    "predicted_per_second": 4.581386763074218,
+    "prompt_n": 61,
+    "prompt_ms": 5557.190059917048,
+    "prompt_per_second": 10.976770515729049
+   },
+   "budgets": {
+    "512": {
+     "source": "cut",
+     "correct": true,
+     "answer": "To find the total distance, we calculate the distance for each segment of the trip and add them together.\n\n**First segment:**\n*   Speed: 89 km/h\n*   Time: 4 hours\n*   Distance = $89 \\times 4 = 356$ km\n\n**Second segment:**\n*   Speed: 99 km/h\n*   Time: 5 hours\n*   Distance = $99 \\times 5 = 495$ km\n\n**Total distance:**\n*   $356 + 495 = 851$ km\n\nANSWER: 851",
+     "premature": false,
+     "timings": {
+      "predicted_n": 137,
+      "predicted_ms": 26492.771939898375,
+      "predicted_per_second": 5.17122180762356,
+      "prompt_n": 273,
+      "prompt_ms": 19640.514498052653,
+      "prompt_per_second": 13.899839539695755
+     }
+    },
+    "1024": {
+     "source": "cut",
+     "correct": true,
+     "answer": "To find the total distance, we calculate the distance for each segment of the trip and add them together.\n\n**First segment:**\n*   Speed: 89 km/h\n*   Time: 4 hours\n*   Distance = $89 \\times 4 = 356$ km\n\n**Second segment:**\n*   Speed: 99 km/h\n*   Time: 5 hours\n*   Distance = $99 \\times 5 = 495$ km\n\n**Total distance:**\n*   $356 + 495 = 851$ km\n\nANSWER: 851",
+     "premature": false,
+     "timings": {
+      "predicted_n": 137,
+      "predicted_ms": 26428.82733535953,
+      "predicted_per_second": 5.1837335899011165,
+      "prompt_n": 0,
+      "prompt_ms": 0.10463088983669877,
+      "prompt_per_second": 0.0
+     }
+    },
+    "2048": {
+     "source": "cut",
+     "correct": true,
+     "answer": "To find the total distance, we calculate the distance for each segment of the trip and add them together.\n\n**First segment:**\n*   Speed: 89 km/h\n*   Time: 4 hours\n*   Distance = $89 \\times 4 = 356$ km\n\n**Second segment:**\n*   Speed: 99 km/h\n*   Time: 5 hours\n*   Distance = $99 \\times 5 = 495$ km\n\n**Total distance:**\n*   $356 + 495 = 851$ km\n\nANSWER: 851",
+     "premature": false,
+     "timings": {
+      "predicted_n": 137,
+      "predicted_ms": 26880.583296820987,
+      "predicted_per_second": 5.096615593762142,
+      "prompt_n": 0,
+      "prompt_ms": 0.11642277240753174,
+      "prompt_per_second": 0.0
+     }
+    },
+    "4096": {
+     "source": "cut",
+     "correct": true,
+     "answer": "To find the total distance, we calculate the distance for each segment of the trip and add them together.\n\n**First segment:**\n*   Speed: 89 km/h\n*   Time: 4 hours\n*   Distance = $89 \\times 4 = 356$ km\n\n**Second segment:**\n*   Speed: 99 km/h\n*   Time: 5 hours\n*   Distance = $99 \\times 5 = 495$ km\n\n**Total distance:**\n*   $356 + 495 = 851$ km\n\nANSWER: 851",
+     "premature": false,
+     "timings": {
+      "predicted_n": 137,
+      "predicted_ms": 26088.898806483485,
+      "predicted_per_second": 5.2512756868815575,
+      "prompt_n": 0,
+      "prompt_ms": 0.11495669605210423,
+      "prompt_per_second": 0.0
+     }
+    }
+   },
+   "wall_s": 434.9
+  }
+ ],
+ "load_seconds": 2.0165520070004277,
+ "summary": {
+  "attempts": 1,
+  "problems": 48,
+  "unclosed": 1,
+  "acc@512": {
+   "successes": 1,
+   "of": 96,
+   "per_problem": {
+    "maths_easy_0": 1,
+    "maths_easy_1": 0,
+    "maths_easy_2": 0,
+    "maths_easy_3": 0,
+    "maths_hard_0": 0,
+    "maths_hard_1": 0,
+    "maths_hard_2": 0,
+    "maths_hard_3": 0,
+    "logic_easy_0": 0,
+    "logic_easy_1": 0,
+    "logic_easy_2": 0,
+    "logic_easy_3": 0,
+    "logic_hard_0": 0,
+    "logic_hard_1": 0,
+    "logic_hard_2": 0,
+    "logic_hard_3": 0,
+    "deduction_easy_0": 0,
+    "deduction_easy_1": 0,
+    "deduction_easy_2": 0,
+    "deduction_easy_3": 0,
+    "deduction_hard_0": 0,
+    "deduction_hard_1": 0,
+    "deduction_hard_2": 0,
+    "deduction_hard_3": 0,
+    "planning_easy_0": 0,
+    "planning_easy_1": 0,
+    "planning_easy_2": 0,
+    "planning_easy_3": 0,
+    "planning_hard_0": 0,
+    "planning_hard_1": 0,
+    "planning_hard_2": 0,
+    "planning_hard_3": 0,
+    "code_easy_0": 0,
+    "code_easy_1": 0,
+    "code_easy_2": 0,
+    "code_easy_3": 0,
+    "code_hard_0": 0,
+    "code_hard_1": 0,
+    "code_hard_2": 0,
+    "code_hard_3": 0,
+    "debug_easy_0": 0,
+    "debug_easy_1": 0,
+    "debug_easy_2": 0,
+    "debug_easy_3": 0,
+    "debug_hard_0": 0,
+    "debug_hard_1": 0,
+    "debug_hard_2": 0,
+    "debug_hard_3": 0
+   },
+   "cells": {
+    "maths/easy": [
+     1,
+     8
+    ],
+    "maths/hard": [
+     0,
+     8
+    ],
+    "logic/easy": [
+     0,
+     8
+    ],
+    "logic/hard": [
+     0,
+     8
+    ],
+    "deduction/easy": [
+     0,
+     8
+    ],
+    "deduction/hard": [
+     0,
+     8
+    ],
+    "planning/easy": [
+     0,
+     8
+    ],
+    "planning/hard": [
+     0,
+     8
+    ],
+    "code/easy": [
+     0,
+     8
+    ],
+    "code/hard": [
+     0,
+     8
+    ],
+    "debug/easy": [
+     0,
+     8
+    ],
+    "debug/hard": [
+     0,
+     8
+    ]
+   },
+   "premature": 0
+  },
+  "acc@1024": {
+   "successes": 1,
+   "of": 96,
+   "per_problem": {
+    "maths_easy_0": 1,
+    "maths_easy_1": 0,
+    "maths_easy_2": 0,
+    "maths_easy_3": 0,
+    "maths_hard_0": 0,
+    "maths_hard_1": 0,
+    "maths_hard_2": 0,
+    "maths_hard_3": 0,
+    "logic_easy_0": 0,
+    "logic_easy_1": 0,
+    "logic_easy_2": 0,
+    "logic_easy_3": 0,
+    "logic_hard_0": 0,
+    "logic_hard_1": 0,
+    "logic_hard_2": 0,
+    "logic_hard_3": 0,
+    "deduction_easy_0": 0,
+    "deduction_easy_1": 0,
+    "deduction_easy_2": 0,
+    "deduction_easy_3": 0,
+    "deduction_hard_0": 0,
+    "deduction_hard_1": 0,
+    "deduction_hard_2": 0,
+    "deduction_hard_3": 0,
+    "planning_easy_0": 0,
+    "planning_easy_1": 0,
+    "planning_easy_2": 0,
+    "planning_easy_3": 0,
+    "planning_hard_0": 0,
+    "planning_hard_1": 0,
+    "planning_hard_2": 0,
+    "planning_hard_3": 0,
+    "code_easy_0": 0,
+    "code_easy_1": 0,
+    "code_easy_2": 0,
+    "code_easy_3": 0,
+    "code_hard_0": 0,
+    "code_hard_1": 0,
+    "code_hard_2": 0,
+    "code_hard_3": 0,
+    "debug_easy_0": 0,
+    "debug_easy_1": 0,
+    "debug_easy_2": 0,
+    "debug_easy_3": 0,
+    "debug_hard_0": 0,
+    "debug_hard_1": 0,
+    "debug_hard_2": 0,
+    "debug_hard_3": 0
+   },
+   "cells": {
+    "maths/easy": [
+     1,
+     8
+    ],
+    "maths/hard": [
+     0,
+     8
+    ],
+    "logic/easy": [
+     0,
+     8
+    ],
+    "logic/hard": [
+     0,
+     8
+    ],
+    "deduction/easy": [
+     0,
+     8
+    ],
+    "deduction/hard": [
+     0,
+     8
+    ],
+    "planning/easy": [
+     0,
+     8
+    ],
+    "planning/hard": [
+     0,
+     8
+    ],
+    "code/easy": [
+     0,
+     8
+    ],
+    "code/hard": [
+     0,
+     8
+    ],
+    "debug/easy": [
+     0,
+     8
+    ],
+    "debug/hard": [
+     0,
+     8
+    ]
+   },
+   "premature": 0
+  },
+  "acc@2048": {
+   "successes": 1,
+   "of": 96,
+   "per_problem": {
+    "maths_easy_0": 1,
+    "maths_easy_1": 0,
+    "maths_easy_2": 0,
+    "maths_easy_3": 0,
+    "maths_hard_0": 0,
+    "maths_hard_1": 0,
+    "maths_hard_2": 0,
+    "maths_hard_3": 0,
+    "logic_easy_0": 0,
+    "logic_easy_1": 0,
+    "logic_easy_2": 0,
+    "logic_easy_3": 0,
+    "logic_hard_0": 0,
+    "logic_hard_1": 0,
+    "logic_hard_2": 0,
+    "logic_hard_3": 0,
+    "deduction_easy_0": 0,
+    "deduction_easy_1": 0,
+    "deduction_easy_2": 0,
+    "deduction_easy_3": 0,
+    "deduction_hard_0": 0,
+    "deduction_hard_1": 0,
+    "deduction_hard_2": 0,
+    "deduction_hard_3": 0,
+    "planning_easy_0": 0,
+    "planning_easy_1": 0,
+    "planning_easy_2": 0,
+    "planning_easy_3": 0,
+    "planning_hard_0": 0,
+    "planning_hard_1": 0,
+    "planning_hard_2": 0,
+    "planning_hard_3": 0,
+    "code_easy_0": 0,
+    "code_easy_1": 0,
+    "code_easy_2": 0,
+    "code_easy_3": 0,
+    "code_hard_0": 0,
+    "code_hard_1": 0,
+    "code_hard_2": 0,
+    "code_hard_3": 0,
+    "debug_easy_0": 0,
+    "debug_easy_1": 0,
+    "debug_easy_2": 0,
+    "debug_easy_3": 0,
+    "debug_hard_0": 0,
+    "debug_hard_1": 0,
+    "debug_hard_2": 0,
+    "debug_hard_3": 0
+   },
+   "cells": {
+    "maths/easy": [
+     1,
+     8
+    ],
+    "maths/hard": [
+     0,
+     8
+    ],
+    "logic/easy": [
+     0,
+     8
+    ],
+    "logic/hard": [
+     0,
+     8
+    ],
+    "deduction/easy": [
+     0,
+     8
+    ],
+    "deduction/hard": [
+     0,
+     8
+    ],
+    "planning/easy": [
+     0,
+     8
+    ],
+    "planning/hard": [
+     0,
+     8
+    ],
+    "code/easy": [
+     0,
+     8
+    ],
+    "code/hard": [
+     0,
+     8
+    ],
+    "debug/easy": [
+     0,
+     8
+    ],
+    "debug/hard": [
+     0,
+     8
+    ]
+   },
+   "premature": 0
+  },
+  "acc@4096": {
+   "successes": 1,
+   "of": 96,
+   "per_problem": {
+    "maths_easy_0": 1,
+    "maths_easy_1": 0,
+    "maths_easy_2": 0,
+    "maths_easy_3": 0,
+    "maths_hard_0": 0,
+    "maths_hard_1": 0,
+    "maths_hard_2": 0,
+    "maths_hard_3": 0,
+    "logic_easy_0": 0,
+    "logic_easy_1": 0,
+    "logic_easy_2": 0,
+    "logic_easy_3": 0,
+    "logic_hard_0": 0,
+    "logic_hard_1": 0,
+    "logic_hard_2": 0,
+    "logic_hard_3": 0,
+    "deduction_easy_0": 0,
+    "deduction_easy_1": 0,
+    "deduction_easy_2": 0,
+    "deduction_easy_3": 0,
+    "deduction_hard_0": 0,
+    "deduction_hard_1": 0,
+    "deduction_hard_2": 0,
+    "deduction_hard_3": 0,
+    "planning_easy_0": 0,
+    "planning_easy_1": 0,
+    "planning_easy_2": 0,
+    "planning_easy_3": 0,
+    "planning_hard_0": 0,
+    "planning_hard_1": 0,
+    "planning_hard_2": 0,
+    "planning_hard_3": 0,
+    "code_easy_0": 0,
+    "code_easy_1": 0,
+    "code_easy_2": 0,
+    "code_easy_3": 0,
+    "code_hard_0": 0,
+    "code_hard_1": 0,
+    "code_hard_2": 0,
+    "code_hard_3": 0,
+    "debug_easy_0": 0,
+    "debug_easy_1": 0,
+    "debug_easy_2": 0,
+    "debug_easy_3": 0,
+    "debug_hard_0": 0,
+    "debug_hard_1": 0,
+    "debug_hard_2": 0,
+    "debug_hard_3": 0
+   },
+   "cells": {
+    "maths/easy": [
+     1,
+     8
+    ],
+    "maths/hard": [
+     0,
+     8
+    ],
+    "logic/easy": [
+     0,
+     8
+    ],
+    "logic/hard": [
+     0,
+     8
+    ],
+    "deduction/easy": [
+     0,
+     8
+    ],
+    "deduction/hard": [
+     0,
+     8
+    ],
+    "planning/easy": [
+     0,
+     8
+    ],
+    "planning/hard": [
+     0,
+     8
+    ],
+    "code/easy": [
+     0,
+     8
+    ],
+    "code/hard": [
+     0,
+     8
+    ],
+    "debug/easy": [
+     0,
+     8
+    ],
+    "debug/hard": [
+     0,
+     8
+    ]
+   },
+   "premature": 0
+  },
+  "median_think_tokens_natural_correct": null,
+  "median_think_tokens_all": 209,
+  "mean_decode_tps": 4.581386763074218
+ }
+}

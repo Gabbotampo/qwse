@@ -1,4 +1,4 @@
-"""reason-dev-v1 runner: the budget-controlled protocol of REASONING_EFFICIENCY_TRANSFER.md §9-§10, written
+"""reason-dev-v1 runner (v2): the budget-controlled protocol of REASONING_EFFICIENCY_TRANSFER.md §9-§10, written
 2026-11-16 before the first model run (the generator, metrics and items are frozen in FROZEN_reason-dev-v1.sha256;
 this runner is frozen separately in FROZEN_reason-dev-runner-v1.sha256 before the base baseline).
 
@@ -14,6 +14,14 @@ prompt before the run.
 
 Parameters fixed here, not in the frozen protocol text: the answer after a cut is greedy (temperature 0) and uses
 the trace's seed; the trace may use up to 4352 tokens so that a trace closing near 4096 still has room to answer.
+
+v2 (2026-11-16 22:20): Janas's raw /v1/completions returns only the text after `</think>`; the reasoning is dropped
+(src/server/chat_out.c, text_choice). v1 therefore measured the answer as if it were the thinking, and its run is
+invalid. v2 takes the trace from /v1/chat/completions (the model's own chat template, identical to `chatml` with
+`<think>\n` opened, reasoning on, max_completion_tokens counting the reasoning), which returns `reasoning_content`
+and `content` apart, and rebuilds the trace as `<think>\n{reasoning}\n</think>\n\n{content}`. Closed = an
+answer was written or the reply stopped by itself. The cut answers stay raw continuations (/v1/completions) of
+`chatml(prompt, think=True) + "<think>\n" + prefix + "\n</think>\n\n"`, whose text is the answer.
 
 Results are written after every attempt (results/<tag>/reason_dev.json) and a rerun resumes. HELD-OUT IS NEVER RUN
 BY THIS SCRIPT.
@@ -84,14 +92,39 @@ class Detok:
         return out.decode("utf-8", errors="ignore")
 
 
+def chat_trace(srv, prompt: str, seed: int, timeout: int = 3600) -> dict:
+    """One thinking trace through Janas's chat route, which keeps the reasoning apart from the answer."""
+    import requests
+    req = {"model": "qwse", "messages": [{"role": "user", "content": prompt}],
+           "max_completion_tokens": rm.MAX_THINK + rm.MAX_ANSWER, "seed": seed, **TRACE,
+           "chat_template_kwargs": {"enable_thinking": True}}
+    t0 = time.perf_counter()
+    r = requests.post(f"{srv.url}/v1/chat/completions", json=req, timeout=timeout)
+    r.raise_for_status()
+    wall = time.perf_counter() - t0
+    d = r.json()
+    ch, u = d["choices"][0], d.get("usage", {})
+    msg = ch.get("message", {})
+    think, answer = msg.get("reasoning_content") or "", msg.get("content") or ""
+    closed = bool(answer.strip()) or ch.get("finish_reason") == "stop"
+    j = u.get("janas", {})
+    out_s = j.get("output_seconds") or max(wall - (j.get("input_seconds") or 0.0), 1e-9)
+    n = u.get("completion_tokens", 0)
+    return {"content": f"<think>\n{think}" + (f"\n</think>\n\n{answer}" if closed else ""), "think": think,
+            "answer": answer, "closed": closed, "finish_reason": ch.get("finish_reason"),
+            "timings": {"predicted_n": n, "predicted_ms": out_s * 1000, "predicted_per_second": n / out_s,
+                        "prompt_n": u.get("prompt_tokens", 0), "prompt_ms": (j.get("input_seconds") or 0) * 1000,
+                        "wall_s": wall}}
+
+
 def score_attempt(srv, rd, item: dict, seed: int, detok) -> dict:
-    head = chatml(item["prompt"], think=True)
-    d = srv.complete(head, rm.MAX_THINK + rm.MAX_ANSWER, seed=seed, **TRACE)
-    think, answer, closed = rm.split_trace(d["content"])
+    head = chatml(item["prompt"], think=True) + "<think>\n"
+    d = srv.chat_trace(item["prompt"], seed) if hasattr(srv, "chat_trace") else chat_trace(srv, item["prompt"], seed)
+    think, answer, closed = d["think"], d["answer"], d["closed"]
     ids = token_ids(think)
     rec = {"id": item["id"], "area": item["area"], "tier": item["tier"], "seed": seed, "closed": closed,
            "think_tokens": len(ids), "answer_tokens": rm.count_tokens(answer), "natural_correct": closed and
-           rd.correct(item, answer), "repetition_8": rm.repetition_rate(ids), "trace": d["content"],
+           rd.correct(item, answer), "repetition_8": rm.repetition_rate(ids), "trace": d["content"], "finish_reason": d["finish_reason"],
            "trace_timings": d["timings"], "budgets": {}}
     for b in rm.BUDGETS:
         if closed and len(ids) <= b:
@@ -145,9 +178,11 @@ def main() -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / "reason_dev.json"
     state = json.loads(path.read_text()) if path.exists() else {
-        "task_set": "reason-dev-v1 (DEV)", "items_sha256": man.DEV_ITEMS_SHA256, "model": a.model, "trace": TRACE,
+        "task_set": "reason-dev-v1 (DEV)", "runner": "v2", "items_sha256": man.DEV_ITEMS_SHA256, "model": a.model, "trace": TRACE,
         "seeds": SEEDS, "budgets": rm.BUDGETS, "env": environment_info(), "started": system_snapshot(), "records": []}
     done = {(r["id"], r["seed"]) for r in state["records"]}
+    if not a.model.endswith(".jns"):
+        raise SystemExit("v2 reads the reasoning through Janas's chat route: a .jns model is required")
     with LlamaServer(Path(a.model), ctx=a.ctx, log_path=out_dir / "server.log") as srv:
         state.setdefault("load_seconds", srv.load_seconds)
         for it in items:

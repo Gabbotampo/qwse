@@ -126,26 +126,63 @@ other FFN tensors involved, without extending gate/up results to them.
 
 ### 4.1 ctx32k-dev-v2
 
-*Running at the time of writing (started 21:31 after the idle check); results are added when it finishes.*
+- **First attempt (21:31–22:02): no result.** The harness's HTTP read timeout of 1800 s per request
+  (`LlamaServer.complete` default) expired during the first item: 29 743 prompt tokens plus up to 2048 generated
+  took more than 30 minutes on Janas.
+- Not a model or protocol failure. Resources stayed safe: RSS peak 7.85 GiB, GTT 7.40 GiB, swap peak 3.26 GiB
+  (growth 0.72 GiB).
+- **Second attempt** (`scripts/run_ctx32k_v2_retry.sh`, unit `qwse-p4ctx32kretry`) keeps the frozen protocol
+  unchanged:
+  - frozen items, greedy, thinking off, n_predict 2048, context 32768, frozen scoring;
+  - only the client timeout is raised, to 7200 s, by a wrapper, so no frozen file changes.
+
+**Result (second attempt, 2026-11-16 22:23 – 2026-11-17 00:06) [V]: 3/3.** The rule needed ≥ 2 of 3 depths.
+Results are in `results/t0a_q36_35b_ctx32k_v2/quality_20261116-222357/` (`summary.json` sha256 `51c2bf81…`).
+
+| item | needle depth | prompt tokens (Janas usage) | prefill tok/s | generated | decode tok/s | pass |
+|---|---|---:|---:|---:|---:|---|
+| ctx32k2_d10 | 10 % | 0 (*) | — | 117 | 7.34 | yes |
+| ctx32k2_d50 | 49 % | 29 816 | 11.4 | 116 | 6.76 | yes |
+| ctx32k2_d90 | 90 % | 29 607 | 10.8 | 116 | 7.34 | yes |
+
+- (*) Janas reported 0 uncached prompt tokens for the first request. The count is recorded as given; the prompt
+  holds 29 743 tokens by the official tokenizer (`ctx32k_v2_tokens.json`).
+- **Memory:** wall 6134 s, about 34 min per item. Janas RSS peak 8.23 GiB, GTT 7.47 GiB, system RAM peak
+  12.4 GiB, swap peak 4.51 GiB (growth **1.64 GiB**: above the frozen ≤ 0.5 GiB memory row, as in T0-a).
+- **Prefill observation [V, not a speed claim]:** reading a ~29.8k-token prompt through `janas-server` ran at about
+  11 tok/s. janas-bench measured 34.5 tok/s prefill at 32k in T0-a. The two measure different things (a server
+  request on a cold prompt, against the benchmark's prefill at depth). This explains the first attempt's timeout.
+  A variant's ctx32k time and its speed figures must be compared like with like.
 
 ### 4.2 reason-dev-v1
 
-- **Runner:** no reason-dev runner existed. `benchmarks/harness/run_reason_dev.py` was written before the first
-  model run and frozen in `FROZEN_reason-dev-runner-v1.sha256`: runner `2c0a9cfc…`, `common.py` `c18f8a28…`.
-- It implements the pre-registered protocol of REASONING_EFFICIENCY_TRANSFER §9–§10:
-  - 48 DEV problems × seeds 1 and 2;
-  - thinking at temperature 0.6, top-k 20, top-p 0.95;
-  - budgets 512/1024/2048/4096: the natural answer if the trace closed within the budget, otherwise a cut at b
-    tokens, `</think>` appended, and an answer of at most 256 tokens.
-- Two parameters are not specified in the protocol text and were fixed in the runner before any run:
-  - the answer after a cut is greedy;
-  - a trace may use 4096 + 256 tokens, so that a trace closing near 4096 can still answer.
-- The cut decodes the token ids with the base GGUF's byte-level vocabulary. The round trip was checked exactly on
-  all 48 prompts and on mixed Italian, Chinese and code text.
-- The scoring logic was tested with a fake server: natural answers, cuts, unclosed traces.
-- The DEV items' sha256 is asserted against the freeze (`46a41261…`). The held-out split is never loaded.
+- **Runner v1 was wrong, and its run is invalid.** It was stopped with the owner's approval after 1 of 96 attempts
+  (22:06–22:18). The run is marked in `results/t0a_q36_35b_reason_dev/INVALID.md`; nothing was deleted.
+  - Janas's raw `/v1/completions` returns only the text after `</think>` and drops the reasoning
+    (`~/janas/src/server/chat_out.c`, `text_choice`).
+  - The runner therefore counted and cut the answer as if it were the thinking: 209 tokens counted, where Janas
+    reported 1389 generated.
+  - **The T0-a thinking screen is not affected.** It counts unclosed traces by `stopped_by_limit` (finish reason
+    or token count) and scores the code after `</think>`, which is exactly the text Janas returns.
+- **Runner v2** (`benchmarks/harness/run_reason_dev.py`, frozen in `FROZEN_reason-dev-runner-v2.sha256`; the v1
+  freeze is marked superseded):
+  - the trace comes from `/v1/chat/completions`: the model's own template, the same as `chatml` with `<think>\n`
+    opened, reasoning on, `max_completion_tokens` 4352 counting the reasoning;
+  - that route returns `reasoning_content` and `content` apart;
+  - closed = an answer was written, or the reply stopped by itself;
+  - the cut answers stay raw continuations of `chatml(prompt) + "<think>\n" + first b thinking tokens +
+    "\n</think>\n\n"`.
+  - Tested with a fake server: natural answers, cuts of exactly 512 tokens, unclosed traces.
+- The protocol is otherwise unchanged:
+  - REASONING_EFFICIENCY_TRANSFER §9–§10: 48 DEV problems × seeds 1 and 2, temperature 0.6, top-k 20, top-p 0.95,
+    budgets 512/1024/2048/4096;
+  - the greedy answer after a cut;
+  - the DEV items' sha256 asserted (`46a41261…`); held-out never loaded;
+  - the token round trip checked exactly on all 48 prompts.
+- Queued as unit `qwse-p4reasonv2` (`scripts/run_reason_dev_v2.sh`, tag `t0a_q36_35b_reason_dev_v2`), after the
+  ctx32k retry, one at a time, after `wait_idle.sh`.
 
-*Queued after ctx32k-dev-v2; results are added when it finishes.*
+*Results are added when it finishes.*
 
 ## 5. Patch tool (synthetic models only) [V, level S]
 
