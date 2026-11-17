@@ -1,0 +1,25 @@
+# Phase 4 — decision log (continuation of the frozen PHASE4_DECISIONS.md)
+
+`PHASE4_DECISIONS.md` (2026-11-14) is part of the frozen Phase 4 plan (`FROZEN_phase4-plan.sha256`) and is not
+edited. Later owner decisions were recorded where they were taken:
+- PHASE4_TRANSPLANT_PROPOSAL §8;
+- PHASE4_T0C2_T0B §1 and §6;
+- the authorisation sections of the T1 documents.
+
+This log indexes them and records new ones. It does not change the frozen plan.
+
+| date | decision | recorded in |
+|---|---|---|
+| 2026-11-15 | AgentWorld expert transplant as Phase 4 direction; agent-dev-24-v1; T0-a; methodology approved as research direction; λ ∈ {0.5, 1.0} | PHASE4_TRANSPLANT_PROPOSAL §8 |
+| 2026-11-16 | ctx32k-dev-v2 approved; criteria (agent-dev-24 ≥ 16/24, held-out ≥ 18/24); 0/20 correct refusals recorded as a safety limitation | PHASE4_T0C2_T0B §1 |
+| 2026-11-16 | AgentWorld BF16 download; code-hard-v1 (coding target ≥ 13/24); Q8_0 for modified tensors, unchanged tensors byte for byte, Q6_K experimental | PHASE4_T0C2_T0B §6 |
+| 2026-11-16 | REAP convention corrected: **A = Qwen3.6 → REAP → transplant, B = transplant → REAP recomputed**; disk strategy **S1** | PHASE4_T1_PREP_RESULTS §1, PHASE4_TRANSPLANT_PROPOSAL §8.8 erratum |
+| 2026-11-17 | I0 (read only) authorised and passed; t1a-spec-v1 frozen | PHASE4_T1_SPEC_FROZEN.md |
+| 2026-11-17 | lineage audit (read only): the current formula is not validated as an AgentWorld delta | PHASE4_AGENTWORLD_LINEAGE_AUDIT.md |
+| 2026-11-17 | L1–L3 on Qwen3.5-35B-A3B-Base authorised and done | PHASE4_AGENTWORLD_BASE_INSPECTION_L1_L3.md |
+| **2026-11-17** | **Outcome of L1–L3 accepted. F-B adopted (documentation): W' = W_base + λ(W_AW − W_Q36), described as an interpolation towards AgentWorld's expert weights. Plain F-A discarded. Orthogonalised F-A not implemented (unselected theoretical option). V2 kept as pertinent to F-B, within its sample and synthetic conditions. λ unchanged. T1-a not authorised. C8 not authorised.** | PHASE4_T1_SPEC_ERRATUM_1.md, PHASE4_T1_SPEC_V2.md (t1a-spec-v2) |
+
+Open items awaiting a decision (from t1a-spec-v2 §9):
+1. the reasoning protection rule for T1;
+2. how the frozen memory and speed rows, which the base already fails, apply in selection;
+3. authorisation to write and test the `gguf_patch` donor/reference adapter on synthetic checkpoints.
