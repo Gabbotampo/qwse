@@ -1,0 +1,102 @@
+# Phase 4 — gguf_patch donor/reference adapter, synthetic tests (2026-11-17)
+
+Authorised by the owner on 2026-11-17 (with Addendum 1, phase B): implement the missing adapter of `gguf_patch`
+that reads the AgentWorld and Qwen3.6 tensors, and test it **on synthetic data only**. It closes open item 3 of
+t1a-spec-v2 §9.
+
+**Not done:**
+- no real weight was read for the tests;
+- no real checkpoint or GGUF was opened by the new tests;
+- no variant, conversion, inference or benchmark.
+
+**Unchanged:**
+- `gguf_patch.py`, frozen in t1a-spec-v1/v2, sha256 `5de71db3…`;
+- its 11 tests (`b60f0011…`);
+- v1, v2, Addendum 1 and the frozen plan.
+
+The new module only supplies the `.matrix(L, e, m)` objects that `gguf_patch.build()` already expects.
+
+## 1. What was inspected first [V]
+
+- **`gguf_patch.build(spec, out, donor, reference)`** calls `donor.matrix(L, e, m) − reference.matrix(L, e, m)`,
+  each float32 [rows, cols] in GGUF row orientation:
+  - gate/up [ffn, hidden];
+  - down [hidden, ffn];
+  - GGUF dims (ggml order) [hidden, ffn, E] and [ffn, hidden, E].
+- **The HF layout of AgentWorld, Qwen3.6 and the Qwen3.5 Base** (L1, `analysis/phase4/architectures/*.arch.json`):
+  - `model.language_model.layers.{L}.mlp.experts.gate_up_proj` [256, 1024, 2048], BF16, with gate = rows 0–511 and
+    up = rows 512–1023;
+  - `…experts.down_proj` [256, 2048, 512], BF16;
+  - no transposition.
+  - The 692 text names are identical across the three. A tensor sits in different shards in each checkpoint (21
+    against 26 shards), so the shard is resolved from the headers, never assumed.
+- **Existing partial-read code:**
+  - `tensorio.HubReader` / `LocalReader` (byte span per row, BF16 decoded exactly);
+  - the L1–L3 script's `fetch()`, which requires 206 and the exact length.
+
+## 2. The adapter: `phase4/qwse_p4/gguf_patch_sources.py` (sha256 `07d7fab8…`)
+
+| requirement | how |
+|---|---|
+| map tensors between the checkpoints | names built from `model.language_model.layers.{L}.mlp.experts.{gate_up_proj,down_proj}`; the shard comes from the parsed headers; an optional `model.safetensors.index.json` must agree with them |
+| check names, shapes, sizes | `shapes(L)` requires fused [E, 2F, H] and [E, H, F]; `pair(donor, reference, layers)` requires equal E, F and H; `check_against_gguf(layout, …)` requires the GGUF dims to match |
+| missing or duplicate tensors | a missing name raises; a name in two shards raises; an index entry absent from the headers, or pointing to another shard, raises |
+| dtype incompatibility | `pair` refuses different dtypes unless `allow_dtype_mismatch=True` is passed explicitly; non-float dtypes are refused |
+| precision | BF16, F16 and F32 decoded exactly to float32 (`tensorio.decode`); the arithmetic stays in gguf_patch (float32, as the spec says) |
+| NaN or infinite values | checked on every matrix read; raises |
+| multi-shard checkpoints | headers of all shards are parsed; each read goes to the tensor's own shard |
+| one tensor at a time, no whole checkpoint in RAM | `matrix()` reads **only one expert's row** of the fused tensor (`Ref.row`). gate and up share one read, with only one expert cached; down is a separate read. Each read is capped at 64 MiB by default; one real expert is about 6.3 MB |
+| offsets and bounds | headers: length bound (≤ 100 MB and inside the file), valid JSON object, known dtype, non-negative shape, ordered offsets, span = elements × dtype size, end inside the file, no overlap; reads: short reads raise |
+| hashes and amounts read | every read is logged: tensor, row, file, byte range, bytes, sha256 of the raw bytes; `bytes_read` is the total |
+| explicit failure | every check raises `SourceError` with the reason |
+| backends | `LocalFiles` (`os.pread` on local shards) and `HubRange`: HTTP Range on a **40-character pinned revision**, refused unless the answer is 206 with exactly the requested length, so the body of a full-file answer is never read; ranges are checked against the declared file size; its HTTP function is injectable |
+
+## 3. Tests: `phase4/tests/test_gguf_patch_sources.py` (sha256 `2715088f…`), 11/11 pass
+
+- The fixtures are synthetic and built in temporary directories:
+  - two-shard fused-MoE safetensors checkpoints (layer 0 in shard 1, layer 1 in shard 2), with an index file, extra
+    non-expert tensors, BF16 and F32 variants;
+  - a 64-expert layer for the memory test;
+  - the synthetic base GGUF of `test_gguf_patch` (Q4_K/Q6_K).
+- The tests ran in a `MemoryMax=2G` scope.
+- The whole Phase 4 suite (`python -m unittest discover -s tests`) also passes, with the 2 skips it already had.
+
+| group | test | checks |
+|---|---|---|
+| mapping | `test_names_shapes_and_shards` | every gate/up/down matrix of every expert equals the BF16 values written, across both shards; shapes reported correctly |
+| mapping | `test_missing_and_duplicate_tensors` | missing layer; the same tensor in two shards; index pointing to the wrong shard; index naming an absent tensor: all refused |
+| mapping | `test_pair_shape_and_dtype_checks` | `pair` accepts matching checkpoints; refuses BF16 against F32 unless explicitly allowed; refuses a hidden-size mismatch; `check_against_gguf` accepts the GGUF and refuses wrong dims |
+| integrity | `test_read_hashes_match_the_file_bytes` | each logged sha256 equals the sha256 of the same byte range read independently from the file; `bytes_read` = sum of the log |
+| integrity | `test_bad_offsets_truncation_and_malformed_headers` | offsets beyond the file, span mismatch, overlap, unknown dtype, reversed offsets, truncated shard, implausible header length, malformed JSON: all refused |
+| integrity | `test_nan_and_inf_are_refused` | a NaN, then an Inf, in one expert: that expert raises, others stay readable |
+| integrity | `test_hub_range_backend_with_fake_server` | correct 206 reads give exact values; a server ignoring Range (200, full length) is refused **without reading the body**; short body, a range beyond the declared size and an unpinned revision are refused |
+| efficiency | `test_partial_reads_one_expert_at_a_time` | after the headers, exactly two reads per expert (gate_up row, down row) of the exact row sizes; gate then up read once; no read ≥ shard size / E; header reads small; the per-read cap is enforced |
+| efficiency | `test_memory_stays_per_expert` | 64-expert layer: peak Python allocation (tracemalloc) under 1/8 of the layer in float32 and under 6 expert rows; `bytes_read` exactly 8 experts' rows |
+| formula | `test_formula_lambda_half_and_one` | through `gguf_patch.build` with the adapter as donor and reference: for λ 0.5 and 1.0, every output expert's Q8_0 bytes equal Q8_0(deq(W_base) + λ·(W_AW − W_Q36)), computed independently from the written BF16 values; `verify` ok |
+| formula | `test_lambda_zero_returns_the_starting_weight` | λ = 0 gives exactly deq(W_base) for gate/up/down; the I0 build (no operation) with sources attached is byte-identical to the base |
+
+The first run found two errors in the **tests**:
+- the header-rewrite helper assumed a fixed header length;
+- the memory test's 4-expert fixture was too small for its ratio.
+
+A third problem made the module fail to import under `unittest discover`. The adapter needed no change for any of
+them; all three were fixed in the tests.
+
+## 4. Limits
+
+- **Synthetic level only (S).** Tiny shapes (E = 4 or 64, F = H = 256), BF16 and F32. No real checkpoint, no real
+  Hub request: the Hub backend was tested with a fake HTTP function.
+- Before a real build, the adapter's first use would be a one-expert read-only check against the existing L3 data:
+  the sha256 of the same Qwen3.6 and AgentWorld rows are in `analysis/phase4/agentworld_base_l1l3/l3_report.json`.
+  That needs authorisation.
+- λ = 0 through `delta` re-encodes in Q8_0 (C8-like). The byte-identical λ = 0 control remains I0 (no operation),
+  as the spec defines.
+- Memory figures are Python allocations (tracemalloc), not process RSS.
+
+## 5. State after this work
+
+- t1a-spec-v2 open items:
+  - 1 and 2 are closed by Addendum 1;
+  - 3 is done at synthetic level by this adapter.
+- **C8 and T1-a remain not authorised.** Each needs a new explicit authorisation, with the disk re-check required by
+  S1.

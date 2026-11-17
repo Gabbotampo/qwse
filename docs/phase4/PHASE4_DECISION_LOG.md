@@ -24,4 +24,4 @@ Open items:
 1. ~~the reasoning protection rule for T1~~ (Addendum 1);
 2. ~~how the frozen memory and speed rows apply~~ (Addendum 1). Still open: baseline swap-growth variability exceeds
    0.5 GiB between comparable runs, and Janas's expert-cache auto-sizing changes between runs (Addendum 1 §3, gaps);
-3. the `gguf_patch` adapter: authorised on synthetic data, 2026-11-17.
+3. the `gguf_patch` adapter: authorised on synthetic data, 2026-11-17; **done**, 11/11 synthetic tests (PHASE4_GGUF_PATCH_ADAPTER.md). C8 and T1-a still not authorised.

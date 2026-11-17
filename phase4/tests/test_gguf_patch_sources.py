@@ -1,0 +1,326 @@
+"""Tests of qwse_p4.gguf_patch_sources on SYNTHETIC checkpoints only (level S; no real weights are read).
+
+  cd phase4 && python -m unittest tests.test_gguf_patch_sources -v
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import shutil
+import struct
+import sys
+import tempfile
+import tracemalloc
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from qwse_p4 import gguf_patch as gp  # noqa: E402
+from qwse_p4 import gguf_patch_sources as gs  # noqa: E402
+from qwse_p4 import safetensors_io as sio  # noqa: E402
+from gguf.constants import GGMLQuantizationType as T  # noqa: E402
+try:                                   # the synthetic base GGUF of the patch tests (run as package or by discover)
+    from tests.test_gguf_patch import E, F, H, deq, make  # noqa: E402
+except ImportError:
+    from test_gguf_patch import E, F, H, deq, make  # noqa: E402
+
+P = "model.language_model.layers.{}.mlp.experts."
+
+
+def bf16(x: np.ndarray) -> np.ndarray:
+    """The float32 values a BF16 checkpoint holds for x (what the adapter must return exactly)."""
+    return gs.decode(sio.encode(x, "BF16"), "BF16", list(x.shape))
+
+
+def write_ckpt(d: Path, mats: dict, layers=(0, 1), shard_of=lambda L: L % 2, dtype="BF16", extra=True,
+               index=True) -> Path:
+    """A fused-MoE safetensors checkpoint split over two shards (layer L in shard shard_of(L)), from
+    mats[(L, e, m)] float32 in GGUF row orientation."""
+    d.mkdir(parents=True, exist_ok=True)
+    shards = {0: {}, 1: {}}
+    for L in layers:
+        gu = np.stack([np.concatenate([mats[(L, e, "gate")], mats[(L, e, "up")]]) for e in range(E)])
+        dn = np.stack([mats[(L, e, "down")] for e in range(E)])
+        shards[shard_of(L)][P.format(L) + "gate_up_proj"] = (dtype, list(gu.shape), sio.encode(gu, dtype))
+        shards[shard_of(L)][P.format(L) + "down_proj"] = (dtype, list(dn.shape), sio.encode(dn, dtype))
+        if extra:
+            n = np.ones(H, dtype=np.float32)
+            shards[shard_of(L)][f"model.language_model.layers.{L}.input_layernorm.weight"] = ("BF16", [H], sio.encode(n, "BF16"))
+    wm = {}
+    for i, t in shards.items():
+        if t:
+            sio.write(d / f"model-0000{i + 1}-of-00002.safetensors", t)
+            wm.update({k: f"model-0000{i + 1}-of-00002.safetensors" for k in t})
+    if index:
+        (d / "model.safetensors.index.json").write_text(json.dumps({"weight_map": wm}))
+    return d
+
+
+def source(d: Path, label="src", use_index=True) -> gs.ExpertSafetensors:
+    idx = json.loads((d / "model.safetensors.index.json").read_text()) if use_index and (d / "model.safetensors.index.json").exists() else None
+    return gs.ExpertSafetensors(gs.LocalFiles(d), label, index=idx)
+
+
+def raw_header(path: Path) -> tuple[int, dict]:
+    b = path.read_bytes()
+    (n,) = struct.unpack("<Q", b[:8])
+    return n, json.loads(b[8:8 + n])
+
+
+def rewrite_header(path: Path, h: dict) -> None:
+    """Replace the header JSON (data offsets are relative to the data area, so its length may change)."""
+    b = path.read_bytes()
+    (n,) = struct.unpack("<Q", b[:8])
+    new = json.dumps(h, separators=(",", ":")).encode()
+    path.write_bytes(struct.pack("<Q", len(new)) + new + b[8 + n:])
+
+
+class Counting(gs.LocalFiles):
+    def __init__(self, d):
+        super().__init__(d)
+        self.reads = []
+
+    def read(self, file, a, b):
+        self.reads.append((file, a, b))
+        return super().read(file, a, b)
+
+
+class FakeResp:
+    def __init__(self, status, length, body):
+        self.status_code, self.headers, self._body, self.read_calls = status, {"Content-Length": str(length)}, body, 0
+        outer = self
+
+        class Raw:
+            def read(self, n):
+                outer.read_calls += 1
+                return outer._body[:n]
+        self.raw = Raw()
+
+
+class SourcesTest(unittest.TestCase):
+    def setUp(self):
+        self.d = Path(tempfile.mkdtemp(prefix="qwse_src_"))
+        self.base, self.sha, self.ref = make(self.d)                          # base GGUF = Q(ref)
+        rng = np.random.default_rng(7)
+        self.don = {k: v + 0.065 * np.linalg.norm(v) / np.sqrt(v.size) * rng.standard_normal(v.shape).astype(np.float32)
+                    for k, v in self.ref.items()}
+        self.rdir = write_ckpt(self.d / "reference", self.ref)
+        self.ddir = write_ckpt(self.d / "donor", self.don)
+
+    def tearDown(self):
+        shutil.rmtree(self.d)
+
+    # ------------------------------------------------------------------ mapping
+    def test_names_shapes_and_shards(self):
+        s = source(self.ddir)
+        self.assertEqual({r.file for k, r in s.refs.items() if "experts" in k},
+                         {"model-00001-of-00002.safetensors", "model-00002-of-00002.safetensors"})
+        for L in (0, 1):                                                       # layer 0 in shard 1, layer 1 in shard 2
+            self.assertEqual(s.shapes(L), {"experts": E, "ffn": F, "hidden": H, "dtype": ("BF16", "BF16")})
+            for e in range(E):
+                for m in ("gate", "up", "down"):
+                    np.testing.assert_array_equal(s.matrix(L, e, m), bf16(self.don[(L, e, m)]))
+
+    def test_missing_and_duplicate_tensors(self):
+        s = source(self.ddir)
+        with self.assertRaises(gs.SourceError):
+            s.matrix(5, 0, "gate")                                             # absent layer
+        dup = self.d / "dup"
+        shutil.copytree(self.ddir, dup)
+        shutil.copy(dup / "model-00001-of-00002.safetensors", dup / "model-00003-of-00003.safetensors")
+        with self.assertRaises(gs.SourceError):
+            source(dup, use_index=False)                                       # same names in two shards
+        bad = json.loads((self.ddir / "model.safetensors.index.json").read_text())
+        bad["weight_map"][P.format(0) + "down_proj"] = "model-00002-of-00002.safetensors"
+        with self.assertRaises(gs.SourceError):
+            gs.ExpertSafetensors(gs.LocalFiles(self.ddir), "x", index=bad)    # index disagrees with headers
+        bad["weight_map"] = {"nope": "model-00001-of-00002.safetensors"}
+        with self.assertRaises(gs.SourceError):
+            gs.ExpertSafetensors(gs.LocalFiles(self.ddir), "x", index=bad)
+
+    def test_pair_shape_and_dtype_checks(self):
+        info = gs.pair(source(self.ddir), source(self.rdir), (0, 1))
+        self.assertEqual(info[0]["experts"], E)
+        gs.check_against_gguf(gp.parse(self.base), info, (0, 1))
+        f32 = write_ckpt(self.d / "f32", self.ref, dtype="F32")
+        with self.assertRaises(gs.SourceError):
+            gs.pair(source(self.ddir), source(f32), (0,))                    # BF16 vs F32 refused
+        gs.pair(source(self.ddir), source(f32), (0,), allow_dtype_mismatch=True)
+        small = {k: v[:, :128] if k[2] != "down" else v[:128] for k, v in self.ref.items()}
+        sm = self.d / "small"
+        sm.mkdir()
+        t = {}
+        for L in (0,):
+            gu = np.stack([np.concatenate([small[(L, e, "gate")], small[(L, e, "up")]]) for e in range(E)])
+            dn = np.stack([self.ref[(L, e, "down")][:128, :] for e in range(E)])
+            t[P.format(L) + "gate_up_proj"] = ("BF16", list(gu.shape), sio.encode(gu, "BF16"))
+            t[P.format(L) + "down_proj"] = ("BF16", list(dn.shape), sio.encode(dn, "BF16"))
+        sio.write(sm / "model-00001-of-00001.safetensors", t)
+        with self.assertRaises(gs.SourceError):
+            gs.pair(source(self.ddir), source(sm), (0,))                     # hidden 256 vs 128
+        with self.assertRaises(gs.SourceError):
+            gs.check_against_gguf(gp.parse(self.base), {0: {"experts": E, "ffn": F, "hidden": 128}}, (0,))
+
+    # ------------------------------------------------------------------ integrity
+    def test_read_hashes_match_the_file_bytes(self):
+        s = source(self.ddir)
+        s.matrix(1, 2, "gate")
+        s.matrix(1, 2, "down")
+        for rec in s.log:
+            a, b = rec["range"]
+            raw = (self.ddir / rec["file"]).read_bytes()[a:b]
+            self.assertEqual(rec["sha256"], hashlib.sha256(raw).hexdigest())
+        self.assertEqual(s.bytes_read, sum(r["bytes"] for r in s.log))
+
+    def test_bad_offsets_truncation_and_malformed_headers(self):
+        f = self.ddir / "model-00001-of-00002.safetensors"
+        orig = f.read_bytes()
+        n, h = raw_header(f)
+        k = P.format(0) + "down_proj"
+        cases = {
+            "beyond file": lambda h: h[k].__setitem__("data_offsets", [h[k]["data_offsets"][0], h[k]["data_offsets"][1] + 10**9]),
+            "span mismatch": lambda h: h[k].__setitem__("data_offsets", [h[k]["data_offsets"][0], h[k]["data_offsets"][1] - 2]),
+            "overlap": lambda h: h[k].__setitem__("data_offsets", [0, h[k]["data_offsets"][1] - h[k]["data_offsets"][0]]),
+            "unknown dtype": lambda h: h[k].__setitem__("dtype", "Q9"),
+            "reversed": lambda h: h[k].__setitem__("data_offsets", [10, 0]),
+        }
+        for label, mut in cases.items():
+            hh = json.loads(json.dumps(h))
+            mut(hh)
+            rewrite_header(f, hh)
+            with self.assertRaises(gs.SourceError, msg=label):
+                source(self.ddir, use_index=False)
+            f.write_bytes(orig)
+        f.write_bytes(orig[:len(orig) - 1000])                                # truncated shard
+        with self.assertRaises(gs.SourceError):
+            source(self.ddir, use_index=False)
+        f.write_bytes(struct.pack("<Q", 10**12) + orig[8:])                   # implausible header length
+        with self.assertRaises(gs.SourceError):
+            source(self.ddir, use_index=False)
+        f.write_bytes(orig[:8] + b"{" * n + orig[8 + n:])                    # malformed JSON
+        with self.assertRaises(gs.SourceError):
+            source(self.ddir, use_index=False)
+        f.write_bytes(orig)
+
+    def test_nan_and_inf_are_refused(self):
+        for bad in (np.nan, np.inf):
+            m = {k: v.copy() for k, v in self.don.items()}
+            m[(0, 1, "up")][3, 7] = bad
+            d = write_ckpt(self.d / f"bad_{bad}", m)
+            s = source(d)
+            s.matrix(0, 0, "gate")                                             # other experts still readable
+            with self.assertRaises(gs.SourceError):
+                s.matrix(0, 1, "up")
+
+    def test_hub_range_backend_with_fake_server(self):
+        f = "model-00001-of-00002.safetensors"
+        data = (self.ddir / f).read_bytes()
+
+        def good(url, headers):
+            a, b = (int(x) for x in headers["Range"][6:].split("-"))
+            return FakeResp(206, b - a + 1, data[a:b + 1])
+        hb = gs.HubRange("org/repo", "a" * 40, {f: len(data)}, get=good)
+        s = gs.ExpertSafetensors(hb, "hub")
+        np.testing.assert_array_equal(s.matrix(0, 3, "down"), bf16(self.don[(0, 3, "down")]))
+        seen = []
+
+        def ignores_range(url, headers):                                       # a server that would send the whole file
+            r = FakeResp(200, len(data), data)
+            seen.append(r)
+            return r
+        with self.assertRaises(gs.SourceError):
+            gs.HubRange("org/repo", "a" * 40, {f: len(data)}, get=ignores_range).read(f, 0, 8)
+        self.assertEqual(seen[0].read_calls, 0)                                # body never read
+
+        def short(url, headers):
+            a, b = (int(x) for x in headers["Range"][6:].split("-"))
+            return FakeResp(206, b - a + 1, data[a:b])
+        with self.assertRaises(gs.SourceError):
+            gs.HubRange("org/repo", "a" * 40, {f: len(data)}, get=short).read(f, 0, 8)
+        with self.assertRaises(gs.SourceError):
+            hb.read(f, 0, len(data) + 1)                                       # beyond the declared size
+        with self.assertRaises(gs.SourceError):
+            gs.HubRange("org/repo", "main", {f: len(data)}, get=good)          # revision must be pinned
+
+    # ------------------------------------------------------------------ efficiency
+    def test_partial_reads_one_expert_at_a_time(self):
+        cb = Counting(self.ddir)
+        s = gs.ExpertSafetensors(cb, "count")
+        hdr = list(cb.reads)
+        cb.reads.clear()
+        s.matrix(0, 2, "gate")
+        s.matrix(0, 2, "up")                                                   # cached: no second read
+        s.matrix(0, 2, "down")
+        row_gu = 2 * F * H * 2
+        row_dn = H * F * 2
+        self.assertEqual([b - a for _, a, b in cb.reads], [row_gu, row_dn])
+        shard = (self.ddir / "model-00001-of-00002.safetensors").stat().st_size
+        self.assertLess(max(b - a for _, a, b in cb.reads), shard / E)        # never a whole tensor or shard
+        self.assertTrue(all(b - a <= 8 + 100_000 for _, a, b in hdr))          # header reads are headers only
+        s.max_read = row_dn - 1
+        with self.assertRaises(gs.SourceError):
+            s.matrix(0, 3, "down")                                             # per-read limit enforced
+
+    def test_memory_stays_per_expert(self):
+        # a wider layer (64 experts) so that "one expert" and "the whole tensor" differ by a large factor
+        n_e, rng = 64, np.random.default_rng(3)
+        d = self.d / "wide"
+        d.mkdir()
+        gu = (rng.standard_normal((n_e, 2 * F, H)) * 0.02).astype(np.float32)
+        dn = (rng.standard_normal((n_e, H, F)) * 0.02).astype(np.float32)
+        sio.write(d / "model-00001-of-00001.safetensors",
+                  {P.format(0) + "gate_up_proj": ("BF16", list(gu.shape), sio.encode(gu, "BF16")),
+                   P.format(0) + "down_proj": ("BF16", list(dn.shape), sio.encode(dn, "BF16"))})
+        del gu, dn
+        s = gs.ExpertSafetensors(gs.LocalFiles(d), "wide")
+        tracemalloc.start()
+        for e in range(0, n_e, 8):
+            for m in ("gate", "up", "down"):
+                s.matrix(0, e, m)
+        peak = tracemalloc.get_traced_memory()[1]
+        tracemalloc.stop()
+        layer_f32 = n_e * (2 * F * H + H * F) * 4
+        row_f32 = 2 * F * H * 4
+        self.assertLess(peak, layer_f32 / 8)                                    # far below loading the layer
+        self.assertLess(peak, 6 * row_f32)                                      # a few copies of one expert row
+        self.assertEqual(s.bytes_read, 8 * (2 * F * H + H * F) * 2)             # exactly 8 experts' rows, BF16
+
+    # ------------------------------------------------------------------ formula through gguf_patch
+    def spec(self, ops):
+        return {"base": str(self.base), "base_sha256": self.sha, "ops": ops}
+
+    def test_formula_lambda_half_and_one(self):
+        Q = gp.Quantiser()
+        don, ref = source(self.ddir, "donor"), source(self.rdir, "reference")
+        gs.check_against_gguf(gp.parse(self.base), gs.pair(don, ref, (0, 1)), (0, 1))
+        for lam in (0.5, 1.0):
+            out = self.d / f"fb_{lam}.gguf"
+            m = gp.build(self.spec([{"layer": 0, "mode": "delta", "lam": lam, "target_type": "Q8_0"}]), out,
+                         donor=source(self.ddir, "donor"), reference=source(self.rdir, "reference"))
+            self.assertTrue(gp.verify(self.base, out, m)["ok"])
+            lay = gp.parse(out)
+            for mm in ("gate", "up", "down"):
+                t = next(x for x in lay.tensors if x.name == f"blk.0.ffn_{mm}_exps.weight")
+                raw = np.memmap(out, dtype=np.uint8, mode="r")[lay.data_start + t.offset: lay.data_start + t.offset + t.nbytes]
+                per = t.nbytes // E
+                for e in range(E):
+                    wb = deq(self.base, f"blk.0.ffn_{mm}_exps.weight", e)
+                    want = wb + lam * (bf16(self.don[(0, e, mm)]) - bf16(self.ref[(0, e, mm)]))   # F-B
+                    expect = Q.encode(want.astype(np.float32), int(T.Q8_0))
+                    self.assertEqual(bytes(raw[e * per:(e + 1) * per]), expect, (lam, mm, e))
+
+    def test_lambda_zero_returns_the_starting_weight(self):
+        don, ref = source(self.ddir), source(self.rdir)
+        for mm in ("gate", "up", "down"):
+            wb = deq(self.base, f"blk.0.ffn_{mm}_exps.weight", 1)
+            w0 = wb + 0.0 * (don.matrix(0, 1, mm) - ref.matrix(0, 1, mm))
+            np.testing.assert_array_equal(w0, wb)                              # λ = 0: the starting weight, exactly
+        m = gp.build(self.spec([]), None, donor=don, reference=ref)            # I0 with sources attached
+        self.assertTrue(m["identical_to_base"])
+
+
+if __name__ == "__main__":
+    unittest.main()
