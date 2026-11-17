@@ -19,7 +19,10 @@ This log indexes them and records new ones. It does not change the frozen plan.
 | 2026-11-17 | L1–L3 on Qwen3.5-35B-A3B-Base authorised and done | PHASE4_AGENTWORLD_BASE_INSPECTION_L1_L3.md |
 | **2026-11-17** | **Outcome of L1–L3 accepted. F-B adopted (documentation): W' = W_base + λ(W_AW − W_Q36), described as an interpolation towards AgentWorld's expert weights. Plain F-A discarded. Orthogonalised F-A not implemented (unselected theoretical option). V2 kept as pertinent to F-B, within its sample and synthetic conditions. λ unchanged. T1-a not authorised. C8 not authorised.** | PHASE4_T1_SPEC_ERRATUM_1.md, PHASE4_T1_SPEC_V2.md (t1a-spec-v2) |
 
-Open items awaiting a decision (from t1a-spec-v2 §9):
-1. the reasoning protection rule for T1;
-2. how the frozen memory and speed rows, which the base already fails, apply in selection;
-3. authorisation to write and test the `gguf_patch` donor/reference adapter on synthetic checkpoints.
+| **2026-11-17** | **T1 acceptance criteria (Addendum 1 to t1a-spec-v2).** Reasoning is protected, with no gain required: on reason-dev-v1, paired by problem, D(b) ≥ −1 at each budget (minimum 18/20/23/34 of 96 at 512/1024/2048/4096) and no loss on the hard tier (≥ 5/8/8/11 of 48). Memory relative to the same suite's baseline: RAM-in-use peak ≤ +0.5 GiB, swap growth ≤ +0.5 GiB, no OOM, kill or crash. Speed at 32k ≥ 6.3 tok/s with the baseline's janas-bench command; 7 tok/s remains the goal, not a threshold. The frozen absolute rows stay documented as the initial requirements. **Also authorised: the `gguf_patch` donor/reference adapter, synthetic tests only.** | PHASE4_T1_SPEC_V2_ADDENDUM_1.md |
+
+Open items:
+1. ~~the reasoning protection rule for T1~~ (Addendum 1);
+2. ~~how the frozen memory and speed rows apply~~ (Addendum 1). Still open: baseline swap-growth variability exceeds
+   0.5 GiB between comparable runs, and Janas's expert-cache auto-sizing changes between runs (Addendum 1 §3, gaps);
+3. the `gguf_patch` adapter: authorised on synthetic data, 2026-11-17.
