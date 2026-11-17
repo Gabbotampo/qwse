@@ -182,7 +182,38 @@ Results are in `results/t0a_q36_35b_ctx32k_v2/quality_20261116-222357/` (`summar
 - Queued as unit `qwse-p4reasonv2` (`scripts/run_reason_dev_v2.sh`, tag `t0a_q36_35b_reason_dev_v2`), after the
   ctx32k retry, one at a time, after `wait_idle.sh`.
 
-*Results are added when it finishes.*
+**Interim state, 2026-11-17 14:45 (73 of 96 attempts; running since 00:10, unit `qwse-p4reasonv2`) [V, partial]:**
+
+| budget b | successes so far |
+|---|---|
+| 512 | 12/73 |
+| 1024 | 13/73 |
+| 2048 | 17/73 |
+| 4096 | 29/73 |
+
+- Unclosed traces: 35/73.
+
+| cell (attempts so far) | acc@4096 | unclosed |
+|---|---|---|
+| maths easy (8) | 8 | 0 |
+| maths hard (8) | 7 | 1 |
+| logic easy (8) | 1 | 7 |
+| logic hard (8) | 0 | 8 |
+| deduction easy (8) | 3 | 1 |
+| deduction hard (8) | 3 | 3 |
+| planning easy (8) | 4 | 2 |
+| planning hard (8) | 0 | 8 |
+| code easy (8) | 3 | 4 |
+| code hard (1 so far) | 0 | 1 |
+
+- The base often thinks past 4096 tokens: median about 4.1k thinking tokens.
+- Ten closed traces failed because the shared limit of 4352 tokens left too little room for the answer: the
+  thinking ended between 3.7k and 4.35k tokens and the answer was cut.
+  - This follows the protocol: an answer must fit after at most 4096 thinking tokens, and forced answers get 256.
+  - It applies to the base and to every variant alike, since the comparison is paired by problem.
+- Mean time per attempt is about 10–13 min at about 7.9 tok/s decode; about 5 h remained at 14:45.
+- RAM available about 3 GB, swap free about 8 GB: stable, no risk.
+- The final table, per-cell paired data and memory figures are added when the run ends.
 
 ## 5. Patch tool (synthetic models only) [V, level S]
 
