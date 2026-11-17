@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import struct
 from dataclasses import dataclass, field
@@ -158,7 +159,21 @@ class Ref:
         return self.start + i * per, self.start + (i + 1) * per, list(self.shape[1:])
 
 
-def parse_header(backend, file: str) -> dict[str, Ref]:
+def _no_duplicates(pairs):
+    out = {}
+    for k, v in pairs:
+        if k in out:
+            raise SourceError(f"duplicate key {k!r} in a safetensors header")
+        out[k] = v
+    return out
+
+
+def _is_int(x) -> bool:
+    return isinstance(x, int) and not isinstance(x, bool)
+
+
+def parse_header(backend, file: str) -> tuple[dict[str, Ref], int]:
+    """(tensors of the shard, header bytes read). Strict: integer shapes and offsets only, no duplicate keys."""
     size = backend.size(file)
     if size < 8:
         raise SourceError(f"{file}: shorter than 8 bytes")
@@ -166,23 +181,30 @@ def parse_header(backend, file: str) -> dict[str, Ref]:
     if not 2 <= n <= MAX_HEADER or 8 + n > size:
         raise SourceError(f"{file}: implausible header length {n} (file {size} bytes)")
     try:
-        h = json.loads(backend.read(file, 8, 8 + n))
+        h = json.loads(backend.read(file, 8, 8 + n), object_pairs_hook=_no_duplicates)
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise SourceError(f"{file}: malformed header JSON ({exc})") from None
+    except SourceError as exc:
+        raise SourceError(f"{file}: {exc}") from None
     if not isinstance(h, dict):
         raise SourceError(f"{file}: header is not an object")
     h.pop("__metadata__", None)
     data, refs, spans = 8 + n, {}, []
     for k, v in h.items():
         try:
-            dt, shape, (a, b) = v["dtype"], [int(x) for x in v["shape"]], v["data_offsets"]
-        except (KeyError, TypeError, ValueError):
+            dt, shape, offs = v["dtype"], v["shape"], v["data_offsets"]
+        except (KeyError, TypeError):
             raise SourceError(f"{file}: malformed entry for {k}") from None
+        if not isinstance(shape, list) or not all(_is_int(x) for x in shape):
+            raise SourceError(f"{file}: {k} shape {shape!r} is not a list of integers")
+        if not isinstance(offs, list) or len(offs) != 2 or not all(_is_int(x) for x in offs):
+            raise SourceError(f"{file}: {k} data_offsets {offs!r} are not two integers")
+        a, b = offs
         if dt not in DTYPE:
             raise SourceError(f"{file}: {k} has unknown dtype {dt}")
         if any(x < 0 for x in shape) or not (0 <= a <= b):
             raise SourceError(f"{file}: {k} has a negative dimension or reversed offsets")
-        if b - a != int(np.prod(shape, dtype=np.int64)) * DTYPE[dt][1]:
+        if b - a != math.prod(shape) * DTYPE[dt][1]:              # exact integers: no overflow
             raise SourceError(f"{file}: {k} spans {b - a} bytes, shape {shape} x {dt} needs a different size")
         if data + b > size:
             raise SourceError(f"{file}: {k} ends at {data + b}, beyond the file ({size} bytes)")
@@ -192,7 +214,7 @@ def parse_header(backend, file: str) -> dict[str, Ref]:
     for (a0, b0, k0), (a1, b1, k1) in zip(spans, spans[1:]):
         if a1 < b0:
             raise SourceError(f"{file}: {k0} and {k1} overlap")
-    return refs
+    return refs, 8 + n
 
 
 # ------------------------------------------------------------------------------------------------ source
@@ -204,13 +226,18 @@ class ExpertSafetensors:
     index: dict | None = None                         # parsed model.safetensors.index.json, optional
     refs: dict[str, Ref] = field(default_factory=dict)
     log: list[dict] = field(default_factory=list)
-    bytes_read: int = 0
+    bytes_read: int = 0                               # expert rows
+    header_bytes: int = 0                             # shard headers (8-byte length + JSON)
+    header_log: list[dict] = field(default_factory=list)
     max_read: int = 64 << 20                          # no single read may exceed this (one expert is ~6.3 MB)
     _cache: tuple | None = None
 
     def __post_init__(self):
         for f in self.backend.files:
-            for k, r in parse_header(self.backend, f).items():
+            refs, hb = parse_header(self.backend, f)
+            self.header_bytes += hb
+            self.header_log.append({"file": f, "bytes": hb})
+            for k, r in refs.items():
                 if k in self.refs:
                     raise SourceError(f"{self.label}: tensor {k} appears in {self.refs[k].file} and {f}")
                 self.refs[k] = r
@@ -231,6 +258,8 @@ class ExpertSafetensors:
         return self.refs[name]
 
     def _read_row(self, r: Ref, e: int) -> np.ndarray:
+        if r.dtype not in FLOAT_DTYPES:                # refused before any byte is read
+            raise SourceError(f"{self.label}: {r.name} has non-float dtype {r.dtype}")
         a, b, shape = r.row(e)
         if b - a > self.max_read:
             raise SourceError(f"{self.label}: a single read of {b - a} bytes exceeds the limit {self.max_read}")
@@ -238,8 +267,6 @@ class ExpertSafetensors:
         self.bytes_read += len(raw)
         self.log.append({"tensor": r.name, "row": e, "file": r.file, "range": [a, b], "bytes": len(raw),
                          "sha256": hashlib.sha256(raw).hexdigest()})
-        if r.dtype not in FLOAT_DTYPES:
-            raise SourceError(f"{self.label}: {r.name} has non-float dtype {r.dtype}")
         w = decode(raw, r.dtype, shape)
         if not np.isfinite(w).all():
             raise SourceError(f"{self.label}: {r.name} expert {e} holds NaN or infinite values")

@@ -121,3 +121,52 @@ fixed first. Adapter sha256 after this change: `df8c276e…`; tests: `aa2f9e5f�
 - Adapter tests: **14/14**.
 - Whole Phase 4 suite: OK, with 2 skips, both pre-existing and both needing real network data
   (`QWSE_REAL_TESTS=1`, not authorised): `test_stream.TestGraftReal` and `test_stream.TestStreamReal`.
+
+## 7. Technical review of 2026-11-17/18 (autonomous session, priority C)
+
+Reviewed areas:
+- header and index parsing; name and shape association; multi-shard reads; offsets;
+- HTTP Range and the redirect to the Hub CDN; pinned revisions; truncation; network errors;
+- dtypes; precision; NaN and infinite values;
+- resource handling; one tensor at a time; exceptions; writes to inputs; accidental full loads.
+
+Five defects were found. Each was **reproduced first by a new synthetic test that failed**, then fixed in the adapter
+only.
+
+| defect | effect before | fix | test |
+|---|---|---|---|
+| shape entries were passed through `int()` | `5.7` silently became `5` and `"3"` was accepted, so a malformed header could be read with the wrong geometry | shapes and offsets must be JSON integers (not floats, strings or booleans) | `test_header_strictness_review_2026_11_18` |
+| float offsets were accepted | a later `TypeError` in `os.pread`, not an explicit error | same | same |
+| a key repeated in one header was resolved silently, last wins (Python `json`) | an ambiguous tensor could be read from the wrong span | `object_pairs_hook` refuses duplicate keys | same |
+| `np.prod(…, dtype=int64)` | a huge shape could overflow and pass the size check | exact `math.prod` | same (shape [2^40, 2^40, 2^40]) |
+| the non-float dtype check ran after the row was read and logged | wasted reads and a misleading log entry | checked before any byte is read | `test_non_float_dtype_refused_before_reading` |
+| header reads were not counted | `bytes_read` covered expert rows only | `header_bytes` and `header_log` per shard; `header_bytes + bytes_read` = every byte read | `test_header_bytes_are_accounted` |
+
+**Checked and found correct** (no change):
+- every HTTP answer other than an exact 206 is refused before its body is read: 200 (whole file), wrong or missing
+  Content-Range, wrong length, compressed body, multipart (no Content-Range);
+- the redirect to the CDN keeps the Range header: verified on real data in the smoke test, with final host
+  `us.aws.cdn.hf.co`;
+- file descriptors and responses are closed in `finally`; inputs are opened read-only, and the unchanged mtime and
+  sha256 of inputs after reads are tested;
+- returned arrays are read-only;
+- reads are row-sized, with a per-read cap;
+- BF16, F16 and F32 decoding is exact;
+- non-finite values are refused.
+
+**Verification:**
+
+| check | result |
+|---|---|
+| adapter tests | **17/17** (the 11 original + 3 of the 22:40 hardening + 3 of this review); none removed or relaxed |
+| `gguf_patch` tests (frozen tool) | 11/11 |
+| both suites with `python -X dev` and ResourceWarning as error | no warning |
+| whole Phase 4 suite | OK, 2 skips, both pre-existing: `test_stream.TestGraftReal` and `test_stream.TestStreamReal`, which need `QWSE_REAL_TESTS=1` (real network data, not authorised) |
+| static checks | `py_compile` OK, no unused imports (AST check). The project defines no linter configuration, and `pyflakes`/`ruff` are not installed (nothing installed) |
+| new strict parser on the **real** AgentWorld headers, headers only, local, no weight byte read | 21 shards, 693 tensors, 93 200 header bytes; the 693-entry index is consistent; layers 30 and 39 give the expected shapes |
+
+- Adapter sha256 after the review: `c638acab…`; tests: `3ec36353…`.
+- `gguf_patch.py` is unchanged (`5de71db3…`).
+- The real smoke test (PHASE4_T1_ADAPTER_REAL_READONLY_SMOKE_TEST) ran with the earlier `df8c276e…`. The review's
+  changes are stricter header validation, a dtype check moved earlier and byte accounting; the row-reading path is
+  unchanged. Re-reading real weights with the new version was not done: it is not authorised.

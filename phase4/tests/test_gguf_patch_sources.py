@@ -224,6 +224,59 @@ class SourcesTest(unittest.TestCase):
             source(self.ddir, use_index=False)
         f.write_bytes(orig)
 
+    def test_header_strictness_review_2026_11_18(self):
+        """Defects found in the review of 2026-11-18: non-integer shapes/offsets were coerced (5.7 -> 5) or crashed
+        with a TypeError, duplicate keys in one header were silently resolved (last wins), and an int64 product
+        could overflow. All must be explicit SourceErrors."""
+        f = self.ddir / "model-00001-of-00002.safetensors"
+        orig = f.read_bytes()
+        n, h = raw_header(f)
+        k = P.format(0) + "down_proj"
+        a0, b0 = h[k]["data_offsets"]
+        mutations = {
+            "float shape": lambda h: h[k].__setitem__("shape", [float(x) for x in h[k]["shape"]]),
+            "string shape": lambda h: h[k].__setitem__("shape", [str(x) for x in h[k]["shape"]]),
+            "fractional shape": lambda h: h[k].__setitem__("shape", [h[k]["shape"][0] + 0.5] + h[k]["shape"][1:]),
+            "float offsets": lambda h: h[k].__setitem__("data_offsets", [float(a0), float(b0)]),
+            "bool offset": lambda h: h[k].__setitem__("data_offsets", [False, b0 - a0]),
+            "overflowing shape": lambda h: h[k].__setitem__("shape", [2**40, 2**40, 2**40]),
+        }
+        for label, mut in mutations.items():
+            hh = json.loads(json.dumps(h))
+            mut(hh)
+            rewrite_header(f, hh)
+            with self.assertRaises(gs.SourceError, msg=label):
+                source(self.ddir, use_index=False)
+            f.write_bytes(orig)
+        raw = json.dumps(h, separators=(",", ":"))                          # the same key twice in one header
+        dup = raw[:-1] + "," + json.dumps(k) + ":" + json.dumps(h[k], separators=(",", ":")) + "}"
+        f.write_bytes(struct.pack("<Q", len(dup)) + dup.encode() + orig[8 + n:])
+        with self.assertRaises(gs.SourceError):
+            source(self.ddir, use_index=False)
+        f.write_bytes(orig)
+
+    def test_non_float_dtype_refused_before_reading(self):
+        d = self.d / "ints"
+        d.mkdir()
+        sio.write(d / "model-00001-of-00001.safetensors",
+                  {P.format(0) + "gate_up_proj": ("I32", [E, 2 * F, H], np.zeros((E, 2 * F, H), np.int32).tobytes()),
+                   P.format(0) + "down_proj": ("I32", [E, H, F], np.zeros((E, H, F), np.int32).tobytes())})
+        cb = Counting(d)
+        s = gs.ExpertSafetensors(cb, "ints")
+        cb.reads.clear()
+        with self.assertRaises(gs.SourceError):
+            s.matrix(0, 0, "down")
+        self.assertEqual(cb.reads, [])                                         # refused without reading the row
+        self.assertEqual(s.bytes_read, 0)
+
+    def test_header_bytes_are_accounted(self):
+        cb = Counting(self.ddir)
+        s = gs.ExpertSafetensors(cb, "acct")
+        self.assertEqual(s.header_bytes, sum(b - a for _, a, b in cb.reads))   # every byte read so far is header
+        self.assertEqual(sorted({r["file"] for r in s.header_log}), sorted(cb.files))
+        s.matrix(1, 0, "down")
+        self.assertEqual(s.header_bytes + s.bytes_read, sum(b - a for _, a, b in cb.reads))
+
     def test_nan_and_inf_are_refused(self):
         for bad in (np.nan, np.inf):
             m = {k: v.copy() for k, v in self.don.items()}
