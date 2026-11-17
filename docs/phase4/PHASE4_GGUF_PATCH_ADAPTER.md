@@ -122,7 +122,7 @@ fixed first. Adapter sha256 after this change: `df8c276e…`; tests: `aa2f9e5f�
 - Whole Phase 4 suite: OK, with 2 skips, both pre-existing and both needing real network data
   (`QWSE_REAL_TESTS=1`, not authorised): `test_stream.TestGraftReal` and `test_stream.TestStreamReal`.
 
-## 7. Technical review of 2026-11-17/18 (autonomous session, priority C)
+## 7. Technical review of 2026-11-17 (autonomous session, priority C)
 
 Reviewed areas:
 - header and index parsing; name and shape association; multi-shard reads; offsets;
@@ -135,7 +135,7 @@ only.
 
 | defect | effect before | fix | test |
 |---|---|---|---|
-| shape entries were passed through `int()` | `5.7` silently became `5` and `"3"` was accepted, so a malformed header could be read with the wrong geometry | shapes and offsets must be JSON integers (not floats, strings or booleans) | `test_header_strictness_review_2026_11_18` |
+| shape entries were passed through `int()` | `5.7` silently became `5` and `"3"` was accepted, so a malformed header could be read with the wrong geometry | shapes and offsets must be JSON integers (not floats, strings or booleans) | `test_header_strictness_review_2026_11_17` |
 | float offsets were accepted | a later `TypeError` in `os.pread`, not an explicit error | same | same |
 | a key repeated in one header was resolved silently, last wins (Python `json`) | an ambiguous tensor could be read from the wrong span | `object_pairs_hook` refuses duplicate keys | same |
 | `np.prod(…, dtype=int64)` | a huge shape could overflow and pass the size check | exact `math.prod` | same (shape [2^40, 2^40, 2^40]) |
@@ -171,7 +171,7 @@ only.
   changes are stricter header validation, a dtype check moved earlier and byte accounting; the row-reading path is
   unchanged. Re-reading real weights with the new version was not done: it is not authorised.
 
-## 8. Supplementary pre-build finding (2026-11-18): double reads in a real build, and an optional raw-row cache
+## 8. Supplementary pre-build finding (2026-11-17): double reads in a real build, and an optional raw-row cache
 
 **Finding [V, synthetic count].**
 - `gguf_patch.build` (frozen) rewrites a layer one tensor at a time: first `ffn_gate_exps` for all experts, then
@@ -201,3 +201,11 @@ only.
 - Adapter tests **19/19** and `gguf_patch` 11/11 (with `-X dev`, no warnings).
 - Whole Phase 4 suite OK, with the same 2 pre-existing network skips.
 - Adapter sha256 `33111ac7…`; tests `1e0f33d2…`.
+
+## 9. Corrections of 2026-11-17 22:57
+
+- §7 and §8 first carried the date 2026-11-18. The work was done on 2026-11-17 between 22:40 and 22:55, and the
+  dates are corrected.
+- The test `test_header_strictness_review_2026_11_18` was renamed `…_2026_11_17`. Its content is unchanged.
+- Current sha256: adapter `33111ac7…`, unchanged; tests `c64ab807…`, previously `1e0f33d2…` because of the rename.
+- 19/19 adapter tests pass.

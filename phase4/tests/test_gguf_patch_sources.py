@@ -224,8 +224,8 @@ class SourcesTest(unittest.TestCase):
             source(self.ddir, use_index=False)
         f.write_bytes(orig)
 
-    def test_header_strictness_review_2026_11_18(self):
-        """Defects found in the review of 2026-11-18: non-integer shapes/offsets were coerced (5.7 -> 5) or crashed
+    def test_header_strictness_review_2026_11_17(self):
+        """Defects found in the review of 2026-11-17: non-integer shapes/offsets were coerced (5.7 -> 5) or crashed
         with a TypeError, duplicate keys in one header were silently resolved (last wins), and an int64 product
         could overflow. All must be explicit SourceErrors."""
         f = self.ddir / "model-00001-of-00002.safetensors"
@@ -411,7 +411,7 @@ class SourcesTest(unittest.TestCase):
 
     def test_raw_row_cache_avoids_double_reads_in_a_build(self):
         """gguf_patch.build walks gate (all experts) then up (all experts): without a cache each gate_up row is read
-        twice per source (found 2026-11-18; 1.67x the minimum bytes). The optional raw-row cache reads each row
+        twice per source (found 2026-11-17; 1.67x the minimum bytes). The optional raw-row cache reads each row
         once and gives byte-identical output; the default (0) keeps the old behaviour."""
         spec = self.spec([{"layer": 0, "mode": "delta", "lam": 1.0, "target_type": "Q8_0"}])
         runs = {}
