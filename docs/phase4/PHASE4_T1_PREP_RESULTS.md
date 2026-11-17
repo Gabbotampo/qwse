@@ -182,38 +182,57 @@ Results are in `results/t0a_q36_35b_ctx32k_v2/quality_20261116-222357/` (`summar
 - Queued as unit `qwse-p4reasonv2` (`scripts/run_reason_dev_v2.sh`, tag `t0a_q36_35b_reason_dev_v2`), after the
   ctx32k retry, one at a time, after `wait_idle.sh`.
 
-**Interim state, 2026-11-17 14:45 (73 of 96 attempts; running since 00:10, unit `qwse-p4reasonv2`) [V, partial]:**
+**Result (2026-11-17 00:10–19:34, runner v2, unit `qwse-p4reasonv2`) [V]:** 96 attempts (48 DEV problems × seeds
+1 and 2), exit code 0. Results in `results/t0a_q36_35b_reason_dev_v2/reason_dev.json` (sha256 `2000fb58…`).
 
-| budget b | successes so far |
-|---|---|
-| 512 | 12/73 |
-| 1024 | 13/73 |
-| 2048 | 17/73 |
-| 4096 | 29/73 |
+| budget b | successes / 96 | problems solved in ≥ 1 seed / 48 | in both seeds | premature answers |
+|---|---:|---:|---:|---:|
+| 512 | **19** | 11 | 8 | 0 |
+| 1024 | **21** | 13 | 8 | 0 |
+| 2048 | **24** | 14 | 10 | 0 |
+| 4096 | **35** | 22 | 13 | 0 |
 
-- Unclosed traces: 35/73.
+Per cell (successes of 8 attempts at b = 512/1024/2048/4096; unclosed traces; mean thinking tokens):
 
-| cell (attempts so far) | acc@4096 | unclosed |
-|---|---|---|
-| maths easy (8) | 8 | 0 |
-| maths hard (8) | 7 | 1 |
-| logic easy (8) | 1 | 7 |
-| logic hard (8) | 0 | 8 |
-| deduction easy (8) | 3 | 1 |
-| deduction hard (8) | 3 | 3 |
-| planning easy (8) | 4 | 2 |
-| planning hard (8) | 0 | 8 |
-| code easy (8) | 3 | 4 |
-| code hard (1 so far) | 0 | 1 |
+| cell | acc@b | unclosed | mean thinking |
+|---|---|---:|---:|
+| maths easy | 8/8/8/8 | 0 | 972 |
+| maths hard | 4/5/6/7 | 1 | 2173 |
+| logic easy | 0/0/0/1 | 7 | 4248 |
+| logic hard | 0/0/0/0 | 8 | 4387 |
+| deduction easy | 0/0/0/3 | 1 | 4005 |
+| deduction hard | 0/0/0/3 | 3 | 3912 |
+| planning easy | 0/0/0/4 | 2 | 3639 |
+| planning hard | 0/0/0/0 | 8 | 4351 |
+| code easy | 0/0/3/3 | 4 | 3134 |
+| code hard | 0/0/0/1 | 7 | 4304 |
+| debug easy | 6/5/5/5 | 3 | 2201 |
+| debug hard | 1/3/2/0 | 8 | 4352 |
 
-- The base often thinks past 4096 tokens: median about 4.1k thinking tokens.
-- Ten closed traces failed because the shared limit of 4352 tokens left too little room for the answer: the
-  thinking ended between 3.7k and 4.35k tokens and the answer was cut.
-  - This follows the protocol: an answer must fit after at most 4096 thinking tokens, and forced answers get 256.
-  - It applies to the base and to every variant alike, since the comparison is paired by problem.
-- Mean time per attempt is about 10–13 min at about 7.9 tok/s decode; about 5 h remained at 14:45.
-- RAM available about 3 GB, swap free about 8 GB: stable, no risk.
-- The final table, per-cell paired data and memory figures are added when the run ends.
+Reading:
+- **Unclosed traces: 52/96**, all stopped by the generation limit (`finish_reason: length`).
+  - The cap is the protocol's: 4096 thinking tokens plus 256 for the answer, 4352 in total. The context (32 768)
+    is not the cause: prompts are at most 215 tokens.
+  - The traces are not loops: the 8-token repetition rate has a median of 0.18 in unclosed traces, against 0.1 in
+    closed ones; 3 of 52 exceed 0.3.
+  - On logic, deduction, planning and hard code, the base needs more than 4096 thinking tokens.
+- Median thinking: 4351 tokens over all attempts, 1404 over the 33 naturally closed and correct answers.
+- Ten closed traces failed because the thinking ended so close to the cap that the answer was cut. That follows the
+  protocol and applies equally to every variant (paired comparison).
+- **Headroom for the pre-registered rule (REASONING_EFFICIENCY_TRANSFER §10, D(b) ≥ 5 at 2048 and 4096):** the base
+  leaves 72 and 61 failed attempts there, so the rule is measurable.
+- Many failures are budget-limited rather than wrong. A variant that thinks *shorter* could gain at b ≤ 4096 without
+  being better at reasoning in an unlimited setting. Token efficiency is a separate, pre-registered row (B), so the
+  two are reported apart.
+- The runner's two recorded rules (greedy answer after a cut; a 4352-token shared cap) are part of this baseline.
+  Variants must use the same runner (`FROZEN_reason-dev-runner-v2.sha256`).
+
+**Time and memory (`results/t0a_q36_35b/reason_dev_v2.measure.json`):**
+- wall 69 884 s (**19.4 h**, against the 10 h estimate): about 12 min per attempt;
+- decode 7.7 tok/s mean;
+- Janas RSS peak 8.55 GiB, GTT 6.76 GiB, system RAM peak 14.72 GiB, swap peak 4.08 GiB (growth 0.74 GiB);
+- unit memory peak 10.6 GB under `MemoryMax=11G`;
+- no OOM and no error.
 
 ## 5. Patch tool (synthetic models only) [V, level S]
 
@@ -287,11 +306,11 @@ string values. It was fixed before any result was used.
 | filesystem | free | change |
 |---|---:|---|
 | `/` | 16.04 GB | none |
-| `/home` | 85.75 GB | none; the reports and the tool are small |
+| `/home` | 77.53 GB (2026-11-17 19:36) | −8.2 GB since the morning, from files outside QWSE (a build in `~/Programmi/horizon-dev`); QWSE wrote < 10 MB of results |
 | QWSE_DATA (USB) | 11.22 GB | none |
 
 - Strategy **S1** chosen by the owner: the internal disk only.
-- Under S1, one complete L30–39 variant (GGUF 24.71 GB plus JNS 24.71 GB) fits with 36 GB left.
+- Under S1, one complete L30–39 variant (GGUF 24.71 GB plus JNS 24.71 GB) still fits, with about 28 GB left at today's free space.
 - Before any conversion: re-check space and the temporary peak.
 - Deleting temporary GGUFs needs a per-file authorisation.
 - The 23 series-E files are **not** moved.
@@ -302,7 +321,7 @@ string values. It was fixed before any result was used.
 |---|---|
 | 1 | Q1 (larger read-only sample in the band) and Q5 (shared expert), if wanted |
 | 2 | I0 on the real base (hash-only, no disk) |
-| 3 | the T1 spec freeze: band, selection mode, λ, router arm, controls, reason-dev rule (once its baseline is in) |
+| 3 | the T1 spec freeze: band, selection mode, λ, router arm, controls, and the reason-dev rule for T1 (baseline now in: 35/96 at 4096) |
 | 4 | C8 and T1-a builds: conversion, GGUF and JNS creation, weight modification, about 32 GB of byte-range reads of official slices; per-file deletion of temporary GGUFs under S1 |
 | 5 | evaluation of C8 and T1-a (G0–G3) |
 | 6 | T0-d pilot and base capture (for Q2, selection mode M2, and both REAP orders) |

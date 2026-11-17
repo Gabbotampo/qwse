@@ -122,8 +122,8 @@ Consequences:
 | refusals | 0/20 false, 0/20 correct | done |
 | speed, 8 threads | 4k 40.5/7.2, 8k 39.5/6.8, 16k 37.4/6.5, 32k 34.5/**6.3** tok/s (prefill/decode) | done |
 | memory | Janas RSS 7.6–8.3 GiB, GTT 6.2–7.5 GiB; swap growth 2.0 GiB during code-hard | done |
-| **reason-dev-v1** | — | **missing**; about 10 h [E, REASONING_EFFICIENCY_TRANSFER §11] |
-| **ctx32k-dev-v2** | — | **missing**: T0-a ran v1, which overflowed 32k; about 1 h [E] |
+| **reason-dev-v1** | 19/21/24/**35** of 96 at b = 512/1024/2048/4096; 52/96 unclosed | **done 2026-11-17** (runner v2; PHASE4_T1_PREP_RESULTS §4.2) |
+| **ctx32k-dev-v2** | **3/3** | **done 2026-11-17** (PHASE4_T1_PREP_RESULTS §4.1) |
 | language probes it/en/zh | Phase 3 run (`results/lang_q36_35b_abl`) | usable if the harness hash is unchanged; otherwise about 1 h [E] |
 | KLD on nll-v1 against the base | — | missing; reported only, no threshold except a doubling of perplexity on it or en |
 
