@@ -170,3 +170,34 @@ only.
 - The real smoke test (PHASE4_T1_ADAPTER_REAL_READONLY_SMOKE_TEST) ran with the earlier `df8c276e…`. The review's
   changes are stricter header validation, a dtype check moved earlier and byte accounting; the row-reading path is
   unchanged. Re-reading real weights with the new version was not done: it is not authorised.
+
+## 8. Supplementary pre-build finding (2026-11-18): double reads in a real build, and an optional raw-row cache
+
+**Finding [V, synthetic count].**
+- `gguf_patch.build` (frozen) rewrites a layer one tensor at a time: first `ffn_gate_exps` for all experts, then
+  `ffn_up_exps` for all experts.
+- The adapter cached only the last expert, so **every `gate_up_proj` row was read twice per source**: once for the
+  gate pass, once for the up pass.
+- A synthetic build read 2 621 440 bytes per source against a minimum of 1 572 864, i.e. **1.67×**.
+- For the real T1-a band that is **≈ 26.8 GB of Qwen3.6 byte-range reads per λ pass**: 2560 experts × (2 × 4 MiB
+  + 2 MiB). t1a-spec-v1/v2 §8/§5 state **≈ 16.1 GB**, which is the minimum.
+- The frozen specifications are not edited. This understatement is recorded here, for a future erratum if the
+  owner wants one.
+
+**Optional fix in the adapter only:**
+- `ExpertSafetensors(..., row_cache_bytes=N)`, an LRU of **raw** rows (bytes as read, never written to disk).
+- Default **0 = off**, so the behaviour is unchanged unless asked for.
+- With N ≥ one layer of `gate_up` rows (256 × 4 MiB = **1 GiB** per source), each row is read once: ≈ 16.1 GB per
+  λ pass, as the specification says. That costs about 1 GiB more RAM for that source.
+- Only the reference (network) needs it. The donor is local, so re-reading costs disk time only. The build's
+  4 GB `MemoryMax` (spec §5) leaves room for one 1 GiB cache [I]. Whether to use it is a build-time decision for
+  the owner.
+
+| test | checks |
+|---|---|
+| `test_raw_row_cache_avoids_double_reads_in_a_build` | a full `gguf_patch.build` with the cache off and on: identical output sha256; off = the old 1.67× reads; on = each row read exactly once; the up pass served from the cache; budget respected |
+| `test_raw_row_cache_respects_its_budget` | LRU eviction keeps the held bytes ≤ the budget; hits are counted; the values are correct after a hit |
+
+- Adapter tests **19/19** and `gguf_patch` 11/11 (with `-X dev`, no warnings).
+- Whole Phase 4 suite OK, with the same 2 pre-existing network skips.
+- Adapter sha256 `33111ac7…`; tests `1e0f33d2…`.

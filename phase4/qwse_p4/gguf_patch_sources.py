@@ -31,6 +31,7 @@ import json
 import math
 import os
 import struct
+from collections import OrderedDict
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -230,7 +231,11 @@ class ExpertSafetensors:
     header_bytes: int = 0                             # shard headers (8-byte length + JSON)
     header_log: list[dict] = field(default_factory=list)
     max_read: int = 64 << 20                          # no single read may exceed this (one expert is ~6.3 MB)
+    row_cache_bytes: int = 0                          # optional LRU of RAW rows (bytes, not decoded); 0 = off
+    cache_hits: int = 0
     _cache: tuple | None = None
+    _rows: OrderedDict = field(default_factory=OrderedDict)
+    _rows_bytes: int = 0
 
     def __post_init__(self):
         for f in self.backend.files:
@@ -263,10 +268,22 @@ class ExpertSafetensors:
         a, b, shape = r.row(e)
         if b - a > self.max_read:
             raise SourceError(f"{self.label}: a single read of {b - a} bytes exceeds the limit {self.max_read}")
-        raw = self.backend.read(r.file, a, b)
-        self.bytes_read += len(raw)
-        self.log.append({"tensor": r.name, "row": e, "file": r.file, "range": [a, b], "bytes": len(raw),
-                         "sha256": hashlib.sha256(raw).hexdigest()})
+        key = (r.name, e)
+        if key in self._rows:                         # gguf_patch.build walks gate, then up, over all experts:
+            raw = self._rows[key]                     # without this cache every gate_up row is read twice
+            self._rows.move_to_end(key)
+            self.cache_hits += 1
+        else:
+            raw = self.backend.read(r.file, a, b)
+            self.bytes_read += len(raw)
+            self.log.append({"tensor": r.name, "row": e, "file": r.file, "range": [a, b], "bytes": len(raw),
+                             "sha256": hashlib.sha256(raw).hexdigest()})
+            if 0 < len(raw) <= self.row_cache_bytes:
+                self._rows[key] = raw
+                self._rows_bytes += len(raw)
+                while self._rows_bytes > self.row_cache_bytes:
+                    _, old = self._rows.popitem(last=False)
+                    self._rows_bytes -= len(old)
         w = decode(raw, r.dtype, shape)
         if not np.isfinite(w).all():
             raise SourceError(f"{self.label}: {r.name} expert {e} holds NaN or infinite values")

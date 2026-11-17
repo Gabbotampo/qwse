@@ -409,6 +409,38 @@ class SourcesTest(unittest.TestCase):
         self.assertLess(peak, 6 * row_f32)                                      # a few copies of one expert row
         self.assertEqual(s.bytes_read, 8 * (2 * F * H + H * F) * 2)             # exactly 8 experts' rows, BF16
 
+    def test_raw_row_cache_avoids_double_reads_in_a_build(self):
+        """gguf_patch.build walks gate (all experts) then up (all experts): without a cache each gate_up row is read
+        twice per source (found 2026-11-18; 1.67x the minimum bytes). The optional raw-row cache reads each row
+        once and gives byte-identical output; the default (0) keeps the old behaviour."""
+        spec = self.spec([{"layer": 0, "mode": "delta", "lam": 1.0, "target_type": "Q8_0"}])
+        runs = {}
+        for budget in (0, E * 2 * F * H * 2):                                  # off, and one layer of gate_up rows
+            don = gs.ExpertSafetensors(gs.LocalFiles(self.ddir), "d", row_cache_bytes=budget)
+            ref = gs.ExpertSafetensors(gs.LocalFiles(self.rdir), "r", row_cache_bytes=budget)
+            m = gp.build(spec, None, donor=don, reference=ref)
+            runs[budget] = (m["output_sha256"], don.bytes_read, ref.bytes_read, don.cache_hits, ref._rows_bytes)
+        minimum = E * (2 * F * H + H * F) * 2
+        (sha0, d0, r0, h0, _), (sha1, d1, r1, h1, held) = runs[0], runs[E * 2 * F * H * 2]
+        self.assertEqual(sha0, sha1)                                           # identical output bytes
+        self.assertEqual((d0, r0, h0), (minimum + E * 2 * F * H * 2, minimum + E * 2 * F * H * 2, 0))  # old behaviour
+        self.assertEqual((d1, r1), (minimum, minimum))                         # each row read exactly once
+        self.assertEqual(h1, E)                                                # the up pass came from the cache
+        self.assertLessEqual(held, E * 2 * F * H * 2)                          # budget respected
+
+    def test_raw_row_cache_respects_its_budget(self):
+        row = 2 * F * H * 2
+        s = gs.ExpertSafetensors(gs.LocalFiles(self.ddir), "lru", row_cache_bytes=2 * row)
+        for e in range(E):
+            s.matrix(0, e, "gate")
+            s._cache = None                                                    # force the raw-row path
+        self.assertLessEqual(s._rows_bytes, 2 * row)
+        self.assertEqual(len(s._rows), 2)                                      # least recently used evicted
+        s._cache = None
+        s.matrix(0, E - 1, "gate")
+        self.assertEqual(s.cache_hits, 1)
+        np.testing.assert_array_equal(s.matrix(0, E - 1, "up"), bf16(self.don[(0, E - 1, "up")]))
+
     # ------------------------------------------------------------------ formula through gguf_patch
     def spec(self, ops):
         return {"base": str(self.base), "base_sha256": self.sha, "ops": ops}
