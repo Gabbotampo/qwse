@@ -74,14 +74,20 @@ class LocalFiles:
 
 class HubRange:
     """Shards of a Hub repository at a pinned revision, by HTTP Range only. `get(url, headers)` must behave like a
-    streamed requests.get (status_code, headers, raw.read(n)); injectable for tests."""
+    streamed requests.get (status_code, headers, raw.read(n), url, close()); injectable for tests.
+
+    A response is accepted only if: status 206; `Content-Range: bytes a-(b-1)/size` exactly as requested, with the
+    total equal to the declared file size; `Content-Length` = b - a; no content encoding (the bytes are read raw).
+    Anything else is refused before the body is read. Network errors become SourceError. Every request is recorded
+    in `http_log` (status, final URL host, Content-Range, bytes)."""
 
     def __init__(self, repo: str, revision: str, files: dict[str, int], get=None, base: str = "https://huggingface.co"):
-        if len(revision) != 40:
-            raise SourceError("a full 40-character revision is required")
+        if len(revision) != 40 or any(c not in "0123456789abcdef" for c in revision):
+            raise SourceError("a full 40-character lowercase hex revision is required")
         self.repo, self.rev, self.base = repo, revision, base
         self.sizes = dict(files)                       # file -> size (from the Hub tree), for bounds checks
         self.files = sorted(files)
+        self.http_log: list[dict] = []
         if get is None:
             import requests
 
@@ -90,24 +96,46 @@ class HubRange:
         self._get = get
 
     def size(self, file: str) -> int:
+        if file not in self.sizes:
+            raise SourceError(f"{file}: not a declared file of {self.repo}@{self.rev}")
         return self.sizes[file]
 
     def read(self, file: str, a: int, b: int) -> bytes:
-        if a < 0 or b < a or b > self.sizes[file]:
-            raise SourceError(f"{file}: range {a}..{b} outside 0..{self.sizes[file]}")
+        size = self.size(file)
+        if a < 0 or b <= a or b > size:
+            raise SourceError(f"{file}: range {a}..{b} outside 0..{size} or empty")
         n = b - a
-        r = self._get(f"{self.base}/{self.repo}/resolve/{self.rev}/{file}", {"Range": f"bytes={a}-{b - 1}"})
+        url = f"{self.base}/{self.repo}/resolve/{self.rev}/{file}"
         try:
-            if r.status_code != 206 or int(r.headers.get("Content-Length", -1)) != n:
-                raise SourceError(f"{file}: server answered {r.status_code} with length "
-                                  f"{r.headers.get('Content-Length')} instead of 206/{n}; nothing read")
-            body = r.raw.read(n)
+            r = self._get(url, {"Range": f"bytes={a}-{b - 1}", "Accept-Encoding": "identity"})
+        except Exception as exc:  # noqa: BLE001 - every network failure is an explicit SourceError
+            raise SourceError(f"{file}: request failed ({type(exc).__name__}: {exc})") from None
+        try:
+            h = {k.lower(): v for k, v in r.headers.items()}
+            rec = {"file": file, "range": [a, b], "status": r.status_code, "content_range": h.get("content-range"),
+                   "content_length": h.get("content-length"), "final_host": str(getattr(r, "url", url)).split("/")[2]
+                   if "://" in str(getattr(r, "url", url)) else None, "bytes": 0}
+            self.http_log.append(rec)
+            want_cr = f"bytes {a}-{b - 1}/{size}"
+            if r.status_code != 206:
+                raise SourceError(f"{file}: status {r.status_code} instead of 206; nothing read")
+            if h.get("content-range", "").strip() != want_cr:
+                raise SourceError(f"{file}: Content-Range {h.get('content-range')!r} != {want_cr!r}; nothing read")
+            if str(h.get("content-length", "")).strip() != str(n):
+                raise SourceError(f"{file}: Content-Length {h.get('content-length')!r} != {n}; nothing read")
+            if h.get("content-encoding", "identity").strip().lower() not in ("", "identity"):
+                raise SourceError(f"{file}: content encoding {h.get('content-encoding')!r}; nothing read")
+            try:
+                body = r.raw.read(n)
+            except Exception as exc:  # noqa: BLE001
+                raise SourceError(f"{file}: reading the body failed ({type(exc).__name__}: {exc})") from None
         finally:
             close = getattr(r, "close", None)
             if close:
                 close()
         if len(body) != n:
             raise SourceError(f"{file}: truncated body, {len(body)} of {n} bytes")
+        rec["bytes"] = n
         return body
 
 
@@ -122,6 +150,8 @@ class Ref:
     end: int
 
     def row(self, i: int) -> tuple[int, int, list[int]]:
+        if not self.shape or self.shape[0] <= 0:
+            raise SourceError(f"{self.name}: no rows (shape {self.shape})")
         if not 0 <= i < self.shape[0]:
             raise SourceError(f"{self.name}: row {i} outside 0..{self.shape[0] - 1}")
         per = (self.end - self.start) // self.shape[0]
@@ -213,6 +243,7 @@ class ExpertSafetensors:
         w = decode(raw, r.dtype, shape)
         if not np.isfinite(w).all():
             raise SourceError(f"{self.label}: {r.name} expert {e} holds NaN or infinite values")
+        w.setflags(write=False)                       # callers cannot alter the cached expert in place
         return w
 
     def shapes(self, L: int) -> dict:

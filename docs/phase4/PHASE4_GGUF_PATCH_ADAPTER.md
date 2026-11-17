@@ -100,3 +100,24 @@ them; all three were fixed in the tests.
   - 3 is done at synthetic level by this adapter.
 - **C8 and T1-a remain not authorised.** Each needs a new explicit authorisation, with the disk re-check required by
   S1.
+
+## 6. Changes of 2026-11-17 22:40 (before the real read-only smoke test)
+
+The owner's priority A required checking `Content-Range` on every HTTP answer. The adapter did not do that, so it was
+fixed first. Adapter sha256 after this change: `df8c276e…`; tests: `aa2f9e5f…`.
+
+| defect | fix | new test |
+|---|---|---|
+| `HubRange` accepted any 206 with the right `Content-Length`, without checking `Content-Range` | it now requires `Content-Range: bytes a-(b-1)/size`, exactly the requested range and the declared file size | `test_hub_range_content_range_encoding_and_errors`: shifted range, wrong total, missing header, wrong length, gzip; the body is never read |
+| a compressed answer would be read raw and its length misjudged | it sends `Accept-Encoding: identity` and refuses any `Content-Encoding` other than identity | same test |
+| network exceptions escaped as `requests` errors | they become `SourceError` with the cause | same test (connection error) |
+| an undeclared file gave a `KeyError`; an empty range built an invalid `Range` header; the revision was checked for length only | each is an explicit `SourceError`; the revision must be 40 lowercase hex characters | same test |
+| a tensor with 0 experts caused a division by zero | `Ref.row` refuses it | `test_zero_expert_tensor_is_refused` |
+| arrays returned by `matrix()` were writable views of the cached expert | they are read-only | `test_returned_arrays_are_read_only_and_inputs_untouched`, which also checks that input files are unchanged after reads |
+| — | every HTTP request is recorded in `HubRange.http_log` (status, Content-Range, Content-Length, final host, bytes) | same test |
+
+- One existing test's fake server was made realistic: it now sends `Content-Range` as the Hub does. Its assertions
+  are unchanged; none was removed or relaxed.
+- Adapter tests: **14/14**.
+- Whole Phase 4 suite: OK, with 2 skips, both pre-existing and both needing real network data
+  (`QWSE_REAL_TESTS=1`, not authorised): `test_stream.TestGraftReal` and `test_stream.TestStreamReal`.

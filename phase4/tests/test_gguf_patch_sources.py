@@ -89,8 +89,11 @@ class Counting(gs.LocalFiles):
 
 
 class FakeResp:
-    def __init__(self, status, length, body):
-        self.status_code, self.headers, self._body, self.read_calls = status, {"Content-Length": str(length)}, body, 0
+    def __init__(self, status, length, body, content_range=None, extra=None):
+        self.status_code, self._body, self.read_calls = status, body, 0
+        self.headers = {"Content-Length": str(length), **({"Content-Range": content_range} if content_range else {}),
+                        **(extra or {})}
+        self.url = "https://cas-bridge.example/xet/abc"
         outer = self
 
         class Raw:
@@ -98,6 +101,22 @@ class FakeResp:
                 outer.read_calls += 1
                 return outer._body[:n]
         self.raw = Raw()
+
+
+def range_server(data: bytes, mutate=None):
+    """A fake Hub that answers Range requests like the real one (206, Content-Range, Content-Length); `mutate` can
+    break one aspect of the answer."""
+    calls = []
+
+    def get(url, headers):
+        a, b = (int(x) for x in headers["Range"][6:].split("-"))
+        r = FakeResp(206, b - a + 1, data[a:b + 1], f"bytes {a}-{b}/{len(data)}")
+        if mutate:
+            mutate(r, a, b)
+        calls.append(r)
+        return r
+    get.calls = calls
+    return get
 
 
 class SourcesTest(unittest.TestCase):
@@ -218,10 +237,7 @@ class SourcesTest(unittest.TestCase):
     def test_hub_range_backend_with_fake_server(self):
         f = "model-00001-of-00002.safetensors"
         data = (self.ddir / f).read_bytes()
-
-        def good(url, headers):
-            a, b = (int(x) for x in headers["Range"][6:].split("-"))
-            return FakeResp(206, b - a + 1, data[a:b + 1])
+        good = range_server(data)
         hb = gs.HubRange("org/repo", "a" * 40, {f: len(data)}, get=good)
         s = gs.ExpertSafetensors(hb, "hub")
         np.testing.assert_array_equal(s.matrix(0, 3, "down"), bf16(self.don[(0, 3, "down")]))
@@ -235,15 +251,67 @@ class SourcesTest(unittest.TestCase):
             gs.HubRange("org/repo", "a" * 40, {f: len(data)}, get=ignores_range).read(f, 0, 8)
         self.assertEqual(seen[0].read_calls, 0)                                # body never read
 
-        def short(url, headers):
-            a, b = (int(x) for x in headers["Range"][6:].split("-"))
-            return FakeResp(206, b - a + 1, data[a:b])
+        def short(r, a, b):
+            r._body = r._body[:-1]
         with self.assertRaises(gs.SourceError):
-            gs.HubRange("org/repo", "a" * 40, {f: len(data)}, get=short).read(f, 0, 8)
+            gs.HubRange("org/repo", "a" * 40, {f: len(data)}, get=range_server(data, short)).read(f, 0, 8)
         with self.assertRaises(gs.SourceError):
             hb.read(f, 0, len(data) + 1)                                       # beyond the declared size
         with self.assertRaises(gs.SourceError):
             gs.HubRange("org/repo", "main", {f: len(data)}, get=good)          # revision must be pinned
+
+    def test_hub_range_content_range_encoding_and_errors(self):
+        f = "model-00001-of-00002.safetensors"
+        data = (self.ddir / f).read_bytes()
+        mk = lambda get: gs.HubRange("org/repo", "b" * 40, {f: len(data)}, get=get)  # noqa: E731
+        bad = {
+            "shifted range": lambda r, a, b: r.headers.__setitem__("Content-Range", f"bytes {a + 1}-{b + 1}/{len(data)}"),
+            "wrong total": lambda r, a, b: r.headers.__setitem__("Content-Range", f"bytes {a}-{b}/{len(data) + 5}"),
+            "missing Content-Range": lambda r, a, b: r.headers.pop("Content-Range"),
+            "wrong length": lambda r, a, b: r.headers.__setitem__("Content-Length", str(b - a + 2)),
+            "gzip": lambda r, a, b: r.headers.__setitem__("Content-Encoding", "gzip"),
+        }
+        for label, mut in bad.items():
+            get = range_server(data, mut)
+            with self.assertRaises(gs.SourceError, msg=label):
+                mk(get).read(f, 100, 200)
+            self.assertEqual(get.calls[-1].read_calls, 0, label)              # refused before reading the body
+
+        def down(url, headers):
+            raise ConnectionError("network unreachable")
+        with self.assertRaises(gs.SourceError):                                # network errors are explicit
+            mk(down).read(f, 0, 8)
+        hb = mk(range_server(data))
+        with self.assertRaises(gs.SourceError):
+            hb.read("not-a-shard.safetensors", 0, 8)                          # undeclared file
+        with self.assertRaises(gs.SourceError):
+            hb.read(f, 10, 10)                                                 # empty range
+        with self.assertRaises(gs.SourceError):
+            gs.HubRange("org/repo", "G" * 40, {f: len(data)}, get=range_server(data))   # not hex
+        hb.read(f, 100, 200)
+        self.assertEqual(hb.http_log[-1]["content_range"], f"bytes 100-199/{len(data)}")
+        self.assertEqual(hb.http_log[-1]["status"], 206)
+        self.assertEqual(hb.http_log[-1]["bytes"], 100)
+
+    def test_returned_arrays_are_read_only_and_inputs_untouched(self):
+        before = {p.name: (p.stat().st_mtime_ns, hashlib.sha256(p.read_bytes()).hexdigest()) for p in self.ddir.iterdir()}
+        s = source(self.ddir)
+        g = s.matrix(0, 1, "gate")
+        with self.assertRaises(ValueError):
+            g[0, 0] = 1.0                                                      # cannot corrupt the cached expert
+        np.testing.assert_array_equal(s.matrix(0, 1, "gate"), bf16(self.don[(0, 1, "gate")]))
+        s.matrix(0, 1, "down")
+        after = {p.name: (p.stat().st_mtime_ns, hashlib.sha256(p.read_bytes()).hexdigest()) for p in self.ddir.iterdir()}
+        self.assertEqual(before, after)                                        # nothing written to the inputs
+
+    def test_zero_expert_tensor_is_refused(self):
+        z = self.d / "zero"
+        z.mkdir()
+        sio.write(z / "model-00001-of-00001.safetensors",
+                  {P.format(0) + "gate_up_proj": ("BF16", [0, 2 * F, H], b""), P.format(0) + "down_proj": ("BF16", [0, H, F], b"")})
+        s = gs.ExpertSafetensors(gs.LocalFiles(z), "zero")
+        with self.assertRaises(gs.SourceError):
+            s.matrix(0, 0, "gate")
 
     # ------------------------------------------------------------------ efficiency
     def test_partial_reads_one_expert_at_a_time(self):
