@@ -428,6 +428,39 @@ class SourcesTest(unittest.TestCase):
         self.assertEqual(h1, E)                                                # the up pass came from the cache
         self.assertLessEqual(held, E * 2 * F * H * 2)                          # budget respected
 
+    def test_raw_row_cache_with_the_real_tensor_order(self):
+        """The real base GGUF stores each layer's expert tensors as down, gate, up (checked on its header,
+        2026-11-18). With that order and a budget of exactly one layer of gate_up rows, each row is still read once:
+        the down rows are evicted first by the gate rows."""
+        from gguf import GGUFWriter
+        from gguf.constants import GGMLQuantizationType as TT
+        Q = gp.Quantiser()
+        w = GGUFWriter(str(self.d / "dgu.gguf"), "qwen35moe")
+        w.add_uint32("qwen35moe.expert_count", E)
+        for m, shape in (("down", (H, F)), ("gate", (F, H)), ("up", (F, H))):
+            rows = [np.frombuffer(Q.encode(self.ref[(0, e, m)], int(TT.Q4_K)), dtype=np.uint8).reshape(shape[0], -1)
+                    for e in range(E)]
+            w.add_tensor(f"blk.0.ffn_{m}_exps.weight", np.stack(rows), raw_dtype=TT.Q4_K)
+        w.write_header_to_file()
+        w.write_kv_data_to_file()
+        w.write_tensors_to_file()
+        w.close()
+        base = self.d / "dgu.gguf"
+        lay = gp.parse(base)
+        self.assertEqual([t.name.split(".")[2] for t in sorted(lay.tensors, key=lambda t: t.offset)],
+                         ["ffn_down_exps", "ffn_gate_exps", "ffn_up_exps"])
+        spec = {"base": str(base), "base_sha256": gp.sha256_file(base),
+                "ops": [{"layer": 0, "mode": "delta", "lam": 0.5, "target_type": "Q8_0"}]}
+        budget = E * 2 * F * H * 2
+        don = gs.ExpertSafetensors(gs.LocalFiles(self.ddir), "d", row_cache_bytes=budget)
+        ref = gs.ExpertSafetensors(gs.LocalFiles(self.rdir), "r", row_cache_bytes=budget)
+        on = gp.build(spec, None, donor=don, reference=ref)
+        off = gp.build(spec, None, donor=source(self.ddir), reference=source(self.rdir))
+        self.assertEqual(on["output_sha256"], off["output_sha256"])
+        self.assertEqual(ref.bytes_read, E * (2 * F * H + H * F) * 2)       # each row once
+        self.assertEqual(ref.cache_hits, E)                                    # the up pass from the cache
+        self.assertLessEqual(ref._rows_bytes, budget)
+
     def test_raw_row_cache_respects_its_budget(self):
         row = 2 * F * H * 2
         s = gs.ExpertSafetensors(gs.LocalFiles(self.ddir), "lru", row_cache_bytes=2 * row)

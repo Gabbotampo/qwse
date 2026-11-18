@@ -209,3 +209,10 @@ only.
 - The test `test_header_strictness_review_2026_11_18` was renamed `…_2026_11_17`. Its content is unchanged.
 - Current sha256: adapter `33111ac7…`, unchanged; tests `c64ab807…`, previously `1e0f33d2…` because of the rename.
 - 19/19 adapter tests pass.
+
+## 10. 2026-11-18: one more synthetic test (real tensor order)
+
+- `test_raw_row_cache_with_the_real_tensor_order`: the real base stores each layer as down → gate → up. With that
+  order and a one-layer budget, each row is read once, the up pass comes from the cache, the output is identical,
+  and the budget is respected.
+- Adapter tests: **20/20**; adapter unchanged (`33111ac7…`). See PHASE4_T1_NETWORK_IO_ERRATUM_1.md.
