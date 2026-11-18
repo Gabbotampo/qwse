@@ -1,0 +1,300 @@
+{
+ "name": "agent_dev24_s1",
+ "command": [
+  "python",
+  "benchmarks/agent/harness_dev24.py",
+  "--model",
+  "models/candidates/huihui-qwen3.6-35b-a3b-abliterated/model.jns",
+  "--tag",
+  "rr1_q36_35b_agent_dev24",
+  "--seed",
+  "1"
+ ],
+ "exit_code": 0,
+ "wall_s": 4331.7,
+ "waited_for_foreign_s": 0,
+ "start": "2026-11-18 14:25:34",
+ "samples": 6898,
+ "disk_free_gb_before": 79.8,
+ "disk_free_gb_after": 79.7,
+ "ram_used_gib": {
+  "peak": 14.35,
+  "mean": 13.34
+ },
+ "swap_used_gib": {
+  "peak": 3.88,
+  "mean": 3.15
+ },
+ "gtt_used_gib": {
+  "peak": 7.0,
+  "mean": 6.78
+ },
+ "rss_gib": {
+  "peak": 8.85,
+  "mean": 8.33
+ },
+ "swap_growth_gib": 1.36,
+ "schema_version": 2,
+ "process_memory": {
+  "method": "per process: /proc/<pid>/smaps_rollup (Rss, Pss, Swap, SwapPss), /proc/<pid>/status (VmRSS, VmSwap); group = target processes + descendants, tree = whole measured command; group/tree sums of Pss and SwapPss do not double count shared pages, the Rss sum may",
+  "target_names": [
+   "janas-server",
+   "llama-server",
+   "janas-bench"
+  ],
+  "interval_s": 2.0,
+  "samples": 1969,
+  "monitor_seconds": 4331.7,
+  "fallbacks": [],
+  "single_gib": {
+   "rss": 8.85,
+   "pss": 8.846,
+   "swap_pss": 0.334,
+   "vm_swap": 0.334
+  },
+  "group_gib": {
+   "rss": 8.85,
+   "pss": 8.846,
+   "swap_pss": 0.334,
+   "vm_swap": 0.334,
+   "processes_max": 1,
+   "rss_sum_may_double_count_shared": true
+  },
+  "tree_gib": {
+   "rss": 9.875,
+   "pss": 9.853,
+   "swap_pss": 0.346,
+   "vm_swap": 0.346,
+   "processes_max": 6
+  },
+  "processes": [
+   {
+    "pid": 2600649,
+    "start_ticks": 52985751,
+    "comm": "python",
+    "target": false,
+    "exited_during_run": false,
+    "seen_seconds": 4331.3,
+    "peak_gib": {
+     "rss": 0.033,
+     "vm_swap": 0.011,
+     "pss": 0.026,
+     "swap_pss": 0.011
+    }
+   },
+   {
+    "pid": 2600670,
+    "start_ticks": 52985779,
+    "comm": "janas-server",
+    "target": true,
+    "exited_during_run": false,
+    "seen_seconds": 4329.3,
+    "peak_gib": {
+     "rss": 8.85,
+     "vm_swap": 0.334,
+     "pss": 8.846,
+     "swap_pss": 0.334
+    }
+   },
+   {
+    "pid": 2605006,
+    "start_ticks": 53038864,
+    "comm": "bwrap",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.002,
+     "vm_swap": 0.0,
+     "pss": 0.0,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 2605007,
+    "start_ticks": 53038866,
+    "comm": "bwrap",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.001,
+     "vm_swap": 0.0,
+     "pss": 0.0,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 2605008,
+    "start_ticks": 53038866,
+    "comm": "python",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.011,
+     "vm_swap": 0.0,
+     "pss": 0.005,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 2607992,
+    "start_ticks": 53073094,
+    "comm": "bwrap",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.002,
+     "vm_swap": 0.0,
+     "pss": 0.0,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 2625886,
+    "start_ticks": 53287095,
+    "comm": "bwrap",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.002,
+     "vm_swap": 0.0,
+     "pss": 0.0,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 2626743,
+    "start_ticks": 53297849,
+    "comm": "bwrap",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 87.6,
+    "peak_gib": {
+     "rss": 0.002,
+     "vm_swap": 0.0,
+     "pss": 0.0,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 2626744,
+    "start_ticks": 53297851,
+    "comm": "bwrap",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 87.6,
+    "peak_gib": {
+     "rss": 0.001,
+     "vm_swap": 0.0,
+     "pss": 0.0,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 2626745,
+    "start_ticks": 53297851,
+    "comm": "bash",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 87.6,
+    "peak_gib": {
+     "rss": 0.004,
+     "vm_swap": 0.0,
+     "pss": 0.001,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 2626746,
+    "start_ticks": 53297851,
+    "comm": "python",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 87.6,
+    "peak_gib": {
+     "rss": 1.457,
+     "vm_swap": 0.0,
+     "pss": 1.451,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 2627593,
+    "start_ticks": 53310631,
+    "comm": "bwrap",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 87.5,
+    "peak_gib": {
+     "rss": 0.002,
+     "vm_swap": 0.0,
+     "pss": 0.0,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 2627595,
+    "start_ticks": 53310633,
+    "comm": "bwrap",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 87.5,
+    "peak_gib": {
+     "rss": 0.001,
+     "vm_swap": 0.0,
+     "pss": 0.0,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 2627596,
+    "start_ticks": 53310633,
+    "comm": "bash",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 87.5,
+    "peak_gib": {
+     "rss": 0.004,
+     "vm_swap": 0.0,
+     "pss": 0.001,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 2627597,
+    "start_ticks": 53310633,
+    "comm": "python",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 87.5,
+    "peak_gib": {
+     "rss": 1.422,
+     "vm_swap": 0.0,
+     "pss": 1.416,
+     "swap_pss": 0.0
+    }
+   }
+  ],
+  "missing": []
+ },
+ "cgroup": {
+  "before": {
+   "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/qwse-rr1-agent_dev24_s1.scope",
+   "memory_peak": 9314304,
+   "memory_swap_peak": 0,
+   "memory_current": 8478720,
+   "memory_swap_current": 0
+  },
+  "after": {
+   "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/qwse-rr1-agent_dev24_s1.scope",
+   "memory_peak": 9544331264,
+   "memory_swap_peak": 377151488,
+   "memory_current": 23228416,
+   "memory_swap_current": 880640
+  }
+ }
+}

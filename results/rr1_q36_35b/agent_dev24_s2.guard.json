@@ -1,0 +1,25 @@
+{
+ "name": "agent_dev24_s2",
+ "unit": "qwse-rr1-agent_dev24_s2.scope",
+ "expect_cache_gib": 6.1,
+ "started": "2026-11-18 15:41:37",
+ "server_starts": [
+  {
+   "file": "logs/llama_server_18080.log",
+   "cache_gib": 6.1,
+   "warm_loading": false,
+   "ok": true,
+   "seen": "2026-11-18 15:42:27"
+  }
+ ],
+ "violations": [
+  {
+   "t": "2026-11-18 16:15:41",
+   "reason": "MemAvailable below 1 GiB for 60 s (0.99 GiB)"
+  }
+ ],
+ "stopped_by_guard": true,
+ "min_mem_available_gib": 0.96,
+ "max_swap_growth_gib": 0.02,
+ "ended": "2026-11-18 16:15:46"
+}
