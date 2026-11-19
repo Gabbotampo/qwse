@@ -4,7 +4,8 @@
 OUT=$(dirname "$0")/../results/rr1_q36_35b/thermal.log
 [ -e "$OUT" ] || echo "time tctl_C edge_C mhz_mean mhz_min mhz_max memavail_MiB swapused_MiB active_unit" > "$OUT"
 while systemctl --user is-active --quiet qwse-rr1 || systemctl --user is-active --quiet qwse-rr1-s2rerun \
-      || systemctl --user is-active --quiet qwse-rr1-rerun2; do
+      || systemctl --user is-active --quiet qwse-rr1-rerun2 \
+      || systemctl --user is-active --quiet qwse-rr1-rerun3; do
   t=$(sensors 2>/dev/null | awk '/Tctl/ {gsub(/[+°C]/,"",$2); print $2}')
   e=$(sensors 2>/dev/null | awk '/edge/ {gsub(/[+°C]/,"",$2); print $2}')
   f=$(awk '/MHz/ {s+=$4; n++; if(mn==""||$4<mn) mn=$4; if($4>mx) mx=$4} END {printf "%.0f %.0f %.0f", s/n, mn, mx}' /proc/cpuinfo)

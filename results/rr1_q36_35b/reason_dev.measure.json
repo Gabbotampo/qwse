@@ -1,0 +1,538 @@
+{
+ "name": "reason_dev",
+ "command": [
+  "python",
+  "benchmarks/harness/run_reason_dev.py",
+  "--model",
+  "models/candidates/huihui-qwen3.6-35b-a3b-abliterated/model.jns",
+  "--tag",
+  "rr1_q36_35b_reason_dev",
+  "--ctx",
+  "32768"
+ ],
+ "exit_code": 0,
+ "wall_s": 69498.6,
+ "waited_for_foreign_s": 0,
+ "start": "2026-11-18 23:01:04",
+ "samples": 108146,
+ "disk_free_gb_before": 79.5,
+ "disk_free_gb_after": 79.0,
+ "ram_used_gib": {
+  "peak": 13.84,
+  "mean": 13.38
+ },
+ "swap_used_gib": {
+  "peak": 3.13,
+  "mean": 3.12
+ },
+ "gtt_used_gib": {
+  "peak": 6.87,
+  "mean": 6.8
+ },
+ "rss_gib": {
+  "peak": 8.8,
+  "mean": 8.56
+ },
+ "swap_growth_gib": 0.0,
+ "schema_version": 2,
+ "process_memory": {
+  "method": "per process: /proc/<pid>/smaps_rollup (Rss, Pss, Swap, SwapPss), /proc/<pid>/status (VmRSS, VmSwap); group = target processes + descendants, tree = whole measured command; group/tree sums of Pss and SwapPss do not double count shared pages, the Rss sum may",
+  "target_names": [
+   "janas-server",
+   "llama-server",
+   "janas-bench"
+  ],
+  "interval_s": 2.0,
+  "samples": 31551,
+  "monitor_seconds": 69498.6,
+  "fallbacks": [],
+  "single_gib": {
+   "rss": 8.796,
+   "pss": 8.792,
+   "swap_pss": 0.0,
+   "vm_swap": 0.0
+  },
+  "group_gib": {
+   "rss": 8.796,
+   "pss": 8.792,
+   "swap_pss": 0.0,
+   "vm_swap": 0.0,
+   "processes_max": 1,
+   "rss_sum_may_double_count_shared": true
+  },
+  "tree_gib": {
+   "rss": 9.083,
+   "pss": 9.062,
+   "swap_pss": 0.0,
+   "vm_swap": 0.0,
+   "processes_max": 3
+  },
+  "processes": [
+   {
+    "pid": 2851584,
+    "start_ticks": 56078769,
+    "comm": "python",
+    "target": false,
+    "exited_during_run": false,
+    "seen_seconds": 69496.6,
+    "peak_gib": {
+     "rss": 0.475,
+     "vm_swap": 0.0,
+     "pss": 0.468,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 2851676,
+    "start_ticks": 56079775,
+    "comm": "llama-tokenize",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.074,
+     "vm_swap": 0.0,
+     "pss": 0.069,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 2851712,
+    "start_ticks": 56079965,
+    "comm": "llama-tokenize",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.119,
+     "vm_swap": 0.0,
+     "pss": 0.114,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 2851797,
+    "start_ticks": 56080380,
+    "comm": "llama-tokenize",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.105,
+     "vm_swap": 0.0,
+     "pss": 0.1,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 2851840,
+    "start_ticks": 56080571,
+    "comm": "llama-tokenize",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.126,
+     "vm_swap": 0.0,
+     "pss": 0.121,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 2851884,
+    "start_ticks": 56080799,
+    "comm": "llama-tokenize",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.06,
+     "vm_swap": 0.0,
+     "pss": 0.055,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 2851918,
+    "start_ticks": 56080991,
+    "comm": "llama-tokenize",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.11,
+     "vm_swap": 0.0,
+     "pss": 0.105,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 2851955,
+    "start_ticks": 56081180,
+    "comm": "llama-tokenize",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.119,
+     "vm_swap": 0.0,
+     "pss": 0.114,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 2851997,
+    "start_ticks": 56081407,
+    "comm": "llama-tokenize",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.071,
+     "vm_swap": 0.0,
+     "pss": 0.066,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 2852041,
+    "start_ticks": 56081532,
+    "comm": "janas-server",
+    "target": true,
+    "exited_during_run": false,
+    "seen_seconds": 69468.1,
+    "peak_gib": {
+     "rss": 8.796,
+     "vm_swap": 0.0,
+     "pss": 8.792,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 2853639,
+    "start_ticks": 56105066,
+    "comm": "llama-tokenize",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.11,
+     "vm_swap": 0.0,
+     "pss": 0.096,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 2857377,
+    "start_ticks": 56157995,
+    "comm": "llama-tokenize",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.05,
+     "vm_swap": 0.0,
+     "pss": 0.037,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 2862176,
+    "start_ticks": 56225359,
+    "comm": "llama-tokenize",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.076,
+     "vm_swap": 0.0,
+     "pss": 0.063,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 2869377,
+    "start_ticks": 56329812,
+    "comm": "llama-tokenize",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.111,
+     "vm_swap": 0.0,
+     "pss": 0.097,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 2871842,
+    "start_ticks": 56365928,
+    "comm": "llama-tokenize",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.071,
+     "vm_swap": 0.0,
+     "pss": 0.057,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 2886656,
+    "start_ticks": 56562304,
+    "comm": "llama-tokenize",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.119,
+     "vm_swap": 0.0,
+     "pss": 0.105,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 2892952,
+    "start_ticks": 56653805,
+    "comm": "llama-tokenize",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.104,
+     "vm_swap": 0.0,
+     "pss": 0.09,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 2912947,
+    "start_ticks": 56956001,
+    "comm": "llama-tokenize",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.119,
+     "vm_swap": 0.0,
+     "pss": 0.105,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 2924202,
+    "start_ticks": 57124937,
+    "comm": "llama-tokenize",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.126,
+     "vm_swap": 0.0,
+     "pss": 0.112,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 2929744,
+    "start_ticks": 57209214,
+    "comm": "llama-tokenize",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.049,
+     "vm_swap": 0.0,
+     "pss": 0.036,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 2947855,
+    "start_ticks": 57455439,
+    "comm": "llama-tokenize",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.126,
+     "vm_swap": 0.0,
+     "pss": 0.112,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 2969778,
+    "start_ticks": 57786086,
+    "comm": "llama-tokenize",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.119,
+     "vm_swap": 0.0,
+     "pss": 0.105,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 3112665,
+    "start_ticks": 59866676,
+    "comm": "llama-tokenize",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.119,
+     "vm_swap": 0.0,
+     "pss": 0.105,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 3118674,
+    "start_ticks": 59957567,
+    "comm": "llama-tokenize",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.119,
+     "vm_swap": 0.0,
+     "pss": 0.105,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 3165729,
+    "start_ticks": 60641961,
+    "comm": "llama-tokenize",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.119,
+     "vm_swap": 0.0,
+     "pss": 0.105,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 3196713,
+    "start_ticks": 61080159,
+    "comm": "llama-tokenize",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.11,
+     "vm_swap": 0.0,
+     "pss": 0.096,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 3226118,
+    "start_ticks": 61524571,
+    "comm": "llama-tokenize",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.086,
+     "vm_swap": 0.0,
+     "pss": 0.072,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 3255596,
+    "start_ticks": 61939102,
+    "comm": "llama-tokenize",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.119,
+     "vm_swap": 0.0,
+     "pss": 0.105,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 3266624,
+    "start_ticks": 62100226,
+    "comm": "llama-tokenize",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.06,
+     "vm_swap": 0.0,
+     "pss": 0.047,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 3268670,
+    "start_ticks": 62129422,
+    "comm": "llama-tokenize",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.119,
+     "vm_swap": 0.0,
+     "pss": 0.105,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 3292046,
+    "start_ticks": 62458923,
+    "comm": "llama-tokenize",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.078,
+     "vm_swap": 0.0,
+     "pss": 0.064,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 3321330,
+    "start_ticks": 62902702,
+    "comm": "llama-tokenize",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.126,
+     "vm_swap": 0.0,
+     "pss": 0.113,
+     "swap_pss": 0.0
+    }
+   }
+  ],
+  "missing": []
+ },
+ "cgroup": {
+  "before": {
+   "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/qwse-rr1-reason_dev.scope",
+   "memory_peak": 9306112,
+   "memory_swap_peak": 0,
+   "memory_current": 8392704,
+   "memory_swap_current": 0
+  },
+  "after": {
+   "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/qwse-rr1-reason_dev.scope",
+   "memory_peak": 9777479680,
+   "memory_swap_peak": 0,
+   "memory_current": 104427520,
+   "memory_swap_current": 0
+  }
+ }
+}
