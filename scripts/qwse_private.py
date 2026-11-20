@@ -132,9 +132,12 @@ def new_run_dir(run_id: str, day: str | None = None) -> Path:
     return d
 
 
-def write_record(d: Path | str, name: str, data: bytes) -> Path:
-    """Store data as d/name: written to a private temporary file (O_EXCL, O_NOFOLLOW, 0600), fsynced, then linked
-    into place, which fails if the name exists. Never overwrites; on any error nothing partial is left."""
+def write_record(d: Path | str, name: str, data: bytes, mode: int = 0o600) -> Path:
+    """Store data as d/name: written to a temporary file (O_EXCL, O_NOFOLLOW, `mode`, 0600 by default), fsynced,
+    then linked into place, which fails if the name exists. Never overwrites; on any error nothing partial is left.
+    (mode 0644 is used only for SANITISED public summaries, rr1_benchmark_summary.py.)"""
+    if mode not in (0o600, 0o644):
+        raise RecordError(f"unsupported record mode {oct(mode)}")
     d = Path(d)
     if not NAME_RE.match(name):
         raise RecordError(f"invalid record name {name!r}")
@@ -147,6 +150,8 @@ def write_record(d: Path | str, name: str, data: bytes) -> Path:
         try:
             fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=dfd)
             try:
+                if mode != 0o600:
+                    os.fchmod(fd, mode)
                 view = memoryview(data)
                 while view:
                     view = view[os.write(fd, view):]
