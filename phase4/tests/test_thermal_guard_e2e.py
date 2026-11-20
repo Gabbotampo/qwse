@@ -34,6 +34,10 @@ tg = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(tg)
 
 
+def stat_mode(p) -> int:
+    return os.lstat(p).st_mode & 0o7777
+
+
 def sc(*a) -> subprocess.CompletedProcess:
     return subprocess.run(["systemctl", "--user", *a], capture_output=True, text=True)
 
@@ -545,9 +549,11 @@ cd "$HARNESS_DIR"
 log() { echo "[$(date '+%F %T')] $*"; }
 wait_no_foreign() { :; }
 env_record() { :; }
-RUNS=$HARNESS_DIR/runs SEED=$HARNESS_DIR/seed CACHE=6.1 QWSE_MEASURE_OUT=$HARNESS_DIR/out
-export QWSE_MEASURE_OUT RR1_FOREIGN=qwse-harness-no-such-process
-mkdir -p "$RUNS" "$QWSE_MEASURE_OUT"
+RUNS=$HARNESS_DIR/runs SEED=$HARNESS_DIR/seed CACHE=6.1 INPUTS="harness inputs"
+export RR1_FOREIGN=qwse-harness-no-such-process
+umask 077
+set -o noclobber
+mkdir -p "$RUNS"
 eval "$(sed -n '/^suite() {/,/^}/p' "$HARNESS_RUNNER")"
 suite "$HARNESS_NAME" "$HARNESS_DIR/no-server-log-*" -- harmless-placeholder
 echo "suite returned $?"
@@ -569,6 +575,7 @@ class RunnerPath(unittest.TestCase):
         sd.mkdir()
         shutil.copy2(WRAP, sd / "rr1_guarded_scope.sh")          # production wrapper, byte-identical
         shutil.copy2(RR1_GUARD, sd / "rr1_guard.py")             # production memory/contamination guard
+        shutil.copy2(ROOT / "scripts" / "qwse_private.py", sd / "qwse_private.py")   # production private records
         (sd / "thermal_guard.py").write_text(STUB_GUARD.replace("@REAL@", str(GUARD)).replace("@DIR@", str(self.h)))
         (sd / "t0a_measure.py").write_text(STUB_T0A)
         (sd / "wait_idle.sh").write_text("#!/bin/bash\nexit 0\n")
@@ -582,8 +589,9 @@ class RunnerPath(unittest.TestCase):
         self.sentinel = subprocess.Popen(["sleep", "900"], start_new_session=True)
         self.env = {k: v for k, v in os.environ.items() if not k.startswith(("QWSE_THERMAL_TEST_", "HARNESS_"))}
         self.env.pop("LD_LIBRARY_PATH", None)
+        self.home = Path(tempfile.mkdtemp(prefix="tgrun-home-"))   # artificial HOME, outside the scratch tree
         self.env.update(HARNESS_DIR=str(self.h), HARNESS_RUNNER=str(RUNNER), HARNESS_REAL_GUARD=str(GUARD),
-                        HARNESS_NAME=self.name)
+                        HARNESS_NAME=self.name, HOME=str(self.home))
         self.assertEqual(hashlib.sha256((sd / "rr1_guarded_scope.sh").read_bytes()).hexdigest(),
                          hashlib.sha256(WRAP.read_bytes()).hexdigest())
 
@@ -594,6 +602,7 @@ class RunnerPath(unittest.TestCase):
         for u in (f"qwse-rr1-{self.name}.scope", f"qwse-thermal-{self.name}.service"):
             sc("stop", u)
         shutil.rmtree(self.h, ignore_errors=True)
+        shutil.rmtree(self.home, ignore_errors=True)
 
     def run_suite(self, timeout=400, **env):
         t0 = time.time()
@@ -602,9 +611,14 @@ class RunnerPath(unittest.TestCase):
         self.took = time.time() - t0
         return r.returncode, r.stdout + r.stderr
 
+    def run_dir(self):
+        found = list((self.home / ".local/state/qwse/rr1-runs").glob(f"*_{self.name}"))
+        return found[0] if found else None
+
     def j(self, suffix):
-        p = self.h / "out" / f"{self.name}.{suffix}"
-        return json.loads(p.read_text()) if p.exists() else None
+        d = self.run_dir()
+        p = d / f"{self.name}.{suffix}" if d else None
+        return json.loads(p.read_text()) if p and p.exists() else None
 
     def timeline(self):
         p = self.h / "timeline"
@@ -623,6 +637,12 @@ class RunnerPath(unittest.TestCase):
         g = self.j("guard.json")
         self.assertIsNotNone(g["min_mem_available_gib"], "rr1_guard.py never saw the scope")
         self.assertTrue((self.h / "t0a_ran").exists())
+        d = self.run_dir()                                   # every record in the private run directory, 0600
+        self.assertEqual(stat_mode(d), 0o700)
+        for n in ("inputs.sha256", "guard.json", "guard.out", "thermal.json", "thermal.events.jsonl", "wrapper.json",
+                  "scope_exit"):
+            self.assertEqual(stat_mode(d / f"{self.name}.{n}"), 0o600, n)
+        self.assertEqual(self.j("wrapper.json")["records_ok"], True)
         self.assert_no_orphans()
 
     def test_r2_runner_preflight_refused(self):
