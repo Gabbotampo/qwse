@@ -1,7 +1,20 @@
 #!/usr/bin/env bash
 # Records CPU temperature (Tctl), edge temperature, mean/min/max core frequency, MemAvailable and swap every 60 s
 # while any rr1 unit is active (read-only; added 2026-11-18 after the CPU reached 105 °C in the 32k speed run).
-OUT=$(dirname "$0")/../results/rr1_q36_35b/thermal.log
+# Since 2026-11-20 the log is a PRIVATE run record (docs/phase4/PHASE4_PRIVATE_RUN_RECORDS.md): it goes to
+# $RR1_THERMAL_LOG_DIR if that is a verified private directory, else to a new run directory
+# $HOME/.local/state/qwse/rr1-runs/<date>_thermal-log-<HHMMSS>/ - never into the repository. A logger error only stops
+# the logger; the thermal guard is independent of it.
+umask 077
+PRIV=$(dirname "$0")/qwse_private.py
+if [ -n "${RR1_THERMAL_LOG_DIR:-}" ]; then
+  /usr/bin/python3 "$PRIV" check "$RR1_THERMAL_LOG_DIR" || { echo "thermal log directory refused" >&2; exit 1; }
+  DIR=$RR1_THERMAL_LOG_DIR
+else
+  DIR=$(/usr/bin/python3 "$PRIV" newrun "thermal-log-$(date +%H%M%S)") || { echo "no private log directory" >&2; exit 1; }
+fi
+OUT=$DIR/thermal.log
+[ -L "$OUT" ] && { echo "$OUT is a symbolic link: refused" >&2; exit 1; }
 [ -e "$OUT" ] || echo "time tctl_C edge_C mhz_mean mhz_min mhz_max memavail_MiB swapused_MiB active_unit" > "$OUT"
 while systemctl --user is-active --quiet qwse-rr1 || systemctl --user is-active --quiet qwse-rr1-s2rerun \
       || systemctl --user is-active --quiet qwse-rr1-rerun2 \

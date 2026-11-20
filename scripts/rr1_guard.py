@@ -38,7 +38,9 @@ def foreign_running() -> list[str]:
         if r.stdout.strip():
             found.append(n)
     return found
-OUT = Path(os.environ.get("QWSE_MEASURE_OUT", "results/rr1_q36_35b"))
+# since 2026-11-20 the records go to the run's PRIVATE directory (docs/phase4/PHASE4_PRIVATE_RUN_RECORDS.md), never
+# to a default inside the repository: QWSE_MEASURE_OUT is required and verified
+OUT = Path(os.environ["QWSE_MEASURE_OUT"]) if os.environ.get("QWSE_MEASURE_OUT") else None
 
 
 def meminfo():
@@ -55,6 +57,15 @@ def active(unit):
 
 def main() -> int:
     name, unit, expect, globs = sys.argv[1], sys.argv[2], float(sys.argv[3]), sys.argv[4:]
+    os.umask(0o077)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import qwse_private
+    if OUT is None:
+        raise SystemExit("QWSE_MEASURE_OUT must name the run's private record directory")
+    try:
+        qwse_private.check_dir(OUT)
+    except qwse_private.RecordError as e:
+        raise SystemExit(f"record directory refused: {e}")
     out = OUT / f"{name}.guard.json"
     if out.exists():
         raise SystemExit(f"{out} exists")

@@ -37,6 +37,9 @@ import sys
 import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import qwse_private  # noqa: E402  (private run records: same directory)
+
 WARN_C = 90.0
 PERSIST_C = 95.0
 PERSIST_S = 10.0
@@ -268,8 +271,7 @@ class Guard:
         self.stop_timeout = a.stop_timeout if self.test and a.stop_timeout else STOP_TIMEOUT_S
         self.appear_timeout = a.appear_timeout if self.test and a.appear_timeout else APPEAR_TIMEOUT_S
         self.interval = a.interval if self.test and a.interval else INTERVAL_S
-        out = Path(a.out)
-        out.mkdir(parents=True, exist_ok=True)
+        out = Path(a.out)                     # verified private record directory (main() checks it first)
         self.state_path = out / f"{a.run_id}.thermal.json"
         self.events_path = out / f"{a.run_id}.thermal.events.jsonl"
         self.exit_marker = out / f"{a.run_id}.scope_exit"          # written by the wrapper when its scope has ended
@@ -286,20 +288,43 @@ class Guard:
                   "first_warn_at": None, "intervention": None, "stop": None, "ended": None, "exit_code": None}
 
     # records: events are appended (and fsynced) at once; the state file is replaced atomically
-    def event(self, kind: str, **kw) -> None:
-        with open(self.events_path, "a") as f:
-            f.write(json.dumps({"t": now(), "event": kind, **kw}) + "\n")
-            f.flush()
-            os.fsync(f.fileno())
+    # A failed record write (no space, read-only, permissions) never stops the protection: it is reported on stderr
+    # (the service's journal), counted in record_errors, and the run is not reported as completely recorded.
+    def record_error(self, what: str, e: OSError) -> None:
+        msg = f"{now()} record write failed ({what}): {e.strerror or e}"
+        self.s.setdefault("record_errors", []).append(msg)
+        print(f"thermal guard: {msg}; protection continues", file=sys.stderr, flush=True)
 
-    def save(self) -> None:
+    def event(self, kind: str, **kw) -> None:
+        try:
+            fd = os.open(self.events_path, os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+            try:
+                os.write(fd, (json.dumps({"t": now(), "event": kind, **kw}) + "\n").encode())
+                os.fsync(fd)
+            finally:
+                os.close(fd)
+        except OSError as e:
+            self.record_error(f"event {kind}", e)
+
+    def save(self) -> bool:
         tmp = self.state_path.with_suffix(".tmp")
-        tmp.write_text(json.dumps(self.s, indent=1) + "\n")
-        os.replace(tmp, self.state_path)
+        try:
+            fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o600)
+            try:
+                os.write(fd, (json.dumps(self.s, indent=1) + "\n").encode())
+                os.fsync(fd)
+            finally:
+                os.close(fd)
+            os.replace(tmp, self.state_path)
+            return True
+        except OSError as e:
+            self.record_error("state", e)
+            return False
 
     def finish(self, status: str, code: int, **kw) -> int:
         self.s.update(status=status, exit_code=code, ended=now(), protection_active=False, **kw)
         self.event("end", status=status, exit_code=code)
+        self.s["records_ok"] = not self.s.get("record_errors")
         self.save()
         return code
 
@@ -317,7 +342,8 @@ class Guard:
             return EXIT_REFUSED
         for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
             signal.signal(sig, self.on_signal)
-        self.save()
+        if not self.save():          # cannot even record the start: the wrapper will not see the guard armed
+            return EXIT_REFUSED
         self.event("start", unit=self.a.unit, guard_unit=self.guard_unit, test_mode=self.test)
         try:
             if self.test:
@@ -573,6 +599,15 @@ def main(argv=None) -> int:
         return EXIT_REFUSED
     if a.test_sensor and a.unit.startswith("qwse-rr1-"):
         print("test mode cannot watch a real rr1 unit", file=sys.stderr)
+        return EXIT_REFUSED
+    os.umask(0o077)                           # records: directories 0700, files 0600
+    out = Path(a.out)
+    try:
+        if not out.exists() and not out.is_symlink():
+            os.mkdir(out, 0o700)              # one level only, never parents
+        qwse_private.check_dir(out)
+    except (OSError, qwse_private.RecordError) as e:
+        print(f"record directory refused: {e}", file=sys.stderr)
         return EXIT_REFUSED
     return Guard(a).run()
 

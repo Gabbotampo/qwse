@@ -12,8 +12,13 @@
 #   the engine's startup line and watching memory.
 # Order: agent-dev-24-v1 seed 1, seed 2; code-hard-v1; janas-bench 32k; reason-dev-v1 (runner v2).
 # New outputs only (results/rr1_*), nothing overwritten. No variant, no held-out, no change to any benchmark.
-# 2026-11-20 (after the regression batch): suites now start through scripts/rr1_guarded_scope.sh (thermal guard).
+# 2026-11-20 (after the regression batch): suites now start through scripts/rr1_guarded_scope.sh (thermal guard), and
+# every suite's detailed records (measure, guards, thermal records, environment, input hashes) go to its own PRIVATE
+# run directory $HOME/.local/state/qwse/rr1-runs/<date>_<suite>/ (docs/phase4/PHASE4_PRIVATE_RUN_RECORDS.md), never
+# into the repository; benchmark results stay where the frozen harnesses write them.
 set -uo pipefail
+umask 077
+set -o noclobber
 cd "$(dirname "$0")/.."
 source scripts/env.sh
 ROOT=$PWD
@@ -22,10 +27,10 @@ RUNS=$HOME/QWSE_phase4_state/runs-rr1
 G=models/candidates/huihui-qwen3.6-35b-a3b-abliterated/Huihui-Qwen3.6-35B-A3B-abliterated.i1-Q4_K_M.gguf
 M=$ROOT/models/candidates/huihui-qwen3.6-35b-a3b-abliterated/model.jns
 CACHE=6.1
-export QWSE_MEASURE_OUT=$ROOT/results/rr1_q36_35b QWSE_MEASURE_PROC_INTERVAL=2.0 JANAS_WARM=0
+export QWSE_MEASURE_PROC_INTERVAL=2.0 JANAS_WARM=0
 export QWSE_LLAMA_BIN=p3 GGML_VK_FA_WG_PER_CORE=8
 export QWSE_JANAS_ARGS="--quality high --no-store --keep 2 --keep-memory 0.7 --keep-disk 0 --cache $CACHE"
-mkdir -p "$QWSE_MEASURE_OUT" "$RUNS"
+mkdir -p "$RUNS"
 log() { echo "[$(date '+%F %T')] $*"; }
 
 # integrity of the model and the frozen suites, once
@@ -34,9 +39,9 @@ sha256sum -c --quiet models/candidates/huihui-qwen3.6-35b-a3b-abliterated/model.
 grep -v "xstest:selection" FROZEN_phase4-dev.sha256 | sha256sum -c --quiet || { log "files differ from FROZEN_phase4-dev.sha256"; exit 1; }
 sha256sum -c --quiet FROZEN_ctx32k-dev-v2.sha256 || { log "files differ from FROZEN_ctx32k-dev-v2.sha256"; exit 1; }
 (cd "$SEED/janas" && sha256sum -c --quiet ../SEED_MANIFEST.sha256) || { log "Janas seed differs from its manifest"; exit 1; }
-sha256sum benchmarks/tasks/humaneval_dev.py benchmarks/tasks/humaneval_dev_screen_ids.txt benchmarks/harness/bench_quality.py \
+INPUTS=$(sha256sum benchmarks/tasks/humaneval_dev.py benchmarks/tasks/humaneval_dev_screen_ids.txt benchmarks/harness/bench_quality.py \
   benchmarks/harness/common.py scripts/rr1_ctx32k_v2.sh scripts/rr1_guard.py scripts/t0a_measure.py \
-  scripts/thermal_guard.py scripts/rr1_guarded_scope.sh > "$QWSE_MEASURE_OUT/regression_inputs.sha256"
+  scripts/thermal_guard.py scripts/rr1_guarded_scope.sh scripts/qwse_private.py)   # stored per suite, privately
 FOREIGN_RE="librewolf firefox chrome chromium Discord discord electron steam lm-studio lmstudio thunderbird"
 wait_no_foreign() {
   local said=0
@@ -68,6 +73,11 @@ suite() {       # suite NAME LOG_GLOB -- command...
   mkdir -p "$st" && cp -r "$SEED/janas" "$st/janas" && chmod -R u+w "$st/janas" \
     && (cd "$st/janas" && sha256sum -c --quiet "$SEED/SEED_MANIFEST.sha256") || { log "$name: fresh state failed"; return 1; }
   export XDG_CACHE_HOME=$st
+  QWSE_MEASURE_OUT=$(/usr/bin/python3 scripts/qwse_private.py newrun "$name") \
+    || { log "$name: private record directory not created; not run"; return 1; }
+  export QWSE_MEASURE_OUT                    # this suite's private run directory (t0a_measure, rr1_guard, wrapper)
+  printf '%s\n' "$INPUTS" | /usr/bin/python3 scripts/qwse_private.py write "$QWSE_MEASURE_OUT" "$name.inputs.sha256" \
+    || { log "$name: input hashes not recorded; not run"; return 1; }
   wait_no_foreign
   scripts/wait_idle.sh
   wait_no_foreign
@@ -89,6 +99,7 @@ suite() {       # suite NAME LOG_GLOB -- command...
   wait $gpid
   log "== $name end rc=$rc"
   if [ $rc = 75 ]; then log "$name: thermal guard stopped the suite or the run did not end cleanly (rc 75); runner ends"; exit 75; fi
+  if [ $rc = 74 ]; then log "$name: run records incomplete (rc 74): the suite is not correctly recorded; runner ends"; exit 74; fi
 }
 
 attempt() {     # attempt NAME LOG_GLOB -- command... : one run, and one re-run from a fresh state if contaminated
