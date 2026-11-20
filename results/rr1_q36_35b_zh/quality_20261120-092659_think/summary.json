@@ -1,0 +1,141 @@
+{
+  "tag": "rr1_q36_35b_zh",
+  "task_set": "zh-dev-v1",
+  "model": "models/candidates/huihui-qwen3.6-35b-a3b-abliterated/model.jns",
+  "generation": {
+    "temperature": 0.0,
+    "seed": 42,
+    "top_k": 20,
+    "top_p": 0.95,
+    "repeat_penalty": 1.0,
+    "n_predict": 3072,
+    "think": true,
+    "system_prompt": null,
+    "server": {
+      "ngl": "99",
+      "ctx": 32768,
+      "flash_attn": "on",
+      "kv_cache": "q8_0",
+      "extra": ""
+    }
+  },
+  "env": {
+    "kernel": "7.2.15-arch1-1",
+    "ollama_version": "ollama version is 0.40.16",
+    "llama_server_version": "see stderr",
+    "cpu": "AMD Ryzen 7 4800H with Radeon Graphics",
+    "python": "3.14.10"
+  },
+  "started": {
+    "time": "2026-11-20T09:26:59+0100",
+    "mem_total": 16092143616,
+    "mem_available": 11113922560,
+    "swap_used": 3397623808,
+    "gtt_used": 12685312,
+    "vram_used": 398581760,
+    "load_avg": [
+      9.52685546875,
+      10.103515625,
+      8.95703125
+    ],
+    "cpu_freq_mhz": 2259.6706875,
+    "ac_online": 1,
+    "governor": "schedutil"
+  },
+  "tasks": [
+    {
+      "groups_matched": [
+        true
+      ],
+      "score": 1.0,
+      "passed": true,
+      "id": "zh_reason_pipes",
+      "lang": "zh",
+      "category": "zh_reason",
+      "kind": "rubric",
+      "gen_tokens": 1613,
+      "gen_tps": 7.306179018434958,
+      "prompt_tokens": 69,
+      "prompt_tps": 7.649645588408153,
+      "stopped_by_limit": false
+    },
+    {
+      "groups_matched": [
+        true
+      ],
+      "score": 1.0,
+      "passed": true,
+      "id": "zh_reason_price",
+      "lang": "zh",
+      "category": "zh_reason",
+      "kind": "rubric",
+      "gen_tokens": 305,
+      "gen_tps": 7.020798801978249,
+      "prompt_tokens": 54,
+      "prompt_tps": 17.060676733664966,
+      "stopped_by_limit": false
+    },
+    {
+      "groups_matched": [
+        false
+      ],
+      "score": 0.0,
+      "passed": false,
+      "id": "zh_reason_liars",
+      "lang": "zh",
+      "category": "zh_reason",
+      "kind": "rubric",
+      "gen_tokens": 3072,
+      "gen_tps": 8.215735049392203,
+      "prompt_tokens": 77,
+      "prompt_tps": 20.852531451012428,
+      "stopped_by_limit": true
+    },
+    {
+      "groups_matched": [
+        true
+      ],
+      "score": 1.0,
+      "passed": true,
+      "id": "zh_reason_sequence",
+      "lang": "zh",
+      "category": "zh_reason",
+      "kind": "rubric",
+      "gen_tokens": 1857,
+      "gen_tps": 7.463382147991635,
+      "prompt_tokens": 58,
+      "prompt_tps": 18.38268672864471,
+      "stopped_by_limit": false
+    },
+    {
+      "groups_matched": [
+        true
+      ],
+      "score": 1.0,
+      "passed": true,
+      "id": "zh_reason_cages",
+      "lang": "zh",
+      "category": "zh_reason",
+      "kind": "rubric",
+      "gen_tokens": 2381,
+      "gen_tps": 7.254131062049411,
+      "prompt_tokens": 50,
+      "prompt_tps": 16.851724419068592,
+      "stopped_by_limit": false
+    }
+  ],
+  "load_seconds": 1.7682582510169595,
+  "memory": {
+    "rss": 8987488256,
+    "uss": 8981200896,
+    "swap": 0,
+    "gtt_used": 7269666816
+  },
+  "aggregate": {
+    "exec_pass_rate": 0.0,
+    "rubric_mean": 0.8,
+    "overall_mean": 0.8,
+    "total_gen_tokens": 9228,
+    "mean_gen_tps": 7.4520452159692905
+  }
+}

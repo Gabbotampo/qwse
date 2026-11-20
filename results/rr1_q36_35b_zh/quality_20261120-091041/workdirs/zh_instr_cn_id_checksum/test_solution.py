@@ -1,0 +1,10 @@
+from solution import is_valid_cn_id
+assert is_valid_cn_id('11010519491231002X')
+assert is_valid_cn_id('11010519491231002x')
+assert is_valid_cn_id('440524188001010014')
+assert not is_valid_cn_id('440524188001010015')
+assert not is_valid_cn_id('11010519491231002')
+assert not is_valid_cn_id('1101051949123100XX')
+assert not is_valid_cn_id(110105194912310021)
+assert not is_valid_cn_id('')
+print('OK')

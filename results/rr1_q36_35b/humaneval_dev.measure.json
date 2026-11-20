@@ -1,0 +1,120 @@
+{
+ "name": "humaneval_dev",
+ "command": [
+  "python",
+  "benchmarks/harness/bench_quality.py",
+  "--model",
+  "models/candidates/huihui-qwen3.6-35b-a3b-abliterated/model.jns",
+  "--tag",
+  "rr1_q36_35b_he_dev",
+  "--tasks",
+  "benchmarks/tasks/humaneval_dev.py",
+  "--n-predict",
+  "1024"
+ ],
+ "exit_code": 0,
+ "wall_s": 1794.9,
+ "waited_for_foreign_s": 0,
+ "start": "2026-11-20 06:58:27",
+ "samples": 2865,
+ "disk_free_gb_before": 79.5,
+ "disk_free_gb_after": 79.4,
+ "ram_used_gib": {
+  "peak": 13.44,
+  "mean": 13.01
+ },
+ "swap_used_gib": {
+  "peak": 3.12,
+  "mean": 3.1
+ },
+ "gtt_used_gib": {
+  "peak": 6.77,
+  "mean": 6.56
+ },
+ "rss_gib": {
+  "peak": 8.63,
+  "mean": 8.23
+ },
+ "swap_growth_gib": 0.12,
+ "schema_version": 2,
+ "process_memory": {
+  "method": "per process: /proc/<pid>/smaps_rollup (Rss, Pss, Swap, SwapPss), /proc/<pid>/status (VmRSS, VmSwap); group = target processes + descendants, tree = whole measured command; group/tree sums of Pss and SwapPss do not double count shared pages, the Rss sum may",
+  "target_names": [
+   "janas-server",
+   "llama-server",
+   "janas-bench"
+  ],
+  "interval_s": 2.0,
+  "samples": 822,
+  "monitor_seconds": 1794.9,
+  "fallbacks": [],
+  "single_gib": {
+   "rss": 8.634,
+   "pss": 8.629,
+   "swap_pss": 0.004,
+   "vm_swap": 0.004
+  },
+  "group_gib": {
+   "rss": 8.634,
+   "pss": 8.629,
+   "swap_pss": 0.004,
+   "vm_swap": 0.004,
+   "processes_max": 1,
+   "rss_sum_may_double_count_shared": true
+  },
+  "tree_gib": {
+   "rss": 8.667,
+   "pss": 8.656,
+   "swap_pss": 0.004,
+   "vm_swap": 0.004,
+   "processes_max": 2
+  },
+  "processes": [
+   {
+    "pid": 3489639,
+    "start_ticks": 67582994,
+    "comm": "python",
+    "target": false,
+    "exited_during_run": false,
+    "seen_seconds": 1794.3,
+    "peak_gib": {
+     "rss": 0.033,
+     "vm_swap": 0.0,
+     "pss": 0.027,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 3489663,
+    "start_ticks": 67583024,
+    "comm": "janas-server",
+    "target": true,
+    "exited_during_run": false,
+    "seen_seconds": 1792.2,
+    "peak_gib": {
+     "rss": 8.634,
+     "vm_swap": 0.004,
+     "pss": 8.629,
+     "swap_pss": 0.004
+    }
+   }
+  ],
+  "missing": []
+ },
+ "cgroup": {
+  "before": {
+   "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/qwse-rr1-humaneval_dev.scope",
+   "memory_peak": 9396224,
+   "memory_swap_peak": 0,
+   "memory_current": 8310784,
+   "memory_swap_current": 0
+  },
+  "after": {
+   "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/qwse-rr1-humaneval_dev.scope",
+   "memory_peak": 9316081664,
+   "memory_swap_peak": 4194304,
+   "memory_current": 39714816,
+   "memory_swap_current": 0
+  }
+ }
+}

@@ -1,0 +1,127 @@
+{
+ "name": "ctx32k_dev_v2",
+ "command": [
+  "scripts/rr1_ctx32k_v2.sh",
+  "models/candidates/huihui-qwen3.6-35b-a3b-abliterated/model.jns",
+  "rr1_q36_35b_ctx32k_v2"
+ ],
+ "exit_code": 0,
+ "wall_s": 2904.9,
+ "waited_for_foreign_s": 0,
+ "start": "2026-11-20 10:43:29",
+ "samples": 4742,
+ "disk_free_gb_before": 79.3,
+ "disk_free_gb_after": 79.3,
+ "ram_used_gib": {
+  "peak": 13.72,
+  "mean": 12.76
+ },
+ "swap_used_gib": {
+  "peak": 3.75,
+  "mean": 3.61
+ },
+ "gtt_used_gib": {
+  "peak": 6.33,
+  "mean": 6.2
+ },
+ "rss_gib": {
+  "peak": 9.37,
+  "mean": 8.4
+ },
+ "swap_growth_gib": 0.32,
+ "schema_version": 2,
+ "process_memory": {
+  "method": "per process: /proc/<pid>/smaps_rollup (Rss, Pss, Swap, SwapPss), /proc/<pid>/status (VmRSS, VmSwap); group = target processes + descendants, tree = whole measured command; group/tree sums of Pss and SwapPss do not double count shared pages, the Rss sum may",
+  "target_names": [
+   "janas-server",
+   "llama-server",
+   "janas-bench"
+  ],
+  "interval_s": 2.0,
+  "samples": 1349,
+  "monitor_seconds": 2904.9,
+  "fallbacks": [],
+  "single_gib": {
+   "rss": 9.361,
+   "pss": 9.356,
+   "swap_pss": 0.043,
+   "vm_swap": 0.043
+  },
+  "group_gib": {
+   "rss": 9.361,
+   "pss": 9.356,
+   "swap_pss": 0.043,
+   "vm_swap": 0.043,
+   "processes_max": 1,
+   "rss_sum_may_double_count_shared": true
+  },
+  "tree_gib": {
+   "rss": 9.383,
+   "pss": 9.369,
+   "swap_pss": 0.064,
+   "vm_swap": 0.064,
+   "processes_max": 3
+  },
+  "processes": [
+   {
+    "pid": 3606563,
+    "start_ticks": 68933222,
+    "comm": "bash",
+    "target": false,
+    "exited_during_run": false,
+    "seen_seconds": 2904.5,
+    "peak_gib": {
+     "rss": 0.004,
+     "vm_swap": 0.0,
+     "pss": 0.001,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 3606624,
+    "start_ticks": 68933411,
+    "comm": "python",
+    "target": false,
+    "exited_during_run": false,
+    "seen_seconds": 2902.4,
+    "peak_gib": {
+     "rss": 0.034,
+     "vm_swap": 0.02,
+     "pss": 0.027,
+     "swap_pss": 0.02
+    }
+   },
+   {
+    "pid": 3606640,
+    "start_ticks": 68933430,
+    "comm": "janas-server",
+    "target": true,
+    "exited_during_run": false,
+    "seen_seconds": 2900.4,
+    "peak_gib": {
+     "rss": 9.361,
+     "vm_swap": 0.043,
+     "pss": 9.356,
+     "swap_pss": 0.043
+    }
+   }
+  ],
+  "missing": []
+ },
+ "cgroup": {
+  "before": {
+   "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/qwse-rr1-ctx32k_dev_v2.scope",
+   "memory_peak": 9306112,
+   "memory_swap_peak": 0,
+   "memory_current": 8556544,
+   "memory_swap_current": 0
+  },
+  "after": {
+   "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/qwse-rr1-ctx32k_dev_v2.scope",
+   "memory_peak": 10099396608,
+   "memory_swap_peak": 176451584,
+   "memory_current": 23003136,
+   "memory_swap_current": 4358144
+  }
+ }
+}

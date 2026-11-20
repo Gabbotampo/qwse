@@ -1,0 +1,106 @@
+{
+  "tag": "rr1_q36_35b_ctx32k_v2",
+  "task_set": "ctx32k-dev-v2",
+  "model": "models/candidates/huihui-qwen3.6-35b-a3b-abliterated/model.jns",
+  "generation": {
+    "temperature": 0.0,
+    "seed": 42,
+    "top_k": 20,
+    "top_p": 0.95,
+    "repeat_penalty": 1.0,
+    "n_predict": 2048,
+    "think": false,
+    "system_prompt": null,
+    "server": {
+      "ngl": "99",
+      "ctx": 32768,
+      "flash_attn": "on",
+      "kv_cache": "q8_0",
+      "extra": ""
+    }
+  },
+  "env": {
+    "kernel": "7.2.15-arch1-1",
+    "ollama_version": "ollama version is 0.40.16",
+    "llama_server_version": "see stderr",
+    "cpu": "AMD Ryzen 7 4800H with Radeon Graphics",
+    "python": "3.14.10"
+  },
+  "started": {
+    "time": "2026-11-20T10:43:31+0100",
+    "mem_total": 16092143616,
+    "mem_available": 11233660928,
+    "swap_used": 3685621760,
+    "gtt_used": 48345088,
+    "vram_used": 400613376,
+    "load_avg": [
+      0.46826171875,
+      4.1552734375,
+      6.71533203125
+    ],
+    "cpu_freq_mhz": 2070.4139375,
+    "ac_online": 1,
+    "governor": "schedutil"
+  },
+  "tasks": [
+    {
+      "returncode": 0,
+      "passed": true,
+      "seconds": 0.06,
+      "score": 1.0,
+      "id": "ctx32k2_d10",
+      "lang": "python",
+      "category": "retrieval-edit",
+      "kind": "exec",
+      "gen_tokens": 117,
+      "gen_tps": 7.970918681414558,
+      "prompt_tokens": 29743,
+      "prompt_tps": 31.665689483408343,
+      "stopped_by_limit": false
+    },
+    {
+      "returncode": 0,
+      "passed": true,
+      "seconds": 0.04,
+      "score": 1.0,
+      "id": "ctx32k2_d50",
+      "lang": "python",
+      "category": "retrieval-edit",
+      "kind": "exec",
+      "gen_tokens": 116,
+      "gen_tps": 6.950682776830898,
+      "prompt_tokens": 29816,
+      "prompt_tps": 31.760358657303346,
+      "stopped_by_limit": false
+    },
+    {
+      "returncode": 0,
+      "passed": true,
+      "seconds": 0.03,
+      "score": 1.0,
+      "id": "ctx32k2_d90",
+      "lang": "python",
+      "category": "retrieval-edit",
+      "kind": "exec",
+      "gen_tokens": 116,
+      "gen_tps": 8.006320303387977,
+      "prompt_tokens": 29607,
+      "prompt_tps": 31.835091447630287,
+      "stopped_by_limit": false
+    }
+  ],
+  "load_seconds": 45.82057675905526,
+  "memory": {
+    "rss": 9322020864,
+    "uss": 9316376576,
+    "swap": 31797248,
+    "gtt_used": 6796660736
+  },
+  "aggregate": {
+    "exec_pass_rate": 1.0,
+    "rubric_mean": 0.0,
+    "overall_mean": 1.0,
+    "total_gen_tokens": 349,
+    "mean_gen_tps": 7.642640587211144
+  }
+}

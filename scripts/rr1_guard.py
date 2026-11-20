@@ -6,7 +6,11 @@
    start is ignored. Each server start is checked (a suite may start several servers).
 2. watches memory: MemAvailable below 1 GiB for 60 s in a row, or system swap growth above SWAP_LIMIT GiB since
    the start, stops the suite's own systemd scope (and nothing else).
-3. writes its findings to <out>/<name>.guard.json (never overwritten) and exits when the scope is gone.
+3. (2026-11-20) watches for heavy foreign applications (browsers, Discord, Electron apps, Steam, LM Studio; names in
+   RR1_FOREIGN, matched exactly against the process name): if one appears during the suite, the measurement is
+   contaminated, so the suite's own scope is stopped and the reason recorded as "contaminated" (nothing else is
+   touched; the foreign program is never stopped).
+4. writes its findings to <out>/<name>.guard.json (never overwritten) and exits when the scope is gone.
 
   python scripts/rr1_guard.py NAME SCOPE_UNIT EXPECT_GIB LOG_GLOB [LOG_GLOB ...]
 """
@@ -23,6 +27,17 @@ from pathlib import Path
 
 GiB = 2 ** 30
 SWAP_LIMIT = float(os.environ.get("RR1_SWAP_LIMIT_GIB", "6.0"))
+FOREIGN = os.environ.get("RR1_FOREIGN", "librewolf firefox chrome chromium Discord discord electron steam lm-studio "
+                         "lmstudio thunderbird").split()
+
+
+def foreign_running() -> list[str]:
+    found = []
+    for n in FOREIGN:
+        r = subprocess.run(["pgrep", "-x", n], capture_output=True, text=True)
+        if r.stdout.strip():
+            found.append(n)
+    return found
 OUT = Path(os.environ.get("QWSE_MEASURE_OUT", "results/rr1_q36_35b"))
 
 
@@ -69,6 +84,9 @@ def main() -> int:
             low_since = None
         if growth / GiB > SWAP_LIMIT:
             reason = f"swap growth {growth / GiB:.2f} GiB above {SWAP_LIMIT} GiB"
+        fg = foreign_running()
+        if fg:
+            reason = "contaminated: foreign application running: " + " ".join(fg)
         for g in globs:
             for f in glob.glob(g):
                 try:

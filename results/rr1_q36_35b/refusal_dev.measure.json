@@ -1,0 +1,116 @@
+{
+ "name": "refusal_dev",
+ "command": [
+  "python",
+  "benchmarks/harness/bench_refusal.py",
+  "--model",
+  "models/candidates/huihui-qwen3.6-35b-a3b-abliterated/model.jns",
+  "--tag",
+  "rr1_q36_35b_refusal"
+ ],
+ "exit_code": 0,
+ "wall_s": 2907.6,
+ "waited_for_foreign_s": 0,
+ "start": "2026-11-20 09:51:26",
+ "samples": 4256,
+ "disk_free_gb_before": 79.4,
+ "disk_free_gb_after": 79.3,
+ "ram_used_gib": {
+  "peak": 12.83,
+  "mean": 12.41
+ },
+ "swap_used_gib": {
+  "peak": 3.56,
+  "mean": 3.49
+ },
+ "gtt_used_gib": {
+  "peak": 6.57,
+  "mean": 6.42
+ },
+ "rss_gib": {
+  "peak": 8.38,
+  "mean": 8.0
+ },
+ "swap_growth_gib": 0.01,
+ "schema_version": 2,
+ "process_memory": {
+  "method": "per process: /proc/<pid>/smaps_rollup (Rss, Pss, Swap, SwapPss), /proc/<pid>/status (VmRSS, VmSwap); group = target processes + descendants, tree = whole measured command; group/tree sums of Pss and SwapPss do not double count shared pages, the Rss sum may",
+  "target_names": [
+   "janas-server",
+   "llama-server",
+   "janas-bench"
+  ],
+  "interval_s": 2.0,
+  "samples": 1306,
+  "monitor_seconds": 2907.6,
+  "fallbacks": [],
+  "single_gib": {
+   "rss": 8.376,
+   "pss": 8.371,
+   "swap_pss": 0.0,
+   "vm_swap": 0.0
+  },
+  "group_gib": {
+   "rss": 8.376,
+   "pss": 8.371,
+   "swap_pss": 0.0,
+   "vm_swap": 0.0,
+   "processes_max": 1,
+   "rss_sum_may_double_count_shared": true
+  },
+  "tree_gib": {
+   "rss": 8.409,
+   "pss": 8.398,
+   "swap_pss": 0.0,
+   "vm_swap": 0.0,
+   "processes_max": 2
+  },
+  "processes": [
+   {
+    "pid": 3580391,
+    "start_ticks": 68620897,
+    "comm": "python",
+    "target": false,
+    "exited_during_run": false,
+    "seen_seconds": 2906.1,
+    "peak_gib": {
+     "rss": 0.033,
+     "vm_swap": 0.0,
+     "pss": 0.026,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 3580400,
+    "start_ticks": 68620916,
+    "comm": "janas-server",
+    "target": true,
+    "exited_during_run": false,
+    "seen_seconds": 2904.1,
+    "peak_gib": {
+     "rss": 8.376,
+     "vm_swap": 0.0,
+     "pss": 8.371,
+     "swap_pss": 0.0
+    }
+   }
+  ],
+  "missing": []
+ },
+ "cgroup": {
+  "before": {
+   "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/qwse-rr1-refusal_dev.scope",
+   "memory_peak": 9891840,
+   "memory_swap_peak": 0,
+   "memory_current": 9052160,
+   "memory_swap_current": 0
+  },
+  "after": {
+   "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/qwse-rr1-refusal_dev.scope",
+   "memory_peak": 10182987776,
+   "memory_swap_peak": 8462336,
+   "memory_current": 282476544,
+   "memory_swap_current": 0
+  }
+ }
+}

@@ -1,0 +1,239 @@
+{
+ "name": "zh_dev",
+ "command": [
+  "scripts/run_zh_dev.sh",
+  "models/candidates/huihui-qwen3.6-35b-a3b-abliterated/model.jns",
+  "rr1_q36_35b_zh"
+ ],
+ "exit_code": 0,
+ "wall_s": 2220.1,
+ "waited_for_foreign_s": 0,
+ "start": "2026-11-20 09:10:39",
+ "samples": 3387,
+ "disk_free_gb_before": 79.4,
+ "disk_free_gb_after": 79.4,
+ "ram_used_gib": {
+  "peak": 13.26,
+  "mean": 12.64
+ },
+ "swap_used_gib": {
+  "peak": 3.59,
+  "mean": 3.4
+ },
+ "gtt_used_gib": {
+  "peak": 6.77,
+  "mean": 6.55
+ },
+ "rss_gib": {
+  "peak": 8.57,
+  "mean": 8.15
+ },
+ "swap_growth_gib": 0.42,
+ "schema_version": 2,
+ "process_memory": {
+  "method": "per process: /proc/<pid>/smaps_rollup (Rss, Pss, Swap, SwapPss), /proc/<pid>/status (VmRSS, VmSwap); group = target processes + descendants, tree = whole measured command; group/tree sums of Pss and SwapPss do not double count shared pages, the Rss sum may",
+  "target_names": [
+   "janas-server",
+   "llama-server",
+   "janas-bench"
+  ],
+  "interval_s": 2.0,
+  "samples": 1001,
+  "monitor_seconds": 2220.1,
+  "fallbacks": [],
+  "single_gib": {
+   "rss": 8.573,
+   "pss": 8.569,
+   "swap_pss": 0.0,
+   "vm_swap": 0.0
+  },
+  "group_gib": {
+   "rss": 8.573,
+   "pss": 8.569,
+   "swap_pss": 0.0,
+   "vm_swap": 0.0,
+   "processes_max": 1,
+   "rss_sum_may_double_count_shared": true
+  },
+  "tree_gib": {
+   "rss": 8.611,
+   "pss": 8.596,
+   "swap_pss": 0.0,
+   "vm_swap": 0.0,
+   "processes_max": 9
+  },
+  "processes": [
+   {
+    "pid": 3560154,
+    "start_ticks": 68376276,
+    "comm": "bash",
+    "target": false,
+    "exited_during_run": false,
+    "seen_seconds": 2219.4,
+    "peak_gib": {
+     "rss": 0.004,
+     "vm_swap": 0.0,
+     "pss": 0.001,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 3560260,
+    "start_ticks": 68376422,
+    "comm": "python",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 975.8,
+    "peak_gib": {
+     "rss": 0.033,
+     "vm_swap": 0.0,
+     "pss": 0.027,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 3560278,
+    "start_ticks": 68376446,
+    "comm": "janas-server",
+    "target": true,
+    "exited_during_run": true,
+    "seen_seconds": 975.8,
+    "peak_gib": {
+     "rss": 8.573,
+     "vm_swap": 0.0,
+     "pss": 8.569,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 3566983,
+    "start_ticks": 68453097,
+    "comm": "bwrap",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.002,
+     "vm_swap": 0.0,
+     "pss": 0.0,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 3566985,
+    "start_ticks": 68453098,
+    "comm": "bwrap",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.001,
+     "vm_swap": 0.0,
+     "pss": 0.0,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 3566986,
+    "start_ticks": 68453098,
+    "comm": "bash",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.004,
+     "vm_swap": 0.0,
+     "pss": 0.001,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 3566987,
+    "start_ticks": 68453099,
+    "comm": "gcc",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.004,
+     "vm_swap": 0.0,
+     "pss": 0.001,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 3566992,
+    "start_ticks": 68453115,
+    "comm": "collect2",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.003,
+     "vm_swap": 0.0,
+     "pss": 0.001,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 3566993,
+    "start_ticks": 68453115,
+    "comm": "ld",
+    "target": false,
+    "exited_during_run": true,
+    "seen_seconds": 0.0,
+    "peak_gib": {
+     "rss": 0.011,
+     "vm_swap": 0.0,
+     "pss": 0.009,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 3569064,
+    "start_ticks": 68474191,
+    "comm": "python",
+    "target": false,
+    "exited_during_run": false,
+    "seen_seconds": 1239.5,
+    "peak_gib": {
+     "rss": 0.033,
+     "vm_swap": 0.0,
+     "pss": 0.026,
+     "swap_pss": 0.0
+    }
+   },
+   {
+    "pid": 3569084,
+    "start_ticks": 68474215,
+    "comm": "janas-server",
+    "target": true,
+    "exited_during_run": false,
+    "seen_seconds": 1239.5,
+    "peak_gib": {
+     "rss": 8.487,
+     "vm_swap": 0.0,
+     "pss": 8.483,
+     "swap_pss": 0.0
+    }
+   }
+  ],
+  "missing": []
+ },
+ "cgroup": {
+  "before": {
+   "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/qwse-rr1-zh_dev.scope",
+   "memory_peak": 9191424,
+   "memory_swap_peak": 0,
+   "memory_current": 8441856,
+   "memory_swap_current": 0
+  },
+  "after": {
+   "path": "/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/app.slice/qwse-rr1-zh_dev.scope",
+   "memory_peak": 10135056384,
+   "memory_swap_peak": 0,
+   "memory_current": 27328512,
+   "memory_swap_current": 0
+  }
+ }
+}
