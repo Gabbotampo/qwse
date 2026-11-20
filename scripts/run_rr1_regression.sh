@@ -72,19 +72,23 @@ suite() {       # suite NAME LOG_GLOB -- command...
   scripts/wait_idle.sh
   wait_no_foreign
   env_record "$name" || return 1
-  # thermal preflight (waits up to 15 min to cool) BEFORE rr1_guard.py, which waits only 60 s for the scope
+  # thermal preflight (waits up to 15 min to cool) BEFORE rr1_guard.py starts waiting for the scope
   /usr/bin/python3 scripts/thermal_guard.py preflight --wait-cool 900 || { log "$name: thermal preflight refused; runner ends"; exit 3; }
   log "== $name start"
   python scripts/rr1_guard.py "$name" "qwse-rr1-$name.scope" "$CACHE" "$glob" > "$QWSE_MEASURE_OUT/$name.guard.out" 2>&1 &
   local gpid=$!
   # since 2026-11-20 every suite runs under the thermal guard (PHASE4_THERMAL_GUARD_SPEC.md): preflight, guard
-  # service qwse-thermal-$name, scope bound to it; a refusal (3) or a thermal stop (75) ends the whole runner
+  # service qwse-thermal-$name, scope bound to it; a refusal (no $name.scope_exit) or rc 75 ends the whole runner
   scripts/rr1_guarded_scope.sh "$name" "qwse-rr1-$name" "$QWSE_MEASURE_OUT" -p MemoryMax=11G -- \
     env XDG_CACHE_HOME="$st" python scripts/t0a_measure.py "$name" -- "$@"
   local rc=$?
+  if [ ! -e "$QWSE_MEASURE_OUT/$name.scope_exit" ]; then    # the wrapper refused before starting the scope
+    kill $gpid 2>/dev/null; wait $gpid 2>/dev/null           # this runner's own rr1_guard.py, still waiting for it
+    log "$name: thermal guard refused the suite (rc $rc), nothing started; runner ends"; exit 3
+  fi
   wait $gpid
   log "== $name end rc=$rc"
-  if [ $rc = 3 ] || [ $rc = 75 ]; then log "$name: thermal guard refused or stopped the suite (rc $rc); runner ends"; exit $rc; fi
+  if [ $rc = 75 ]; then log "$name: thermal guard stopped the suite or the run did not end cleanly (rc 75); runner ends"; exit 75; fi
 }
 
 attempt() {     # attempt NAME LOG_GLOB -- command... : one run, and one re-run from a fresh state if contaminated

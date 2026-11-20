@@ -386,7 +386,9 @@ class Integration(unittest.TestCase):
         time.sleep(0.5)
         for pid in pids:
             self.assertFalse(Path(f"/proc/{pid}").exists() and tg.pid_in_cgroup(pid, s["scope"]["control_group"]))
-        self.assertIn(self.state()["status"], ("watching",))   # killed: no final record, protection never claimed ended
+        # killed: the guard wrote no final record; the wrapper closes it so it never keeps claiming protection
+        self.assertEqual(self.state()["status"], "guard ended without a final record")
+        self.assertFalse(self.state()["protection_active"])
 
     def test_no_guard_no_scope(self):
         r = subprocess.run(["systemd-run", "--user", "--scope", f"--unit={self.unit}",
