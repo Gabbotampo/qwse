@@ -8,8 +8,10 @@
 # 3. runs the command in the scope UNIT.scope with Description "qwse run RUN_ID" and BindsTo=/After= on the guard
 #    service: if the guard service ends for any reason, systemd stops the scope; without the guard the scope does
 #    not start;
-# 4. waits for the guard to finish and reports its record OUT_DIR/RUN_ID.thermal.json.
-# Exit: the command's exit code if the guard did not intervene; 75 if the guard stopped the session; 3 if refused.
+# 4. waits for the guard to finish, verifies that scope, guard and cgroup are gone, and writes
+#    OUT_DIR/RUN_ID.wrapper.json next to the guard's OUT_DIR/RUN_ID.thermal.json.
+# Exit: the command's exit code if the guard ended normally and nothing is left; 75 if the guard intervened, did not
+# end normally (with a zero command code), or anything outlived the run; 3 if refused before the scope started.
 # Test mode (QWSE_THERMAL_TEST_SENSOR=file) is only accepted for qwse-tgtest-* units.
 set -uo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -63,13 +65,59 @@ say "guard $gunit armed for $unit (run $run_id)"
 systemd-run --user --scope --unit="$unit" --description="qwse run $run_id" \
   -p BindsTo="$gunit.service" -p After="$gunit.service" "${props[@]}" -q "$@"
 rc=$?
+echo "$rc" > "$out/$run_id.scope_exit"     # tells the guard the scope has ended (even if it was too brief to attach)
 for _ in $(seq 1 180); do systemctl --user is-active --quiet "$gunit.service" || break; sleep 0.5; done
 if systemctl --user is-active --quiet "$gunit.service"; then
-  say "guard still active after the scope ended; stopping the guard service"
+  say "guard still active after the command ended (processes left in the scope?); stopping the guard service"
   systemctl --user stop "$gunit.service"
 fi
-status=$($PY -c 'import json,sys; s=json.load(open(sys.argv[1])); print(s["status"], "| exit", s["exit_code"], "| max", s["max_c"])' \
-  "$out/$run_id.thermal.json" 2>/dev/null || echo "no guard record")
-say "$unit rc=$rc; guard: $status"
-if grep -q '"intervention": {' "$out/$run_id.thermal.json" 2>/dev/null; then exit 75; fi
-case $status in "scope ended | exit 0"*) exit $rc ;; *) exit $(( rc != 0 ? rc : 75 )) ;; esac
+# verification after the run, recorded in OUT_DIR/RUN_ID.wrapper.json; a guard that ended without its final record
+# (killed) has its record closed here, so it never keeps claiming active protection
+$PY - "$out" "$run_id" "$unit.scope" "$gunit.service" "$rc" <<'PYEOF'
+import json, os, subprocess, sys, time
+from pathlib import Path
+out, run_id, unit, gunit, rc = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], int(sys.argv[5])
+act = lambda u: subprocess.run(["systemctl", "--user", "is-active", "--quiet", u]).returncode == 0
+tp = Path(out) / f"{run_id}.thermal.json"
+try:
+    s = json.loads(tp.read_text())
+except (OSError, ValueError):
+    s = None
+final = bool(s) and s.get("exit_code") is not None
+if s is not None and not final:
+    s.update(status="guard ended without a final record", protection_active=False,
+             closed_by_wrapper=time.strftime("%Y-%m-%d %H:%M:%S"))
+    tmp = tp.with_suffix(".tmp"); tmp.write_text(json.dumps(s, indent=1) + "\n"); os.replace(tmp, tp)
+if act(unit):                       # our own scope must not outlive its guard; BindsTo= normally did this already
+    subprocess.run(["systemctl", "--user", "stop", unit])
+cg = ((s or {}).get("scope") or {}).get("control_group")
+if not cg:
+    cg_state = "not attached"
+else:
+    base = Path("/sys/fs/cgroup") / cg.lstrip("/")
+    try:
+        cg_state = "absent" if not base.exists() else ("empty" if not (base / "cgroup.procs").read_text().split() else "nonempty")
+    except OSError:
+        cg_state = "unknown"
+scope_after, guard_after = act(unit), act(gunit)
+status, code = (s or {}).get("status"), (s or {}).get("exit_code")
+if s is None:
+    wexit = rc if rc else 75
+elif s.get("intervention"):
+    wexit = 75
+elif final and code == 0 and status in ("scope ended", "scope ended before the guard attached"):
+    wexit = rc
+else:
+    wexit = rc if rc else 75
+if scope_after or guard_after or cg_state in ("nonempty", "unknown"):
+    wexit = 75
+rec = {"run_id": run_id, "unit": unit, "guard_unit": gunit, "command_rc": rc, "guard_status": status,
+       "guard_exit_code": code, "guard_final": final, "intervention": (s or {}).get("intervention"),
+       "stop_outcome": ((s or {}).get("stop") or {}).get("outcome"), "scope_active_after": scope_after,
+       "guard_active_after": guard_after, "cgroup_after": cg_state, "wrapper_exit": wexit,
+       "ended": time.strftime("%Y-%m-%d %H:%M:%S")}
+(Path(out) / f"{run_id}.wrapper.json").write_text(json.dumps(rec, indent=1) + "\n")
+print(f"[{rec['ended']}] thermal: {unit} rc={rc}; guard: {status} | exit {code} | max {(s or {}).get('max_c')}"
+      f" | scope after: {'active' if scope_after else 'inactive'}, cgroup {cg_state} | wrapper exit {wexit}")
+sys.exit(wexit)
+PYEOF

@@ -66,8 +66,12 @@ def main() -> int:
            "max_swap_growth_gib": 0.0}
     checked: dict[str, int] = {}
     low_since = None
-    for _ in range(60):                      # the scope may take a moment to appear
+    # the scope may take a while to appear: since 2026-11-20 it starts only after the thermal wrapper's preflight,
+    # which may wait up to 900 s for the CPU to cool, and after its guard is armed (up to 30 s)
+    for _ in range(960):
         if active(unit):
+            break
+        if (OUT / f"{name}.scope_exit").exists():      # the thermal wrapper's scope already ended (or never started)
             break
         time.sleep(1)
     while active(unit):

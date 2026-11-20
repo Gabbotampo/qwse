@@ -191,16 +191,24 @@ def own_cgroup() -> str:
     return ""
 
 
-def cgroup_pids(cg: str) -> list[int]:
-    """All PIDs in cgroup cg and its children ([] if it no longer exists)."""
+def cgroup_pids(cg: str) -> list[int] | None:
+    """All PIDs in cgroup cg and its children: [] if it no longer exists or is empty, None if it cannot be read
+    (unknown is never reported as empty)."""
     out, base = [], CGROOT / cg.lstrip("/")
-    if not cg or not base.is_dir():
+    if not cg:
+        return None
+    if not base.exists():
         return out
-    for f in base.rglob("cgroup.procs"):
-        try:
+    try:
+        files = list(base.rglob("cgroup.procs"))
+        if not files:
+            return None
+        for f in files:
             out += [int(x) for x in f.read_text().split()]
-        except OSError:
-            pass
+    except FileNotFoundError:
+        return [] if not base.exists() else None     # removed while being read
+    except (OSError, ValueError):
+        return None
     return sorted(set(out))
 
 
@@ -220,6 +228,16 @@ def pid_start(pid: int) -> int | None:
         return int(Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[19])
     except (OSError, IndexError, ValueError):
         return None
+
+
+def pid_alive_state(pid: int, start0: int | None) -> bool | None:
+    """True: the same process (PID and start time) still runs; False: gone or the PID was reused; None: unknown."""
+    if not Path(f"/proc/{pid}").exists():
+        return False
+    s = pid_start(pid)
+    if s is None or start0 is None:
+        return None if Path(f"/proc/{pid}").exists() else False
+    return s == start0
 
 
 def ownership_problem(p: dict, unit: str, run_id: str, guard_unit: str, uid: int, mine: str) -> str | None:
@@ -254,6 +272,7 @@ class Guard:
         out.mkdir(parents=True, exist_ok=True)
         self.state_path = out / f"{a.run_id}.thermal.json"
         self.events_path = out / f"{a.run_id}.thermal.events.jsonl"
+        self.exit_marker = out / f"{a.run_id}.scope_exit"          # written by the wrapper when its scope has ended
         self.signalled = None
         mine = own_cgroup()
         self.guard_unit = Path(mine).name
@@ -263,7 +282,7 @@ class Guard:
                   "thresholds_c": {"warn": WARN_C, "stop_persistent": PERSIST_C, "persist_s": PERSIST_S,
                                    "stop_immediate": IMMEDIATE_C},
                   "interval_s": self.interval, "stale_s": self.stale_s, "stop_timeout_s": self.stop_timeout,
-                  "sensor": None, "scope": None, "samples": 0, "warn_samples": 0, "max_c": None, "max_at": None,
+                  "sensor": None, "scope": None, "attached": False, "samples": 0, "warn_samples": 0, "max_c": None, "max_at": None,
                   "first_warn_at": None, "intervention": None, "stop": None, "ended": None, "exit_code": None}
 
     # records: events are appended (and fsynced) at once; the state file is replaced atomically
@@ -336,10 +355,13 @@ class Guard:
                 p = None
             if p and p.get("ActiveState") == "active":
                 break
+            if self.exit_marker.exists():   # the wrapper's scope already ended: it ran too briefly to be attached
+                return self.finish("scope ended before the guard attached", EXIT_OK, attached=False,
+                                   command_rc=self.exit_marker.read_text().strip())
             if time.monotonic() - t0 > self.appear_timeout:
                 return self.finish("scope not found", EXIT_SCOPE,
                                    reason=f"{self.a.unit} did not become active within {self.appear_timeout:.0f} s")
-            time.sleep(min(self.interval, 1.0))
+            time.sleep(0.25)
 
         problem = ownership_problem(p, self.a.unit, self.a.run_id, self.guard_unit, os.getuid(), self.s["guard_cgroup"])
         if problem:   # never act on a scope that is not ours
@@ -347,7 +369,7 @@ class Guard:
         cg, inv = p["ControlGroup"], p["InvocationID"]
         pids = cgroup_pids(cg)
         self.s["scope"] = {"control_group": cg, "invocation_id": inv, "attached": now(), "pids_at_attach": pids}
-        self.s.update(status="watching", protection_active=True)
+        self.s.update(status="watching", protection_active=True, attached=True)
         self.save()
         self.event("watching", control_group=cg, invocation_id=inv, pids=pids)
 
@@ -396,48 +418,88 @@ class Guard:
             time.sleep(max(0.0, self.interval - (time.monotonic() - t)))
 
     def stop(self, cg: str, inv: str, reason: str, code: int, celsius: float | None) -> int:
-        """Orderly stop of OUR scope only; SIGKILL to that unit only after the timeout and a cgroup check."""
+        """Orderly stop of OUR scope only; SIGKILL to that unit only after the timeout and a cgroup check.
+
+        stop.outcome: orderly_completed | forced_completed (termination verified after OUR accepted request) |
+        terminated_request_failed (processes gone, but our request was not accepted) | scope_still_active |
+        communication_error (request not delivered, processes still there) | requested_unverified (final state
+        unknown). Only the first two count as a completed stop ("stopped: ..."). Unknown is never reported as done."""
         self.s["intervention"] = {"at": now(), "reason": reason, "celsius": celsius,
                                   "sensor": self.s["sensor"].get("path") if self.s["sensor"] else None}
         self.s["status"] = "stopping"
         self.save()
         self.event("intervention", reason=reason, celsius=celsius)
-        before = {pid: pid_start(pid) for pid in cgroup_pids(cg)}
-        st = {"requested_at": now(), "orderly": False, "forced": False, "error": None, "remaining_pids": None}
+        listed = cgroup_pids(cg)
+        before = {pid: pid_start(pid) for pid in (listed or [])}
+        st = {"requested_at": now(), "stop_request_ok": False, "kill_request_ok": None, "orderly": False,
+              "forced": False, "error": None, "comm_error": False, "remaining_pids": None, "all_terminated": None,
+              "outcome": None, "pids_before_unknown": listed is None}
+        errors = []
         try:
             r = self.sd.run("stop", "--no-block", self.a.unit)
-            if r.returncode != 0:
-                st["error"] = f"stop rc {r.returncode}: {r.stderr.strip()[:200]}"
-        except SystemdError as e:
-            st["error"] = str(e)
-        if self.wait_gone(cg, self.stop_timeout):
-            st["orderly"] = True
-        elif self.unreachable:
-            st["error"] = (st["error"] or "") + "; systemd unreachable while waiting: the guard exits so that systemd" \
-                " stops the scope through BindsTo= if it can"
-        else:
-            alien = [pid for pid in cgroup_pids(cg) if not pid_in_cgroup(pid, cg)]
-            if alien:
-                st["error"] = f"processes outside the scope seen in its cgroup listing: {alien}; not forced"
+            if r.returncode == 0:
+                st["stop_request_ok"] = True
             else:
-                self.event("force", unit=self.a.unit, pids=cgroup_pids(cg))
+                errors.append(f"stop rc {r.returncode}: {r.stderr.strip()[:200]}")
+        except SystemdError as e:
+            errors.append(str(e))
+            st["comm_error"] = True
+        gone = self.wait_gone(cg, self.stop_timeout)
+        if gone and st["stop_request_ok"]:
+            st["orderly"] = True
+        elif not gone and self.unreachable:
+            st["comm_error"] = True
+            errors.append("systemd unreachable while waiting: the guard exits so that systemd stops the scope "
+                          "through BindsTo= if it can")
+        elif not gone:
+            now_pids = cgroup_pids(cg)
+            alien = [pid for pid in (now_pids or []) if not pid_in_cgroup(pid, cg)]
+            if now_pids is None:
+                errors.append("the scope's cgroup listing cannot be read: membership not verifiable; not forced")
+            elif alien:
+                errors.append(f"processes outside the scope seen in its cgroup listing: {alien}; not forced")
+            else:
+                self.event("force", unit=self.a.unit, pids=now_pids)
                 try:
                     r = self.sd.run("kill", "--signal=SIGKILL", self.a.unit)
-                    if r.returncode == 0:
-                        st["forced"] = True
-                    else:
-                        st["error"] = f"kill rc {r.returncode}: {r.stderr.strip()[:200]}"
+                    st["kill_request_ok"] = r.returncode == 0
+                    if r.returncode != 0:
+                        errors.append(f"kill rc {r.returncode}: {r.stderr.strip()[:200]}")
                 except SystemdError as e:
-                    st["error"] = str(e)
-                if st["forced"]:
-                    self.wait_gone(cg, KILL_WAIT_S)
-        alive = [pid for pid, s0 in before.items() if s0 is not None and pid_start(pid) == s0]
-        st["remaining_pids"] = sorted(set(alive) | set(cgroup_pids(cg)))
+                    st["kill_request_ok"] = False
+                    st["comm_error"] = True
+                    errors.append(str(e))
+                if st["kill_request_ok"]:
+                    gone = self.wait_gone(cg, KILL_WAIT_S)
+                    st["forced"] = gone
+        # final state, from the kernel's view (cgroup listing, /proc), never assumed
+        remaining = cgroup_pids(cg)
+        alive = {pid: pid_alive_state(pid, s0) for pid, s0 in before.items()}
+        unknown = remaining is None or listed is None or any(v is None for v in alive.values())
+        left = sorted(set(remaining or []) | {pid for pid, v in alive.items() if v})
+        st["remaining_pids"] = None if remaining is None else left
+        if left:
+            st["all_terminated"] = False
+        elif not unknown:
+            st["all_terminated"] = True
+        if st["all_terminated"] is True:
+            st["outcome"] = ("forced_completed" if st["forced"] else
+                             "orderly_completed" if st["orderly"] else
+                             "forced_completed" if st["kill_request_ok"] else
+                             "orderly_completed" if st["stop_request_ok"] else "terminated_request_failed")
+        elif st["all_terminated"] is False:
+            st["outcome"] = "communication_error" if st["comm_error"] else "scope_still_active"
+        else:
+            st["outcome"] = "requested_unverified"
+        st["error"] = "; ".join(errors) or None
         st["completed_at"] = now()
-        st["all_terminated"] = not st["remaining_pids"]
         self.s["stop"] = st
-        status = "stopped" if st["all_terminated"] else "stop incomplete"
-        return self.finish(f"{status}: {reason}", code)
+        label = {"orderly_completed": "stopped", "forced_completed": "stopped",
+                 "terminated_request_failed": "terminated, stop request not accepted",
+                 "scope_still_active": "stop failed, scope still active",
+                 "communication_error": "stop failed, systemd communication error",
+                 "requested_unverified": "stop requested, final state unknown"}[st["outcome"]]
+        return self.finish(f"{label}: {reason}", code)
 
     def wait_gone(self, cg: str, timeout: float) -> bool:
         """True once the scope is inactive and its cgroup empty; False on timeout or if systemd stays unreachable."""
@@ -452,7 +514,7 @@ class Guard:
                 if fails >= SYSTEMD_FAILS_MAX:
                     self.unreachable = True
                     return False
-            if state in ("inactive", "failed") and not cgroup_pids(cg):
+            if state in ("inactive", "failed") and cgroup_pids(cg) == []:
                 return True
             time.sleep(0.5)
         return False
