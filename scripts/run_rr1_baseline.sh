@@ -8,6 +8,9 @@
 # Order: agent-dev-24-v1 seed 1, seed 2; code-hard-v1; janas-bench 32k; reason-dev-v1 (runner v2).
 # New outputs only (results/rr1_*), nothing overwritten. No variant, no held-out, no change to any benchmark.
 set -uo pipefail
+# 2026-11-20: historical one-shot runner (already executed). Heavy rr1 sessions must now start through
+# scripts/rr1_guarded_scope.sh (thermal guard, PHASE4_THERMAL_GUARD_SPEC.md); this runner does not, so it refuses.
+echo "$(basename "$0"): historical runner without the thermal guard; use scripts/rr1_guarded_scope.sh. Not run." >&2; exit 2
 cd "$(dirname "$0")/.."
 source scripts/env.sh
 ROOT=$PWD

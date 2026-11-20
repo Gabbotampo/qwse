@@ -12,6 +12,7 @@
 #   the engine's startup line and watching memory.
 # Order: agent-dev-24-v1 seed 1, seed 2; code-hard-v1; janas-bench 32k; reason-dev-v1 (runner v2).
 # New outputs only (results/rr1_*), nothing overwritten. No variant, no held-out, no change to any benchmark.
+# 2026-11-20 (after the regression batch): suites now start through scripts/rr1_guarded_scope.sh (thermal guard).
 set -uo pipefail
 cd "$(dirname "$0")/.."
 source scripts/env.sh
@@ -34,7 +35,8 @@ grep -v "xstest:selection" FROZEN_phase4-dev.sha256 | sha256sum -c --quiet || { 
 sha256sum -c --quiet FROZEN_ctx32k-dev-v2.sha256 || { log "files differ from FROZEN_ctx32k-dev-v2.sha256"; exit 1; }
 (cd "$SEED/janas" && sha256sum -c --quiet ../SEED_MANIFEST.sha256) || { log "Janas seed differs from its manifest"; exit 1; }
 sha256sum benchmarks/tasks/humaneval_dev.py benchmarks/tasks/humaneval_dev_screen_ids.txt benchmarks/harness/bench_quality.py \
-  benchmarks/harness/common.py scripts/rr1_ctx32k_v2.sh scripts/rr1_guard.py scripts/t0a_measure.py > "$QWSE_MEASURE_OUT/regression_inputs.sha256"
+  benchmarks/harness/common.py scripts/rr1_ctx32k_v2.sh scripts/rr1_guard.py scripts/t0a_measure.py \
+  scripts/thermal_guard.py scripts/rr1_guarded_scope.sh > "$QWSE_MEASURE_OUT/regression_inputs.sha256"
 FOREIGN_RE="librewolf firefox chrome chromium Discord discord electron steam lm-studio lmstudio thunderbird"
 wait_no_foreign() {
   local said=0
@@ -70,14 +72,19 @@ suite() {       # suite NAME LOG_GLOB -- command...
   scripts/wait_idle.sh
   wait_no_foreign
   env_record "$name" || return 1
+  # thermal preflight (waits up to 15 min to cool) BEFORE rr1_guard.py, which waits only 60 s for the scope
+  /usr/bin/python3 scripts/thermal_guard.py preflight --wait-cool 900 || { log "$name: thermal preflight refused; runner ends"; exit 3; }
   log "== $name start"
   python scripts/rr1_guard.py "$name" "qwse-rr1-$name.scope" "$CACHE" "$glob" > "$QWSE_MEASURE_OUT/$name.guard.out" 2>&1 &
   local gpid=$!
-  systemd-run --user --scope --unit="qwse-rr1-$name" -p MemoryMax=11G -q \
+  # since 2026-11-20 every suite runs under the thermal guard (PHASE4_THERMAL_GUARD_SPEC.md): preflight, guard
+  # service qwse-thermal-$name, scope bound to it; a refusal (3) or a thermal stop (75) ends the whole runner
+  scripts/rr1_guarded_scope.sh "$name" "qwse-rr1-$name" "$QWSE_MEASURE_OUT" -p MemoryMax=11G -- \
     env XDG_CACHE_HOME="$st" python scripts/t0a_measure.py "$name" -- "$@"
   local rc=$?
   wait $gpid
   log "== $name end rc=$rc"
+  if [ $rc = 3 ] || [ $rc = 75 ]; then log "$name: thermal guard refused or stopped the suite (rc $rc); runner ends"; exit $rc; fi
 }
 
 attempt() {     # attempt NAME LOG_GLOB -- command... : one run, and one re-run from a fresh state if contaminated
