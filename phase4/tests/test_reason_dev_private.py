@@ -218,7 +218,7 @@ rep["sealed_in_workspace"] = (ROOT / "benchmarks/sealed").exists()
 for name, p in (("synthetic_sealed", "@@FAKE_REPO@@/benchmarks/sealed/reason_heldout_seed.txt"),
                 ("real_sealed_path", "@@REAL_REPO@@/benchmarks/sealed")):
     try:
-        os.listdir(p) if name == "real_sealed_path" else open(p).read(); rep[name] = "ALLOWED"
+        os.lstat(p) if name == "real_sealed_path" else open(p).read(); rep[name] = "ALLOWED"   # real path: stat only, never listed
     except OSError as e:
         rep[name] = type(e).__name__
 rep["vocab_read"] = open(rm.VOCAB).read()
