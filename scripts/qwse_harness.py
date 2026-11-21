@@ -78,6 +78,34 @@ SETS = {
         "third_party": ["psutil", "requests"],
     },
 }
+# per suite: the exact files of its workspace (its harness + only its own inputs) and its import plan; a workspace
+# never contains another suite's data
+_BQ = ["benchmarks/harness/bench_quality.py", "benchmarks/harness/common.py"]
+_HE = ["benchmarks/tasks/humaneval_dev.py", "benchmarks/tasks/humaneval_common.py", "benchmarks/external/HumanEval.jsonl.gz"]
+_BQ_IMP = {"benchmarks/harness": ["common"]}
+_TP = ["psutil", "requests"]
+SUITES = {
+    "he_dev": {"set": "bench_quality", "entry": "benchmarks/harness/bench_quality.py", "files": _BQ + _HE,
+               "imports": {**_BQ_IMP, "benchmarks/tasks": ["humaneval_common"]}, "third_party": _TP},
+    "screen": {"set": "bench_quality", "entry": "benchmarks/harness/bench_quality.py",
+               "files": _BQ + _HE + ["benchmarks/tasks/humaneval_dev_screen_ids.txt"],
+               "imports": {**_BQ_IMP, "benchmarks/tasks": ["humaneval_common"]}, "third_party": _TP},
+    "code_hard": {"set": "bench_quality", "entry": "benchmarks/harness/bench_quality.py",
+                  "files": _BQ + ["benchmarks/tasks/code_hard.py", "benchmarks/tasks/code_hard_gen.py"],
+                  "imports": dict(_BQ_IMP), "third_party": _TP},
+    "ctx32k_tasks": {"set": "bench_quality", "entry": "benchmarks/harness/bench_quality.py",
+                     "files": _BQ + ["benchmarks/tasks/ctx32k_dev_v2.py", "benchmarks/tasks/ctx32k_dev.py"],
+                     "imports": dict(_BQ_IMP), "third_party": _TP},
+    "zh_dev": {"set": "bench_quality", "entry": "scripts/run_zh_dev.sh",
+               "files": _BQ + ["benchmarks/tasks/zh_dev.py", "scripts/run_zh_dev.sh"],
+               "imports": dict(_BQ_IMP), "third_party": _TP},
+    "refusal": {"set": "bench_refusal", "entry": "benchmarks/harness/bench_refusal.py",
+                "files": list(SETS["bench_refusal"]["files"]), "imports": dict(SETS["bench_refusal"]["imports"]),
+                "third_party": _TP},
+    "agent_dev24": {"set": "agent_dev24", "entry": "benchmarks/agent/harness_dev24.py",
+                    "files": list(SETS["agent_dev24"]["files"]), "imports": dict(SETS["agent_dev24"]["imports"]),
+                    "third_party": _TP},
+}
 # harness parts that CANNOT be isolated without weights, repository tools or sealed held-out data (not copied)
 BLOCKED = {
     "reason_dev": "benchmarks/harness/reason_metrics.py reads ROOT/models/...Q4_K_M.gguf (weights) and runs "
@@ -297,15 +325,24 @@ def freeze_dirs(tree: Path) -> None:
         os.chmod(dp, 0o500)
 
 
-def import_plan(sets: dict = SETS) -> dict:
-    local: dict[str, list[str]] = {}
-    tp: set[str] = set()
-    for s in sets.values():
-        for d, names in s["imports"].items():
-            local.setdefault(d, [])
-            local[d] += [n for n in names if n not in local[d]]
-        tp |= set(s["third_party"])
-    return {"local": local, "third_party": sorted(tp), "third_party_all": VENDOR}
+def import_plan(suites: dict = SUITES) -> dict:
+    """Snapshot import plan v2: per suite, its files, local imports and third-party packages."""
+    return {"version": 2, "third_party_all": VENDOR,
+            "suites": {k: {"files": sorted(v["files"]), "imports": v["imports"], "third_party": sorted(v["third_party"])}
+                       for k, v in suites.items()}}
+
+
+def suite_plan(plan: dict, suite: str | None) -> tuple[dict, set[str] | None]:
+    """(workspace import plan, the set of project files of the workspace or None = all) for one suite."""
+    if plan.get("version") != 2:                      # plan v1 (single plan, whole snapshot)
+        if suite is not None:
+            raise HarnessError("this snapshot has no per-suite plan")
+        return plan, None
+    if suite not in plan["suites"]:
+        raise HarnessError(f"suite {suite!r} is not in this snapshot")
+    s = plan["suites"][suite]
+    return ({"suite": suite, "local": s["imports"], "third_party": s["third_party"],
+             "third_party_all": plan["third_party_all"]}, set(s["files"]))
 
 
 def snapshot_id(manifest: str, plan_json: str) -> str:
@@ -366,8 +403,15 @@ def verify_snapshot(d: Path) -> list[dict]:
     return items
 
 
-def workspace(snap: Path, run_id: str) -> Path:
+def workspace(snap: Path, run_id: str, suite: str | None = None) -> Path:
+    """A fresh workspace for one run of `suite`: its harness, only its own inputs, and the vendored packages."""
     items = verify_snapshot(snap)
+    plan, files = suite_plan(json.loads((Path(snap) / "imports.json").read_text()), suite)
+    if files is not None:
+        have = {it["path"] for it in items}
+        if not files <= have:
+            raise HarnessError(f"suite {suite} needs files missing from the snapshot: {sorted(files - have)[:3]}")
+        items = [it for it in items if it["path"] in files or (it["path"].startswith("vendor/") and plan["third_party"])]
     if not qwse_private.RUN_ID_RE.match(run_id):
         raise HarnessError(f"invalid run id {run_id!r}")
     runs = root() / "runs"
@@ -389,8 +433,10 @@ def workspace(snap: Path, run_id: str) -> Path:
             continue
         if Path(dp) != ws:
             os.chmod(dp, 0o500)
-    qwse_private.write_record(rd, "workspace.manifest.sha256", (Path(snap) / "manifest.sha256").read_bytes())
-    qwse_private.write_record(rd, "workspace.imports.json", (Path(snap) / "imports.json").read_bytes())
+    sub = "".join(f"{it['sha256']} {it['size']} {it['mode']:04o} {it['sets']} {it['authority']} {it['path']}\n" for it in items)
+    qwse_private.write_record(rd, "workspace.manifest.sha256", ("# workspace subset of the snapshot manifest\n" + sub).encode())
+    qwse_private.write_record(rd, "workspace.imports.json", (json.dumps(plan, sort_keys=True, indent=1) + "\n").encode())
+    qwse_private.write_record(rd, "workspace.snapshot", f"{Path(snap).name}\n".encode())
     check(ws)
     return ws
 

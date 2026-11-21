@@ -4,8 +4,8 @@ docs/phase4/PHASE4_PRIVATE_HARNESS_ARCHITECTURE.md / _OPERATIONS.md).
 
   rr1_private_suite.py SUITE RUN_ID TAG [--measure] -- HARNESS_ARGS...
 
- 1 suite -> harness (SUITES; blocked suites are refused)      9 the scope runs the copied harness, cwd = workspace,
- 2 snapshot verified (created from the frozen inventory once)    controlled environment, umask 077
+ 1 suite -> harness (SUITES; blocked suites are refused)      9 the scope runs the copied harness in the bwrap sandbox,
+ 2 snapshot verified (created from the frozen inventory once)    (writes only to the workspace), umask 077
  3 new workspace for this run (exclusive)                       10 exit code checked
  4 files independent (hashes, inodes, no links)                  11 raw summaries found in workspace/results/<TAG>/
  5 input / output paths checked (harness roots = workspace)      12 rr1_benchmark_summary.py sanitises all of them
@@ -18,8 +18,12 @@ Exit codes (a run is publishable only with 0):
   23 harness command failed   24 guard intervened / run not clean (75)   25 run records incomplete (74)
   26 raw results missing   27 sanitisation refused   28 public output invalid or exists   29 isolation check failed
   30 suite blocked (cannot be isolated)
-Test mode (QWSE_THERMAL_TEST_SENSOR set): unit qwse-tgtest-<run>, and QWSE_PRIVATE_SUITE_SNAPSHOT may name a
-synthetic snapshot under this HOME's harness root, with the `fixture` suite. Real runs never accept either.
+The harness runs inside scripts/qwse_sandbox.py's bubblewrap sandbox (2026-11-21), a child of the guarded scope:
+repository and private state hidden and read-only, only the workspace writable. Stray writes are thereby prevented;
+the after-run checks stay as a second line.
+Test mode (QWSE_THERMAL_TEST_SENSOR set): unit qwse-tgtest-<run>; QWSE_PRIVATE_SUITE_SNAPSHOT may name a synthetic
+snapshot under this HOME's harness root (with the `fixture` suite or the real suite names), QWSE_PRIVATE_SUITE_PUBLIC_ROOT
+a public root outside the repository, QWSE_PRIVATE_SUITE_TEST_HIDE extra hidden directories. Real runs accept none.
 """
 from __future__ import annotations
 
@@ -35,20 +39,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import qwse_harness as qh          # noqa: E402
 import qwse_private                # noqa: E402
+import qwse_sandbox as qs          # noqa: E402
 import rr1_benchmark_summary as bs  # noqa: E402
 
 REPO = qh.REPO
 PY = qh.PYTHON
 NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,80}$")
-SUITES = {   # suite -> (harness set, entry relative to the workspace, kind)
-    "he_dev": ("bench_quality", "benchmarks/harness/bench_quality.py", "py"),
-    "screen": ("bench_quality", "benchmarks/harness/bench_quality.py", "py"),
-    "code_hard": ("bench_quality", "benchmarks/harness/bench_quality.py", "py"),
-    "ctx32k_tasks": ("bench_quality", "benchmarks/harness/bench_quality.py", "py"),
-    "zh_dev": ("bench_quality", "scripts/run_zh_dev.sh", "zh"),
-    "refusal": ("bench_refusal", "benchmarks/harness/bench_refusal.py", "py"),
-    "agent_dev24": ("agent_dev24", "benchmarks/agent/harness_dev24.py", "py"),
-}
+SUITES = {k: (v["set"], v["entry"], "zh" if v["entry"].endswith("run_zh_dev.sh") else "py")
+          for k, v in qh.SUITES.items()}   # suite -> (harness set, entry relative to the workspace, kind)
 BLOCKED = {"reason_dev": qh.BLOCKED["reason_dev"], "ctx32k_dev_v2": qh.BLOCKED["ctx32k_token_check"]}
 E = {"ok": 0, "usage": 2, "copy": 20, "workspace": 21, "guard": 22, "exec": 23, "intervened": 24, "records": 25,
      "raw": 26, "sanitise": 27, "public": 28, "isolation": 29, "blocked": 30}
@@ -166,7 +164,8 @@ def main(argv=None) -> int:
         rec["steps"]["snapshot"] = {"path": snap.name, "manifest_sha256": sha(snap / "manifest.sha256")}
         # 3-5 workspace and isolation
         try:
-            ws = qh.workspace(snap, run_id)
+            plan = json.loads((snap / "imports.json").read_text())
+            ws = qh.workspace(snap, run_id, suite if plan.get("version") == 2 else None)
             rec["steps"]["isolation_before"] = qh.check(ws)["checks"]
             if not (ws / entry).is_file():
                 raise Fail("copy", f"{entry} is not in the snapshot")
@@ -177,7 +176,12 @@ def main(argv=None) -> int:
             rd = qwse_private.new_run_dir(run_id)
         except qwse_private.RecordError as e:
             raise Fail("workspace", str(e)) from None
-        hargs = check_args(hargs, ws)
+        if kind == "zh":                                   # run_zh_dev.sh takes the model as its only positional argument
+            if len(hargs) != 1:
+                raise Fail("usage", "zh_dev takes exactly the model path")
+            hargs = check_args(["--model", hargs[0]], ws)[1:]
+        else:
+            hargs = check_args(hargs, ws)
         # 6 controlled environment and the command
         try:
             env = qh.controlled_env(ws)
@@ -196,14 +200,30 @@ def main(argv=None) -> int:
             cmd = ["/bin/bash", entry, hargs[0], tag]
         else:
             cmd = [PY, "-S", "-s", entry, *hargs, "--tag", tag]
-        if measure:
-            env.update({"QWSE_MEASURE_OUT": str(rd), "QWSE_MEASURE_PROC_INTERVAL": "2.0"})
-            cmd = [PY, str(REPO / "scripts" / "t0a_measure.py"), run_id, "--", *cmd]
+
+        # preventive sandbox: the harness can write only to its workspace (and the run's Janas seed copy)
+        model = next((hargs[i + 1] for i, x in enumerate(hargs[:-1]) if x == "--model"), None) or \
+            next((x for x in hargs if x.endswith((".jns", ".gguf"))), None)
+        seed = env.get("XDG_CACHE_HOME", "")
+        rw_extra = [seed] if seed.startswith(str(qwse_private.home() / "QWSE_phase4_state") + "/") and \
+            Path(seed).is_dir() else []
+        hide = [h for h in os.environ.get("QWSE_PRIVATE_SUITE_TEST_HIDE", "").split(":") if h] if test else []
+        try:
+            bw = qs.bwrap_args(ws, repo=REPO, state_root=qh.root().parent, snapshot=snap,
+                               ro_dirs=[str(Path(model).parent)] if model else [], rw_extra=rw_extra, hide=hide)
+        except qs.SandboxError as e:
+            raise Fail("workspace", f"sandbox: {e}") from None
+        env = qs.sandbox_env(env)
         envv = [f"{k}={v}" for k, v in sorted(env.items())]
-        payload = ["env", "-i", *envv, "/bin/bash", "-c", 'umask 077; cd "$1" || exit 97; shift; exec "$@"', "_",
-                   str(ws), *cmd]
+        payload = [*bw, "env", "-i", *envv, "/bin/bash", "-c", 'umask 077; exec "$@"', "_", *cmd]
+        rec["steps"]["sandbox"] = {"tool": "bwrap", "writable": ["workspace"] + (["janas seed copy"] if rw_extra else []),
+                                   "hidden": ["repository", "private state", "user runtime dir"] + (["test extra"] if hide else []),
+                                   "read_only_dirs": 1 if model else 0}
         rec["steps"]["command"] = {"entry": entry, "kind": kind, "measure": measure, "n_args": len(hargs),
                                    "env_names": sorted(env)}
+        if measure:     # the measurement stays OUTSIDE the sandbox (it writes the private records); same scope
+            payload = ["env", f"QWSE_MEASURE_OUT={rd}", "QWSE_MEASURE_PROC_INTERVAL=2.0", PY,
+                       str(REPO / "scripts" / "t0a_measure.py"), run_id, "--", *payload]
         # 8-10 thermal guard and the run
         unit = f"qwse-tgtest-{run_id}" if test else f"qwse-rr1-{run_id}"
         start = time.time() - 1.0
@@ -220,7 +240,8 @@ def main(argv=None) -> int:
             rec["steps"]["repository_writes"] = stray[:20]
             raise Fail("isolation", f"{len(stray)} repository file(s) written during the run")
         outside = [str(p.relative_to(ws.parent)) for p in ws.parent.iterdir()
-                   if p.name not in ("workspace", "workspace.manifest.sha256", "workspace.imports.json")]
+                   if p.name not in ("workspace", "workspace.manifest.sha256", "workspace.imports.json",
+                                     "workspace.snapshot")]
         if outside:
             raise Fail("isolation", f"files written next to the workspace: {outside[:5]}")
         # the wrapper's exit code alone is ambiguous (a harness may itself exit 3, 74 or 75): decide from its records
