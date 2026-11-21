@@ -415,7 +415,9 @@ class Pipeline(Base):
     def test_failures_publish_nothing(self):
         cases = [("rc", ["--mode", "ok", "--rc", "3"], 23), ("rc75", ["--mode", "ok", "--rc", "75"], 23),
                  ("rc74", ["--mode", "ok", "--rc", "74"], 23), ("incomplete", ["--mode", "incomplete"], 26),
-                 ("unknown", ["--mode", "unknown_schema"], 27), ("escape", ["--mode", "escape"], 29),
+                 ("unknown", ["--mode", "unknown_schema"], 27),
+                 # since the sandbox (2026-11-21) the escaping write is PREVENTED: the harness fails (23), nothing lands
+                 ("escape", ["--mode", "escape"], 23),
                  ("symlink", ["--mode", "symlink"], 29)]
         for name, hargs, code in cases:
             with self.subTest(name):
@@ -425,6 +427,7 @@ class Pipeline(Base):
                 self.assertFalse((self.pub / "fixture_tag" / rid).exists())
                 self.assertEqual([p.name for p in (self.pub / "fixture_tag").glob(f".{rid}*")], [])
                 self.assertEqual(self.record(rid)[1]["exit"], code)
+                self.assertFalse((self.ws(rid).parent / "escaped.txt").exists())
 
     def test_guard_refusal_without_sensor(self):
         rid = self.rid("nosensor")
