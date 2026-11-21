@@ -43,13 +43,17 @@ def _inside(p: str, base: str) -> bool:
 
 
 def bwrap_args(ws, *, repo, state_root, snapshot=None, ro_dirs=(), ro_mounts=(), rw_extra=(), hide=(),
-               runtime_dir: str | None = None, share_net: bool = False) -> list[str]:
+               runtime_dir: str | None = None, share_net: bool = False, runtime_binds=(), repo_binds=()) -> list[str]:
     """The bwrap prefix for a command that runs in `ws` (cwd) and may write only to `ws` and `rw_extra`.
 
     ro_dirs:   directories exposed read-only at their own path even if hidden (e.g. a model directory).
     ro_mounts: (source, destination) read-only binds; destination inside the workspace (e.g. a model file at the
                path a harness derives from its root). Sources must exist; nothing is copied.
     hide:      further directories replaced by an empty read-only tmpfs.
+    repo_binds: (source, destination) read-only binds of a PRIVATE copy (source inside the workspace) at a path inside
+               the hidden repository (e.g. a tool's absolute RUNPATH directory), never repository content.
+    runtime_binds: (source, destination) read-only binds INSIDE the hidden runtime directory: only the task broker's
+               private socket directory (PHASE4_TASK_BROKER_DESIGN), never the user bus.
     """
     ws, repo, state_root = _abs(ws), _abs(repo), _abs(state_root)
     if not _inside(ws, state_root) or _inside(ws, repo):
@@ -80,6 +84,17 @@ def bwrap_args(ws, *, repo, state_root, snapshot=None, ro_dirs=(), ro_mounts=(),
         if _inside(d, repo) or not Path(d).is_dir() or Path(d).is_symlink():
             raise SandboxError(f"extra writable directory {d} refused")
         a += ["--bind", d, d]
+    for src, dst in repo_binds:
+        src, dst = _abs(src), _abs(dst)
+        if not _inside(src, ws) or not Path(src).is_dir() or Path(src).is_symlink() or not _inside(dst, repo) or dst == repo:
+            raise SandboxError("repository-path bind refused (private copy from the workspace only)")
+        a += ["--ro-bind", src, dst]
+    for src, dst in runtime_binds:
+        src, dst = _abs(src), _abs(dst)
+        if not _inside(dst, runtime_dir) or dst == runtime_dir or not _inside(src, state_root) or not Path(src).is_dir() \
+                or Path(src).is_symlink():
+            raise SandboxError("runtime bind refused (only a private directory under the hidden runtime directory)")
+        a += ["--ro-bind", src, dst]
     for src, dst in ro_mounts:
         src, dst = _abs(src), _abs(dst)
         if not Path(src).exists() or Path(src).is_symlink():
