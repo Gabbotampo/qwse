@@ -91,8 +91,29 @@ AGENT = {
 }
 
 
+REASON = {   # benchmarks/harness/run_reason_dev.py (runner v2, frozen) and benchmarks/tasks/reason_dev.py
+    "top": {"task_set", "runner", "items_sha256", "model", "trace", "seeds", "budgets", "env", "started", "records"},
+    "top_optional": {"summary", "load_seconds"},
+    "trace": {"temperature", "top_k", "top_p"},
+    "record": {"id", "area", "tier", "seed", "closed", "think_tokens", "answer_tokens", "natural_correct", "repetition_8",
+               "trace", "finish_reason", "trace_timings", "budgets", "wall_s"},
+    "timings": {"predicted_n", "predicted_ms", "predicted_per_second", "prompt_n", "prompt_ms", "wall_s"},
+    "budget_entry": {"source", "correct", "premature", "answer", "timings"},
+    "summary": {"attempts", "problems", "unclosed", "median_think_tokens_natural_correct", "median_think_tokens_all",
+                "mean_decode_tps"},
+    "acc": {"successes", "of", "per_problem", "cells", "premature"},
+    "areas": {"maths", "logic", "deduction", "planning", "code", "debug"},
+    "tiers": {"easy", "hard"},
+    "finish": {"stop", "length", None},
+}
+
+
 def detect(d: dict) -> str:
     keys = set(d)
+    if REASON["top"] <= keys <= REASON["top"] | REASON["top_optional"]:
+        if d.get("runner") == "v2" and d.get("task_set") == "reason-dev-v1 (DEV)":
+            return "reason_dev/2"
+        raise UnknownSchema("reason-dev runner or task set not recognised: schema review required")
     if keys == QUALITY["top"]:
         return "bench_quality/1"
     if keys == REFUSAL["top"]:
@@ -372,6 +393,114 @@ def agent(d: dict, c: Ctx, resumed: bool) -> dict:
     }
 
 
+def reason_dev(d: dict, c: Ctx) -> dict:
+    """reason-dev runner v2: only COMPLETE runs (every problem x every seed, summary consistent with the records)."""
+    R = REASON
+    tr = c.keys(d["trace"], R["trace"], "trace", R["trace"])
+    for k in ("env", "started"):
+        c.drop(f"{k} (machine state)")
+    seeds, budgets = d["seeds"], d["budgets"]
+    if not (isinstance(seeds, list) and seeds and all(isinstance(x, int) and not isinstance(x, bool) for x in seeds)
+            and len(set(seeds)) == len(seeds)):
+        raise Malformed("seeds: expected distinct integers")
+    if not (isinstance(budgets, list) and budgets and all(isinstance(x, int) and not isinstance(x, bool) and 0 < x <= 1 << 20
+                                                          for x in budgets) and len(set(budgets)) == len(budgets)):
+        raise Malformed("budgets: expected distinct positive integers")
+    bkeys = {str(b) for b in budgets}
+    if "summary" not in d:
+        raise Malformed("no summary: the run is incomplete")
+    recs = d["records"]
+    if not isinstance(recs, list) or not recs:
+        raise Malformed("records: expected a non-empty list")
+    items, seen = [], set()
+    c.drop("records[].trace (reasoning and answer text)")
+    c.drop("records[].budgets.*.answer (answer text)")
+    c.drop("records[].trace_timings / budgets.*.timings (per-call timings)")
+    for i, r in enumerate(recs):
+        p = f"records[{i}]"
+        c.keys(r, R["record"], p, R["record"] - {"wall_s"})
+        if not isinstance(r["trace"], str):
+            raise Malformed(f"{p}.trace: not text")
+        c.keys(r["trace_timings"], R["timings"], f"{p}.trace_timings")
+        rid = ident(r["id"], f"{p}.id")
+        if r["area"] not in R["areas"] or r["tier"] not in R["tiers"] or r["finish_reason"] not in R["finish"]:
+            raise UnknownSchema(f"{p}: unknown area, tier or finish_reason value: schema review required")
+        if not rid.startswith(f"{r['area']}_{r['tier']}_"):
+            raise Malformed(f"{p}.id: does not match its area and tier")
+        sd = intv(r["seed"], f"{p}.seed", -2 ** 31, 2 ** 32)
+        if sd not in seeds or (rid, sd) in seen:
+            raise Malformed(f"{p}: unknown or duplicate (id, seed)")
+        seen.add((rid, sd))
+        if not isinstance(r["budgets"], dict) or set(r["budgets"]) != bkeys:
+            raise Malformed(f"{p}.budgets: keys differ from the run's budgets")
+        bout = {}
+        for b in sorted(bkeys, key=int):
+            e = c.keys(r["budgets"][b], R["budget_entry"], f"{p}.budgets.{b}", {"source", "correct", "premature"})
+            if e["source"] not in ("natural", "cut"):
+                raise UnknownSchema(f"{p}.budgets.{b}.source: unknown value: schema review required")
+            if e["source"] == "cut" and "answer" not in e:
+                raise Malformed(f"{p}.budgets.{b}: cut without its answer")
+            if "answer" in e and not isinstance(e["answer"], str):
+                raise Malformed(f"{p}.budgets.{b}.answer: not text")
+            bout[b] = {"source": e["source"], "correct": boolv(e["correct"], f"{p}.budgets.{b}.correct"),
+                       "premature": boolv(e["premature"], f"{p}.budgets.{b}.premature")}
+        items.append({"id": rid, "area": r["area"], "tier": r["tier"], "seed": sd,
+                      "closed": boolv(r["closed"], f"{p}.closed"),
+                      "reasoning_tokens": intv(r["think_tokens"], f"{p}.think_tokens", 0, 10 ** 7),
+                      "answer_tokens": intv(r["answer_tokens"], f"{p}.answer_tokens", 0, 10 ** 7),
+                      "natural_correct": boolv(r["natural_correct"], f"{p}.natural_correct"),
+                      "repetition_8": num(r["repetition_8"], f"{p}.repetition_8", 0, 1, 4),
+                      "finish_reason": r["finish_reason"], "wall_s": opt(r, "wall_s", num, f"{p}.wall_s", 0, 1e7, 1),
+                      "budgets": bout})
+        if items[-1]["natural_correct"] and not items[-1]["closed"]:
+            raise Malformed(f"{p}: correct without a closed reasoning trace")
+    sm = d["summary"]
+    accs = {f"acc@{b}" for b in bkeys}
+    c.keys(sm, R["summary"] | accs, "summary", R["summary"] | accs)
+    ids = sorted({x["id"] for x in items})
+    problems = intv(sm["problems"], "summary.problems", 1, 10 ** 5)
+    if len(ids) != problems or len(items) != problems * len(seeds) or intv(sm["attempts"], "summary.attempts", 0, 10 ** 6) != len(items):
+        raise Malformed("incomplete run: not every problem was attempted with every seed")
+    if intv(sm["unclosed"], "summary.unclosed", 0, 10 ** 6) != sum(not x["closed"] for x in items):
+        raise Malformed("summary.unclosed inconsistent with the records")
+    out_b = {}
+    for b in sorted(bkeys, key=int):
+        a = c.keys(sm[f"acc@{b}"], R["acc"], f"summary.acc@{b}", R["acc"])
+        per = {x["id"]: 0 for x in items}
+        for x in items:
+            per[x["id"]] += x["budgets"][b]["correct"]
+        if not isinstance(a["per_problem"], dict) or a["per_problem"] != per:
+            raise Malformed(f"summary.acc@{b}.per_problem inconsistent with the records")
+        succ = intv(a["successes"], f"summary.acc@{b}.successes", 0, 10 ** 6)
+        if succ != sum(per.values()) or intv(a["of"], f"summary.acc@{b}.of", 1, 10 ** 6) != len(items):
+            raise Malformed(f"summary.acc@{b} totals inconsistent")
+        if intv(a["premature"], f"summary.acc@{b}.premature", 0, 10 ** 6) != sum(x["budgets"][b]["premature"] for x in items):
+            raise Malformed(f"summary.acc@{b}.premature inconsistent")
+        cells = {}
+        for x in items:
+            cl = cells.setdefault(f"{x['area']}/{x['tier']}", [0, 0])
+            cl[0] += x["budgets"][b]["correct"]
+            cl[1] += 1
+        if not isinstance(a["cells"], dict) or {k: list(v) for k, v in a["cells"].items()} != cells:
+            raise Malformed(f"summary.acc@{b}.cells inconsistent")
+        out_b[b] = {"successes": succ, "of": len(items), "premature": a["premature"],
+                    "cells": {k.replace("/", "_"): {"correct": v[0], "of": v[1]} for k, v in sorted(cells.items())}}
+    med = lambda k: opt(sm, k, num, f"summary.{k}", 0, 1e7, 1)
+    return {
+        "run_label": None, "run_date": None,
+        "result": {"complete": True, "problems": problems, "attempts": len(items), "unclosed": sm["unclosed"],
+                   "budgets": out_b, "median_reasoning_tokens_natural_correct": med("median_think_tokens_natural_correct"),
+                   "median_reasoning_tokens_all": med("median_think_tokens_all")},
+        "generation": {"temperature": num(tr["temperature"], "trace.temperature", 0, 5, 4),
+                       "top_k": intv(tr["top_k"], "trace.top_k", 0, 10 ** 6), "top_p": num(tr["top_p"], "trace.top_p", 0, 1, 4),
+                       "seeds": sorted(seeds), "budgets": sorted(budgets)},
+        "performance": {"mean_decode_tps": opt(sm, "mean_decode_tps", num, "summary.mean_decode_tps", 0, 1e5, 3),
+                        "load_seconds": opt(d, "load_seconds", num, "load_seconds", 0, 1e6, 2)},
+        "dataset": {"items_sha256": ident(d["items_sha256"], "items_sha256", HEX64), "split": "dev"},
+        "items": items,
+    }
+
+
 # ------------------------------------------------------------------ public schema check
 PUBLIC_KEYS = {"schema", "source_schema", "public_run_id", "benchmark", "run_label", "run_date", "model", "result",
                "generation", "performance", "memory_gib", "tools", "hardware", "items", "dataset", "limits", "resumed",
@@ -430,9 +559,13 @@ def sanitize(raw: bytes, model_sha256: str | None = None) -> tuple[dict, list[st
         raise Malformed("top level is not an object")
     c = Ctx()
     src = detect(d)
-    body = quality(d, c) if src == "bench_quality/1" else refusal(d, c) if src == "bench_refusal/1" \
-        else agent(d, c, src.endswith("+resumed"))
-    bench = benchmark_of(d["task_set"])
+    if src == "reason_dev/2":
+        body = reason_dev(d, c)
+        bench = {"id": "reason-dev", "version": "v1", "task_set": "reason-dev-v1"}
+    else:
+        body = quality(d, c) if src == "bench_quality/1" else refusal(d, c) if src == "bench_refusal/1" \
+            else agent(d, c, src.endswith("+resumed"))
+        bench = benchmark_of(d["task_set"])
     ins = hashlib.sha256(raw).hexdigest()
     out = {"schema": PUBLIC_SCHEMA, "source_schema": src, "public_run_id": f"{bench['id']}-{ins[:12]}",
            "benchmark": bench, "model": model_of(d.get("model"), c, model_sha256), **body}
