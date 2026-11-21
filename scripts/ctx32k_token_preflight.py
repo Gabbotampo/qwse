@@ -103,3 +103,65 @@ class FrozenCounts:
         if not isinstance(n, int) or isinstance(n, bool) or n != m:
             raise PreflightError(f"{item_id}: frozen counts inconsistent")
         return n
+
+
+# ------------------------------------------------------------------ base-model preflight (final spec, 2026-11-21)
+SPEC_REL = "phase4/specs/ctx32k_preflight_v1.json"
+SPEC_FROZEN = REPO / "FROZEN_ctx32k-preflight-v1.sha256"
+
+
+def _frozen_hash(frozen_list: Path, rel: str) -> str | None:
+    for line in frozen_list.read_text().splitlines():
+        parts = line.split(None, 1)
+        if len(parts) == 2 and not line.startswith("#") and parts[1].strip() == rel:
+            return parts[0]
+    return None
+
+
+def load_spec(spec_path: Path | None = None, frozen_list: Path | None = None, rel: str = SPEC_REL) -> dict:
+    """The frozen preflight spec (docs/phase4/PHASE4_CTX32K_PREFLIGHT_FINAL_SPEC.md), refused unless its hash matches."""
+    spec_path, frozen_list = spec_path or REPO / rel, frozen_list or SPEC_FROZEN
+    raw = spec_path.read_bytes()
+    if _frozen_hash(frozen_list, rel) != hashlib.sha256(raw).hexdigest():
+        raise PreflightError("preflight spec does not match its frozen hash")
+    spec = json.loads(raw)
+    if spec.get("schema") != "qwse-ctx32k-preflight/1":
+        raise PreflightError("unknown preflight spec schema")
+    return spec
+
+
+def preflight_base(items, model_sha256: str, *, benchmark: str, ctx_max: int, budget: int, serialize,
+                   spec: dict | None = None, counts=None) -> dict:
+    """The ctx32k-dev-v2 token decision for the ORIGINAL BASE MODEL only, from the frozen counts.
+
+    Refuses: a model whose full sha256 is not the recorded base hash (the caller computes it in an authorised run; this
+    function never opens a model file), an unknown benchmark version, a context or budget other than the authorised
+    ones, a different number of items or other ids, an item whose chars / needle position / seed differ from the frozen
+    reference (prompt not matching), a counts file whose hash differs. Any other model needs the real tokenizer."""
+    spec = spec or load_spec()
+    if not isinstance(model_sha256, str) or model_sha256 != spec["model"]["sha256"]:
+        raise PreflightRefused("model is not the recorded base model (sha256 differs)")
+    if benchmark != spec["benchmark"]:
+        raise PreflightRefused(f"unknown benchmark version {benchmark!r}")
+    if ctx_max != spec["ctx_max"] or budget != spec["budget"]:
+        raise PreflightRefused("context or output budget differs from the authorised configuration")
+    if not isinstance(items, (list, tuple)):
+        raise PreflightError("items must be a list")
+    ids = [t.get("id") if isinstance(t, dict) else None for t in items]
+    if len(ids) != len(set(ids)):
+        raise PreflightError("duplicate item ids")
+    if sorted(ids, key=str) != sorted(spec["items"]):
+        raise PreflightRefused("items differ from the frozen set (missing, extra or renamed)")
+    for t in items:
+        ref = spec["items"][t["id"]]
+        for k in ("chars", "needle_position", "seed"):
+            if t.get(k) != ref[k]:
+                raise PreflightRefused(f"{t['id']}: {k} differs from the frozen reference (prompt not matching)")
+        if isinstance(t.get("prompt"), str) and len(t["prompt"]) != ref["chars"]:
+            raise PreflightRefused(f"{t['id']}: prompt length differs from the frozen reference")
+    counts = counts or FrozenCounts()
+    out = preflight(list(items), serialize, counts, ctx_max=ctx_max, budget=budget)
+    for k, v in out.items():
+        if v["tokens_with_template"] != spec["items"][k]["tokens_with_template"]:
+            raise PreflightRefused(f"{k}: frozen counts disagree with the spec")
+    return out
