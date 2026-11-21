@@ -14,6 +14,11 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 import _qwse_test_policy as policy  # noqa: E402
 
+# Flat discovery imports a package directory whose name sorts before "test.py" before this module: Python offers
+# no earlier project-local hook. Such a package is detected here and fails the run (PHASE4_TEST_SAFETY_V2 §5).
+PREIMPORTED = sorted(n for n, m in list(sys.modules.items())
+                     if getattr(m, "__file__", None) and HERE in Path(m.__file__).resolve().parents
+                     and Path(m.__file__).resolve().parent != HERE)
 policy.install(HERE)
 
 
@@ -23,6 +28,10 @@ class PolicyGuard(unittest.TestCase):
         self.assertTrue(any(isinstance(f, policy.Guard) for f in sys.meta_path))
         self.assertNotIn("test_moe_capture", sys.modules)
         self.assertNotIn("tests.test_moe_capture", sys.modules)
+
+    def test_tree_classified_and_nothing_preimported(self):
+        self.assertEqual(PREIMPORTED, [], "package code from the tests tree ran before the guard")
+        self.assertEqual(policy.classify(HERE)["problems"], [])
 
     def test_inherited_opt_in_variables_removed(self):
         for k in policy.STATE["removed_env"]:

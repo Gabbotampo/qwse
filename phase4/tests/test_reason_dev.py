@@ -2,6 +2,12 @@
 accounting and the problem-level paired test. No model involved."""
 from __future__ import annotations
 
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parent))
+import _qwse_test_policy as _qwse_policy  # noqa: E402
+_qwse_policy.module_gate(__file__, __name__)  # refuses before any other import (PHASE4_TEST_SAFETY_V2)
+
 import sys
 import unittest
 from pathlib import Path

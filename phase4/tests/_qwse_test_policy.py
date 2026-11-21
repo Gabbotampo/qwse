@@ -37,12 +37,23 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REGISTRY_FILE = HERE / "_test_registry.py"
 SAFE = "safe_synthetic"
-RESTRICTED = ("external_tool_execution", "real_model_metadata", "real_weight_access", "inference", "network_access")
+RESTRICTED = ("external_tool_execution", "real_model_metadata", "real_weight_access", "inference", "network_access",
+              "environmental_diagnostic")
 HELDOUT = "heldout_access"
 CATEGORIES = (SAFE, *RESTRICTED, HELDOUT)
 GUARD = "test.py"                      # sorts before every other valid unittest module name matching test*.py
 INFRA = {"__init__.py", "conftest.py", "_qwse_test_policy.py", "_test_registry.py"}
 IMPORT_MODES = ("safe", "never")
+PROTOCOL, REGISTRY_VERSION = 2, 2
+# the in-module gate: the first statements of every module with a restricted test (after the docstring and
+# __future__ imports), checked statically by classify()
+GATE = (
+    "import sys as _sys\n"
+    "from pathlib import Path as _Path\n"
+    "_sys.path.insert(0, str(_Path(__file__).resolve().parent))\n"
+    "import _qwse_test_policy as _qwse_policy  # noqa: E402\n"
+    "_qwse_policy.module_gate(__file__, __name__)  # refuses before any other import (PHASE4_TEST_SAFETY_V2)\n")
+_GATE_DUMP = [ast.dump(n) for n in ast.parse(GATE).body]
 
 
 class PolicyError(Exception):
@@ -63,12 +74,21 @@ def load_registry(path: Path = REGISTRY_FILE) -> dict:
     nodes = [n for n in tree.body if isinstance(n, ast.Assign) and [getattr(t, "id", None) for t in n.targets] == ["REGISTRY"]]
     if len(nodes) != 1 or len(tree.body) != sum(isinstance(n, (ast.Assign, ast.Expr)) for n in tree.body):
         raise PolicyError(f"{path}: must contain only a docstring and one REGISTRY = {{...}} literal")
-    reg = ast.literal_eval(nodes[0].value)
+    doc = ast.literal_eval(nodes[0].value)
+    if not (isinstance(doc, dict) and set(doc) == {"meta", "modules"}):
+        raise PolicyError("REGISTRY must be {'meta': ..., 'modules': ...}")
+    meta = doc["meta"]
+    if meta != {"registry_version": REGISTRY_VERSION, "protocol": PROTOCOL, "manifest": meta.get("manifest")} \
+            or not isinstance(meta.get("manifest"), str):
+        raise PolicyError(f"registry meta {meta!r}: needs registry_version {REGISTRY_VERSION}, protocol {PROTOCOL}, manifest")
+    reg = doc["modules"]
     if not isinstance(reg, dict):
-        raise PolicyError("REGISTRY is not a dict")
+        raise PolicyError("REGISTRY modules is not a dict")
     for name, e in reg.items():
-        if not (isinstance(e, dict) and set(e) == {"sha256", "import", "notes", "tests"}):
-            raise PolicyError(f"{name}: entry needs exactly sha256, import, notes, tests")
+        if not (isinstance(e, dict) and set(e) == {"sha256", "import", "notes", "tests", "gate"}):
+            raise PolicyError(f"{name}: entry needs exactly sha256, import, notes, tests, gate")
+        if e["gate"] is not any(c != [SAFE] for c in e["tests"].values()):
+            raise PolicyError(f"{name}: gate must be true exactly when the module has a restricted test")
         if e["import"] not in IMPORT_MODES or not re.fullmatch(r"[0-9a-f]{64}", e["sha256"]):
             raise PolicyError(f"{name}: bad import mode or sha256")
         for tid, cats in e["tests"].items():
@@ -78,7 +98,31 @@ def load_registry(path: Path = REGISTRY_FILE) -> dict:
                 raise PolicyError(f"{name}::{tid}: safe_synthetic cannot be combined")
         if e["import"] == "never" and any(c == [SAFE] for c in e["tests"].values()):
             raise PolicyError(f"{name}: import 'never' with safe tests")
-    return reg
+    return {"meta": meta, "modules": reg}
+
+
+def load_manifest(path: Path) -> dict:
+    """FROZEN_test-safety-v2.sha256: 'sha256  relative/path' lines (resolved against the manifest's directory)."""
+    out = {}
+    for line in Path(path).read_text().splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        m = re.fullmatch(r"([0-9a-f]{64})  (\S+)", line)
+        if not m:
+            raise PolicyError(f"{path}: malformed line {line[:60]!r}")
+        out[(Path(path).parent / m.group(2)).resolve()] = m.group(1)
+    return out
+
+
+def gate_first(path: Path) -> bool:
+    """True when the module's first statements (after the docstring and __future__ imports) are exactly GATE."""
+    body = ast.parse(Path(path).read_text()).body
+    i = 0
+    if body and isinstance(body[0], ast.Expr) and isinstance(getattr(body[0], "value", None), ast.Constant):
+        i = 1
+    while i < len(body) and isinstance(body[i], ast.ImportFrom) and body[i].module == "__future__":
+        i += 1
+    return [ast.dump(n) for n in body[i:i + len(_GATE_DUMP)]] == _GATE_DUMP
 
 
 def scan(path: Path) -> list[str]:
@@ -99,12 +143,23 @@ def scan(path: Path) -> list[str]:
 def classify(tests_dir: Path = HERE, registry: dict | None = None) -> dict:
     """Static classification of every test module: {"modules": {...}, "problems": [...]}."""
     tests_dir = Path(tests_dir)
-    reg = load_registry(tests_dir / "_test_registry.py") if registry is None else registry
+    doc = load_registry(tests_dir / "_test_registry.py") if registry is None else registry
+    reg = doc["modules"]
     problems, modules = [], {}
+    manifest_path = (tests_dir / doc["meta"]["manifest"]).resolve()
+    try:
+        manifest = load_manifest(manifest_path)
+    except (OSError, PolicyError) as e:
+        manifest = None
+        problems.append(f"safety manifest unavailable ({doc['meta']['manifest']}): {e}")
+    if manifest is not None:
+        for f in ("_test_registry.py", "_qwse_test_policy.py"):
+            if manifest.get((tests_dir / f).resolve()) != sha256(tests_dir / f):
+                problems.append(f"{f}: not in the safety manifest or changed since the freeze")
     for p in sorted(tests_dir.iterdir()):
         if p.is_dir():
             if p.name != "__pycache__":
-                problems.append(f"{p.name}/: unexpected directory (tests must be flat modules)")
+                problems.append(f"{p.name}/: unexpected directory or package (tests must be flat registered modules)")
             continue
         if not is_test_file(p.name) or p.name in INFRA:
             continue
@@ -123,7 +178,14 @@ def classify(tests_dir: Path = HERE, registry: dict | None = None) -> dict:
             status = "mismatch"
             problems.append(f"{p.name}: tests differ from the registry (unlisted {sorted(set(found) - set(e['tests']))}, "
                             f"missing {sorted(set(e['tests']) - set(found))})")
-        modules[p.name] = {"status": status, "import": e["import"], "tests": dict(e["tests"])}
+        if status == "ok" and e["gate"]:
+            if not gate_first(p):
+                status = "ungated"
+                problems.append(f"{p.name}: restricted tests but the in-module gate is not its first code")
+            elif manifest is None or manifest.get(p.resolve()) != actual:
+                status = "unfrozen"
+                problems.append(f"{p.name}: not frozen in the safety manifest at this sha256")
+        modules[p.name] = {"status": status, "import": e["import"], "gate": e["gate"], "tests": dict(e["tests"])}
     for name in sorted(set(reg) - set(modules)):
         problems.append(f"{name}: registered but missing")
     if GUARD not in modules:
@@ -159,14 +221,15 @@ def plan(tests_dir: Path = HERE, allow=frozenset(), registry: dict | None = None
             else:
                 excluded[key] = cats if m["status"] == "ok" else [m["status"]]
     body = {"allow": sorted(allow), "selected": selected, "excluded": excluded,
-            "registry_sha256": sha256(Path(tests_dir) / "_test_registry.py")}
+            "registry_sha256": sha256(Path(tests_dir) / "_test_registry.py"), "protocol": PROTOCOL}
     body["selection_sha256"] = hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
     body["problems"] = c["problems"]
     return body
 
 
 # ---------------------------------------------------------------------------------------------------- the guard
-STATE = {"installed": False, "allow": frozenset(), "removed_env": [], "refused": [], "excluded_modules": []}
+STATE = {"installed": False, "allow": frozenset(), "removed_env": [], "refused": [], "excluded_modules": [],
+         "loading": {}}           # file -> allow, while _PatchLoader executes a reviewed module (read by module_gate)
 
 
 def sanitize_env(environ=None) -> list[str]:
@@ -216,7 +279,12 @@ class _PatchLoader(importlib.abc.Loader):
         return getattr(self.inner, name)
 
     def exec_module(self, module):
-        self.inner.exec_module(module)
+        key = str(Path(module.__spec__.origin).resolve())
+        STATE["loading"][key] = self.allow
+        try:
+            self.inner.exec_module(module)
+        finally:
+            STATE["loading"].pop(key, None)
         names = unittest.TestLoader().getTestCaseNames
         for obj in list(vars(module).values()):
             if not (isinstance(obj, type) and issubclass(obj, unittest.TestCase) and obj.__module__ == module.__name__):
@@ -236,13 +304,26 @@ class Guard(importlib.abc.MetaPathFinder):
 
     def find_spec(self, fullname, path, target=None):
         base = fullname.rpartition(".")[2]
-        if not is_test_file(base + ".py"):
-            return None
         spec = importlib.machinery.PathFinder.find_spec(fullname, path)
-        if spec is None or not spec.origin or not spec.origin.endswith(".py"):
+        if spec is None:
             return None
-        origin = Path(spec.origin).resolve()
-        if origin.parent != self.tests_dir or origin.name == GUARD:
+        where = [Path(spec.origin).resolve()] if spec.origin and spec.origin != "namespace" else []
+        where += [Path(x).resolve() for x in (spec.submodule_search_locations or [])]
+        inside = [w for w in where if w == self.tests_dir or self.tests_dir in w.parents]
+        if not inside:
+            return None
+        origin = inside[0]
+        if spec.submodule_search_locations is not None and origin != self.tests_dir / "__init__.py" \
+                and origin != self.tests_dir:
+            STATE["refused"].append(fullname)       # package or namespace package inside the tests tree
+            spec.loader = _RaiseLoader(ImportError(f"QWSE test policy: package {fullname} inside the tests tree "
+                                                   "is not registered; not executed"))
+            return spec
+        if origin.parent != self.tests_dir or not origin.name.endswith(".py"):
+            STATE["refused"].append(fullname)
+            spec.loader = _RaiseLoader(ImportError(f"QWSE test policy: {fullname} is not a flat registered module"))
+            return spec
+        if origin.name == GUARD or origin.name in INFRA:
             return None
         m = self.classification["modules"].get(origin.name)
         if m is None or m["status"] != "ok":
@@ -273,9 +354,42 @@ def install(tests_dir: Path = HERE) -> Guard:
     return g
 
 
+class RestrictedModuleRefused(ImportError):
+    pass
+
+
+def module_gate(file, name):
+    """First code of every module with a restricted test (see GATE). Refuses unless the module is registered, at
+    its frozen sha256, statically gated and being executed by the policy guard (which then stubs every test that is
+    not authorised). Direct imports, `python -m unittest <module>`, discovery patterns, other runners, runpy and
+    script execution are refused here, before the module imports anything else. No environment variable counts."""
+    p = Path(file).resolve()
+    try:
+        c = classify(p.parent)
+    except (OSError, PolicyError, SyntaxError) as e:
+        raise RestrictedModuleRefused(f"QWSE test policy: {p.name} refused: registry unavailable ({e})") from None
+    m = c["modules"].get(p.name)
+    if m is None or m["status"] != "ok":
+        why = "unclassified" if m is None else m["status"]
+        raise RestrictedModuleRefused(f"QWSE test policy: {p.name} refused ({why}): {'; '.join(c['problems'])[:400]}")
+    allow = STATE["loading"].get(str(p))
+    if allow is None or name == "__main__":
+        raise RestrictedModuleRefused(f"QWSE test policy: {p.name} contains restricted tests and was not loaded by the "
+                                      "test policy guard; run scripts/run_safe_tests.sh")
+    if m["import"] == "never":
+        needed = {x for cats in m["tests"].values() for x in cats}
+        if HELDOUT in needed or not needed <= set(allow):
+            raise RestrictedModuleRefused(f"QWSE test policy: {p.name} needs an authorisation for "
+                                          f"{sorted(needed)}; not given")
+
+
 def unittest_package_load_tests(loader, standard_tests, pattern, tests_dir: Path = HERE):
-    """load_tests for __init__.py: flat discovery of this directory with the guard installed."""
+    """load_tests for __init__.py: refuses the whole discovery on any classification problem (unknown packages,
+    unclassified or changed modules) BEFORE importing a test module, then discovers with the guard installed."""
     install(tests_dir)
+    problems = classify(tests_dir)["problems"]
+    if problems:
+        raise PolicyError("QWSE test policy: discovery refused before any import: " + "; ".join(problems))
     return loader.discover(start_dir=str(tests_dir), pattern=pattern or "test*.py", top_level_dir=str(tests_dir))
 
 
@@ -289,6 +403,8 @@ def pytest_ignore(collection_path, repo_root: Path, tests_dir: Path = HERE) -> b
         return not (tests_dir.is_relative_to(p) and p.is_relative_to(Path(repo_root).resolve()))
     if p.parent != tests_dir or not is_test_file(p.name) or p.name in INFRA:
         return True
+    if any(x.is_dir() and x.name != "__pycache__" for x in tests_dir.iterdir()):
+        return True                                    # unknown package in the tests tree: collect nothing
     m = classify(tests_dir)["modules"].get(p.name)
     return not (m and m["status"] == "ok" and m["import"] == "safe"
                 and any(allowed(c, STATE["allow"]) for c in m["tests"].values()))
