@@ -8,6 +8,14 @@ skip when it is not reachable.
 """
 from __future__ import annotations
 
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parent))
+import _qwse_test_policy as _qwse_policy  # noqa: E402
+_qwse_policy.module_gate(__file__, __name__)  # refuses before any other import (PHASE4_TEST_SAFETY_V2)
+
+import contextlib
+import io
 import importlib.util
 import json
 import os
@@ -106,6 +114,38 @@ class Logic(unittest.TestCase):
         self.assertEqual((s["driver"], s["label"]), ("k10temp", "Tctl"))
         c = tg.read_celsius(s["path"])
         self.assertTrue(1 < c < 125)
+
+    def test_injected_sensor_api_only_and_production_logic(self):
+        class Src:
+            def __init__(self, vals):
+                self.vals, self.i = vals, 0
+
+            def describe(self):
+                return {"driver": "SYNTHETIC", "label": "SYNTHETIC", "path": "synthetic"}
+
+            def read(self):
+                v = self.vals[min(self.i, len(self.vals) - 1)]
+                self.i += 1
+                if isinstance(v, Exception):
+                    raise v
+                return v
+
+        def no_real():
+            raise AssertionError("the real sensor was used")
+        real = tg.discover_sensor
+        tg.discover_sensor = no_real
+        self.addCleanup(setattr, tg, "discover_sensor", real)
+        quiet = contextlib.redirect_stdout(io.StringIO())
+        with quiet:
+            self.assertEqual(tg.main(["preflight"], sensor=Src([50.0, 50.125] * 20)), 0)
+            self.assertEqual(tg.main(["preflight"], sensor=Src([50.0])), 3)              # not updating
+            self.assertEqual(tg.main(["preflight"], sensor=Src([92.0, 92.125] * 20)), 3)  # >= 90 C: too hot
+            self.assertEqual(tg.main(["preflight"], sensor=Src([tg.SensorError("sensor value not numeric")])), 3)
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(tg.main(["preflight", "--test-sensor", "/x"], sensor=Src([50.0])), 3)
+            with self.assertRaises(SystemExit):                      # no CLI option can inject a sensor
+                tg.main(["preflight", "--sensor", "synthetic"])
+        self.assertEqual((tg.WARN_C, tg.PERSIST_C, tg.PERSIST_S, tg.IMMEDIATE_C, tg.INTERVAL_S), (90.0, 95.0, 10.0, 100.0, 2.0))
 
     def test_cli_refusals(self):
         r = subprocess.run([sys.executable, str(GUARD), "watch", "--run-id", "x", "--unit", "qwse-tgtest-a.scope",

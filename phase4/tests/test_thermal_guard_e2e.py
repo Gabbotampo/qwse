@@ -18,6 +18,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import threading
 import time
 import unittest
 from argparse import Namespace
@@ -513,10 +514,43 @@ class E2E(unittest.TestCase):
 
 # ------------------------------------------------------------------ the rr1 runner's suite() path
 STUB_GUARD = r'''#!/usr/bin/env python3
-# harness stand-in for scripts/thermal_guard.py: preflight call N follows HARNESS_PF<N> (ok | refuse | sleep:S, then
-# the real preflight); "watch" always execs the real guard unchanged
-import os, sys, time
+# harness stand-in for scripts/thermal_guard.py: runs the REAL guard module in-process (preflight and watch) with an
+# injected synthetic sensor; preflight call N first follows HARNESS_PF<N> (ok | refuse | sleep:S). The verified sysfs
+# sensor is never read: discover_sensor() is replaced by a function that records the attempt and fails.
+import importlib.util, os, sys, time
 real, h = "@REAL@", "@DIR@"          # written in at set-up: the guard service does not inherit the environment
+spec = importlib.util.spec_from_file_location("thermal_guard_real", real)
+tg = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(tg)
+
+
+def _no_real_sensor():
+    open(os.path.join(h, "real_sensor_touched"), "a").write(f"{time.time():.3f}\n")
+    raise tg.SensorError("the real sensor must not be used in this test")
+
+
+tg.discover_sensor = _no_real_sensor
+
+
+class SyntheticSensor:
+    # h/temp: millidegrees, validated by the production read_celsius (missing, non-numeric, out of range fail).
+    # It "updates" like Tctl (0.125 C steps) unless h/frozen exists: then the value never changes (stale sensor).
+    def __init__(self):
+        self.path, self.n = os.path.join(h, "temp"), 0
+
+    def describe(self):
+        return {"driver": "SYNTHETIC", "label": "SYNTHETIC", "path": self.path}
+
+    def read(self):
+        c = tg.read_celsius(self.path)
+        self.n += 1
+        if not os.path.exists(os.path.join(h, "frozen")):
+            c += 0.125 * (self.n % 2)
+        with open(os.path.join(h, f"reads.{sys.argv[1]}"), "a") as f:
+            f.write(f"{time.monotonic():.3f} {c}\n")
+        return c
+
+
 if sys.argv[1] == "preflight":
     cnt = os.path.join(h, "pf_count")
     n = int(open(cnt).read()) + 1 if os.path.exists(cnt) else 1
@@ -528,11 +562,11 @@ if sys.argv[1] == "preflight":
         print("thermal preflight REFUSED: harness"); sys.exit(3)
     if act.startswith("sleep:"):
         time.sleep(float(act[6:]))
-    r = os.spawnv(os.P_WAIT, sys.executable, [sys.executable, real, *sys.argv[1:]])
+    r = tg.main(sys.argv[1:], sensor=SyntheticSensor())
     with open(os.path.join(h, "timeline"), "a") as f:
         f.write(f"{time.time():.3f} preflight{n} end rc={r}\n")
     sys.exit(r)
-os.execv(sys.executable, [sys.executable, real, *sys.argv[1:]])
+sys.exit(tg.main(sys.argv[1:], sensor=SyntheticSensor()))
 '''
 STUB_T0A = r'''#!/usr/bin/env python3
 # harness stand-in for t0a_measure.py: records that it ran, then follows HARNESS_T0A (sleep:S | exit:N)
@@ -566,8 +600,6 @@ class RunnerPath(unittest.TestCase):
     n = 0
 
     def setUp(self):
-        if not tg.cpu_model().startswith(tg.EXPECTED_CPU):
-            self.skipTest("the real guard needs the verified sensor")
         RunnerPath.n += 1
         self.h = Path(tempfile.mkdtemp(prefix="tgrun-"))
         self.name = f"h{os.getpid()}r{RunnerPath.n}"
@@ -586,6 +618,7 @@ class RunnerPath(unittest.TestCase):
         digest = hashlib.sha256(b"seed\n").hexdigest()
         (self.h / "seed" / "SEED_MANIFEST.sha256").write_text(f"{digest}  a.txt\n")
         (self.h / "driver.sh").write_text(DRIVER)
+        (self.h / "temp").write_text("50000")                     # synthetic Tctl, 50 C: the only thermal source
         self.sentinel = subprocess.Popen(["sleep", "900"], start_new_session=True)
         self.env = {k: v for k, v in os.environ.items() if not k.startswith(("QWSE_THERMAL_TEST_", "HARNESS_"))}
         self.env.pop("LD_LIBRARY_PATH", None)
@@ -627,6 +660,36 @@ class RunnerPath(unittest.TestCase):
     def assert_no_orphans(self):
         self.assertFalse(active(f"qwse-rr1-{self.name}.scope"))
         self.assertFalse(active(f"qwse-thermal-{self.name}.service"))
+        self.assertFalse((self.h / "real_sensor_touched").exists(), "the real sensor was used")
+
+    def set_temp(self, milli, frozen=False):
+        (self.h / "temp.new").write_text(str(milli))
+        os.replace(self.h / "temp.new", self.h / "temp")
+        if frozen:
+            (self.h / "frozen").touch()
+
+    def when_watching(self, action, timeout=120):
+        """Runs action() in a thread as soon as the guard service reports 'watching'."""
+        def go():
+            t0 = time.time()
+            while time.time() - t0 < timeout:
+                s = self.j("thermal.json")
+                if s and s.get("status") == "watching":
+                    action()
+                    return
+                time.sleep(0.5)
+        th = threading.Thread(target=go, daemon=True)
+        th.start()
+        return th
+
+    def assert_synthetic(self):
+        s = self.j("thermal.json")
+        self.assertEqual(s["sensor"]["driver"], "SYNTHETIC")
+        self.assertTrue(s["sensor_injected"])
+        self.assertFalse(s["test_mode"])                     # production timings and systemctl, not test mode
+        self.assertEqual((s["thresholds_c"], s["interval_s"], s["stale_s"]),
+                         ({"warn": 90.0, "stop_persistent": 95.0, "persist_s": 10.0, "stop_immediate": 100.0}, 2.0, 60.0))
+        return s
 
     def test_r1_normal(self):
         rc, out = self.run_suite()
@@ -643,6 +706,12 @@ class RunnerPath(unittest.TestCase):
                   "scope_exit"):
             self.assertEqual(stat_mode(d / f"{self.name}.{n}"), 0o600, n)
         self.assertEqual(self.j("wrapper.json")["records_ok"], True)
+        s = self.assert_synthetic()
+        self.assertIsNone(s["intervention"])
+        ts = [float(x.split()[0]) for x in (self.h / "reads.watch").read_text().splitlines()]
+        watch_gaps = [b - a for a, b in zip(ts, ts[1:]) if b - a > 1.0]     # waiting-for-scope checks are 0.25 s
+        self.assertGreaterEqual(len(watch_gaps), 2, ts)
+        self.assertTrue(all(1.5 < g < 3.5 for g in watch_gaps), watch_gaps)      # sampling every 2 s
         self.assert_no_orphans()
 
     def test_r2_runner_preflight_refused(self):
@@ -697,6 +766,106 @@ class RunnerPath(unittest.TestCase):
         self.assertEqual(rc, 75, out)
         self.assertIn("runner ends", out)
         self.assertLess(self.took, 60, "rr1_guard.py kept waiting for a scope that never started")
+
+
+    # ---- thresholds and sensor faults through the production runner path (synthetic temperatures only)
+    def run_with(self, action, t0a="sleep:30", **env):
+        self.when_watching(action)
+        return self.run_suite(HARNESS_T0A=t0a, **env)
+
+    def test_r8_warning_at_90(self):
+        rc, out = self.run_with(lambda: self.set_temp(90000), t0a="sleep:16")
+        self.assertEqual(rc, 0, out)
+        s = self.assert_synthetic()
+        self.assertGreater(s["warn_samples"], 0)
+        self.assertIsNone(s["intervention"])
+        self.assertEqual(s["status"], "scope ended")
+        self.assert_no_orphans()
+
+    def test_r9_94_warns_never_stops(self):
+        rc, out = self.run_with(lambda: self.set_temp(94000), t0a="sleep:20")
+        self.assertEqual(rc, 0, out)
+        s = self.assert_synthetic()
+        self.assertGreater(s["warn_samples"], 3)
+        self.assertIsNone(s["intervention"])
+        self.assert_no_orphans()
+
+    def test_r10_95_for_less_than_10_s(self):
+        def burst():
+            self.set_temp(95000)
+            time.sleep(6)
+            self.set_temp(60000)
+        rc, out = self.run_with(burst, t0a="sleep:22")
+        self.assertEqual(rc, 0, out)
+        s = self.assert_synthetic()
+        self.assertGreaterEqual(s["max_c"], 95.0)
+        self.assertIsNone(s["intervention"])
+        self.assert_no_orphans()
+
+    def test_r11_95_persistent_orderly_stop(self):
+        rc, out = self.run_with(lambda: self.set_temp(95000), t0a="sleep:90")
+        self.assertEqual(rc, 75, out)
+        self.assertIn("runner ends", out)
+        s = self.assert_synthetic()
+        self.assertIn(">= 95 C for", s["intervention"]["reason"])
+        self.assertTrue(s["status"].startswith("stopped:"), s["status"])
+        self.assertIn(s["stop"]["outcome"], ("orderly_completed", "forced_completed"))
+        self.assertLess(self.took, 80)
+        self.assert_no_orphans()
+
+    def test_r12_100_one_sample_immediate_stop(self):
+        def spike():
+            self.set_temp(100000)
+            time.sleep(2.5)
+            self.set_temp(50000)
+        rc, out = self.run_with(spike, t0a="sleep:90")
+        self.assertEqual(rc, 75, out)
+        s = self.assert_synthetic()
+        self.assertIn("immediate stop", s["intervention"]["reason"])
+        self.assertTrue(s["status"].startswith("stopped:"), s["status"])
+        self.assert_no_orphans()
+
+    def test_r13_sensor_stops_updating(self):
+        rc, out = self.run_with(lambda: self.set_temp(55000, frozen=True), t0a="sleep:150", timeout=400)
+        self.assertEqual(rc, 75, out)
+        s = self.assert_synthetic()
+        self.assertIn("sensor not updating", s["intervention"]["reason"])
+        self.assertTrue(s["status"].startswith("stopped:"), s["status"])
+        self.assert_no_orphans()
+
+    def test_r14_sensor_invalid(self):
+        rc, out = self.run_with(lambda: self.set_temp("not-a-number"), t0a="sleep:90")
+        self.assertEqual(rc, 75, out)
+        s = self.assert_synthetic()
+        self.assertIn("not numeric", s["intervention"]["reason"])
+        self.assert_no_orphans()
+
+    def test_r15_sensor_missing(self):
+        rc, out = self.run_with(lambda: (self.h / "temp").unlink(), t0a="sleep:90")
+        self.assertEqual(rc, 75, out)
+        s = self.assert_synthetic()
+        self.assertIn("unreadable", s["intervention"]["reason"])
+        self.assert_no_orphans()
+
+    def test_r16_guard_service_terminated(self):
+        rc, out = self.run_with(lambda: sc("stop", f"qwse-thermal-{self.name}.service"), t0a="sleep:90")
+        # the scope is BindsTo the guard and ends with it; the wrapper closes the guard record (E2E validation D2,
+        # scenario 8) and its non-zero exit (74 records incomplete or 75) ends the runner
+        self.assertIn(rc, (74, 75), out)
+        self.assertIn("runner ends", out)
+        s = self.j("thermal.json")
+        self.assertFalse(s["protection_active"])
+        self.assertLess(self.took, 80)
+        self.assertTrue((self.h / "t0a_ran").exists())
+        self.assert_no_orphans()
+
+    def test_r17_scope_stopped(self):
+        rc, out = self.run_with(lambda: (time.sleep(3), sc("stop", f"qwse-rr1-{self.name}.scope")), t0a="sleep:90")
+        self.assertLess(self.took, 80)
+        s = self.assert_synthetic()
+        self.assertIsNone(s["intervention"])
+        self.assertEqual(s["status"], "scope ended")
+        self.assert_no_orphans()
 
 
 if __name__ == "__main__":

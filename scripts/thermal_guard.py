@@ -263,8 +263,9 @@ def ownership_problem(p: dict, unit: str, run_id: str, guard_unit: str, uid: int
 
 # ---------------------------------------------------------------- guard
 class Guard:
-    def __init__(self, a):
+    def __init__(self, a, sensor=None):
         self.a = a
+        self.sensor = sensor                  # injected source (Python API only, see main); None = verified sysfs sensor
         self.test = a.test_sensor is not None
         self.sd = Systemd(os.environ.get("THERMAL_GUARD_SYSTEMCTL", "systemctl") if self.test else "systemctl")
         self.stale_s = a.stale_s if self.test and a.stale_s else STALE_S
@@ -279,7 +280,8 @@ class Guard:
         mine = own_cgroup()
         self.guard_unit = Path(mine).name
         self.s = {"schema": 1, "run_id": a.run_id, "unit": a.unit, "guard_unit": self.guard_unit, "guard_pid": os.getpid(),
-                  "guard_cgroup": mine, "test_mode": self.test, "started": now(), "status": "starting",
+                  "guard_cgroup": mine, "test_mode": self.test, "sensor_injected": sensor is not None,
+                  "started": now(), "status": "starting",
                   "protection_active": False,
                   "thresholds_c": {"warn": WARN_C, "stop_persistent": PERSIST_C, "persist_s": PERSIST_S,
                                    "stop_immediate": IMMEDIATE_C},
@@ -332,7 +334,7 @@ class Guard:
         self.signalled = signal.Signals(signum).name
 
     def read(self, fresh: Freshness, t: float) -> float:
-        c = read_celsius(self.sensor_path)
+        c = self.sensor.read() if self.sensor is not None else read_celsius(self.sensor_path)
         fresh.check(t, c)
         return c
 
@@ -346,13 +348,15 @@ class Guard:
             return EXIT_REFUSED
         self.event("start", unit=self.a.unit, guard_unit=self.guard_unit, test_mode=self.test)
         try:
-            if self.test:
+            if self.sensor is not None:
+                self.s["sensor"] = dict(self.sensor.describe())
+            elif self.test:
                 self.s["sensor"] = {"driver": "TEST", "label": "TEST", "path": self.a.test_sensor}
             else:
                 self.s["sensor"] = discover_sensor()
             self.sensor_path = self.s["sensor"]["path"]
             fresh = Freshness(self.stale_s)
-            read_celsius(self.sensor_path)
+            self.sensor.read() if self.sensor is not None else read_celsius(self.sensor_path)
         except SensorError as e:
             return self.finish("refused: no reliable sensor", EXIT_REFUSED, reason=str(e))
         if not self.guard_unit.endswith(".service"):
@@ -547,22 +551,26 @@ class Guard:
 
 
 # ---------------------------------------------------------------- preflight
-def preflight(a) -> int:
-    res = {"time": now(), "ok": False, "test_mode": a.test_sensor is not None}
+def preflight(a, source=None) -> int:
+    res = {"time": now(), "ok": False, "test_mode": a.test_sensor is not None, "sensor_injected": source is not None}
     try:
-        sensor = {"driver": "TEST", "label": "TEST", "path": a.test_sensor} if a.test_sensor else discover_sensor()
+        if source is not None:
+            sensor = dict(source.describe())
+        else:
+            sensor = {"driver": "TEST", "label": "TEST", "path": a.test_sensor} if a.test_sensor else discover_sensor()
         res["sensor"] = sensor
+        read = source.read if source is not None else (lambda: read_celsius(sensor["path"]))
         vals, t0 = [], time.monotonic()
         while time.monotonic() - t0 < 3.0:
-            vals.append(read_celsius(sensor["path"]))
+            vals.append(read())
             time.sleep(0.25)
         if len(set(vals)) < 2 and not a.test_sensor:
             raise SensorError(f"sensor did not change in 3 s ({vals[0]} C): not updating")
         deadline = time.monotonic() + (a.wait_cool or 0)
-        c = read_celsius(sensor["path"])
+        c = read()
         while c >= WARN_C and time.monotonic() < deadline:
             time.sleep(INTERVAL_S)
-            c = read_celsius(sensor["path"])
+            c = read()
         res["celsius"] = c
         if c >= WARN_C:
             raise SensorError(f"CPU at {c:.1f} C >= {WARN_C:.0f} C: too hot to start a heavy session")
@@ -574,7 +582,11 @@ def preflight(a) -> int:
     return EXIT_OK if res["ok"] else EXIT_REFUSED
 
 
-def main(argv=None) -> int:
+def main(argv=None, *, sensor=None) -> int:
+    """sensor: an object with describe() -> dict and read() -> float (degrees C, SensorError when unusable) that
+    replaces the verified sysfs sensor. Python API only, for test harnesses: no command-line option or environment
+    variable reaches it, so operational runs (the CLI) always read the verified k10temp Tctl. Thresholds, sampling,
+    staleness, timeouts and the stop logic stay the production ones; the records carry sensor_injected."""
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     pf = sub.add_parser("preflight")
@@ -589,8 +601,11 @@ def main(argv=None) -> int:
     for opt in ("--stale-s", "--stop-timeout", "--appear-timeout", "--interval"):   # honoured in test mode only
         w.add_argument(opt, type=float)
     a = ap.parse_args(argv)
+    if sensor is not None and a.test_sensor:
+        print("an injected sensor cannot be combined with --test-sensor", file=sys.stderr)
+        return EXIT_REFUSED
     if a.cmd == "preflight":
-        return preflight(a)
+        return preflight(a, sensor)
     if not RUN_ID_RE.match(a.run_id) or not UNIT_RE.match(a.unit):
         print(f"invalid run id {a.run_id!r} or unit {a.unit!r}", file=sys.stderr)
         return EXIT_REFUSED
@@ -609,7 +624,7 @@ def main(argv=None) -> int:
     except (OSError, qwse_private.RecordError) as e:
         print(f"record directory refused: {e}", file=sys.stderr)
         return EXIT_REFUSED
-    return Guard(a).run()
+    return Guard(a, sensor).run()
 
 
 if __name__ == "__main__":
