@@ -45,7 +45,9 @@ EXPECTED_RESTRICTED = {
     "test_reason_dev_private.NativeManifest.test_frozen_and_reverified": ["external_tool_execution"],
     "test_reason_dev_private.NativeManifest.test_drift_detected": ["external_tool_execution"],
     "test_reason_dev_private.NativeManifest.test_private_copies_and_vendored_python": ["heldout_access"],
+    "test_thermal_guard.Logic.test_real_sensor_discovery": ["environmental_diagnostic"],
 }
+GATED = {k.split(".")[0] + ".py" for k in EXPECTED_RESTRICTED}
 
 
 def clean_env(**extra):
@@ -66,25 +68,26 @@ class Fixture:
             shutil.copy2(HERE / f, self.d / f)
         m = str(self.marks)
         mark = f"def mark(n):\n    open({m!r} + '/' + n, 'w').write(n)\n"
+        g = '"""synthetic restricted module"""\n' + policy.GATE
         self.modules = {
             "test_a_safe.py": ("import unittest\n" + mark + "class A(unittest.TestCase):\n"
                                "    def test_one(self):\n        mark('a_one')\n"
                                "    def test_two(self):\n        mark('a_two')\n"),
-            "test_b_tool.py": ("import unittest\n" + mark + "mark('b_imported')\n"
+            "test_b_tool.py": (g + "import unittest\n" + mark + "mark('b_imported')\n"
                                "class B(unittest.TestCase):\n    def test_tool(self):\n        mark('b_ran')\n"),
-            "test_c_mixed.py": ("import unittest\n" + mark + "class C(unittest.TestCase):\n"
+            "test_c_mixed.py": (g + "import unittest\n" + mark + "class C(unittest.TestCase):\n"
                                 "    def test_safe(self):\n        mark('c_safe')\n"
                                 "    def test_restricted(self):\n        mark('c_restricted')\n"),
             "test_d_unclassified.py": ("import unittest\n" + mark + "mark('d_imported')\n"
                                        "class D(unittest.TestCase):\n    def test_x(self):\n        mark('d_ran')\n"),
             "test_e_stale.py": ("import unittest\n" + mark + "mark('e_imported')\n"
                                 "class E(unittest.TestCase):\n    def test_x(self):\n        mark('e_ran')\n"),
-            "test_f_env.py": ("import os, unittest, json\n" + mark +
+            "test_f_env.py": (g + "import os, unittest, json\n" + mark +
                               "class F(unittest.TestCase):\n    def test_env(self):\n"
                               f"        open({m!r} + '/env.json', 'w').write(json.dumps(sorted(k for k in os.environ if k.startswith('QWSE_'))))\n"
                               "@unittest.skipUnless(os.environ.get('QWSE_REAL_TESTS') == '1', 'off')\n"
                               "class G(unittest.TestCase):\n    def test_real(self):\n        mark('g_real')\n"),
-            "test_h_heldout.py": ("import unittest\n" + mark +
+            "test_h_heldout.py": (g + "import unittest\n" + mark +
                                   "class H(unittest.TestCase):\n    def test_safe(self):\n        mark('h_safe')\n"
                                   "    def test_heldout(self):\n        mark('h_heldout')\n"),
         }
@@ -97,11 +100,10 @@ class Fixture:
                      "test_e_stale.py": ("safe", {"E.test_x": ["safe_synthetic"]}),
                      "test_f_env.py": ("safe", {"F.test_env": ["safe_synthetic"], "G.test_real": ["network_access"]}),
                      "test_h_heldout.py": ("safe", {"H.test_safe": ["safe_synthetic"], "H.test_heldout": ["heldout_access"]}),
-                     "test.py": ("safe", {"PolicyGuard.test_guard_installed_restricted_modules_not_imported": ["safe_synthetic"],
-                                          "PolicyGuard.test_inherited_opt_in_variables_removed": ["safe_synthetic"]})}
+                     "test.py": ("safe", {t: ["safe_synthetic"] for t in policy.scan(HERE / "test.py")})}
         self.write_registry()
 
-    def write_registry(self):
+    def write_registry(self, manifest=True):
         reg = {}
         for n, (imp, tests) in self.cats.items():
             if not (self.d / n).exists():
@@ -109,8 +111,18 @@ class Fixture:
             sha = hashlib.sha256((self.d / n).read_bytes()).hexdigest()
             if n == "test_e_stale.py":
                 sha = "0" * 64                                   # reviewed at another content
-            reg[n] = {"sha256": sha, "import": imp, "notes": "synthetic", "tests": tests}
-        (self.d / "_test_registry.py").write_text('"""synthetic"""\nREGISTRY = ' + repr(reg) + "\n")
+            reg[n] = {"sha256": sha, "import": imp, "notes": "synthetic", "tests": tests,
+                      "gate": any(c != ["safe_synthetic"] for c in tests.values())}
+        doc = {"meta": {"registry_version": 2, "protocol": 2, "manifest": "MANIFEST.sha256"}, "modules": reg}
+        (self.d / "_test_registry.py").write_text('"""synthetic"""\nREGISTRY = ' + repr(doc) + "\n")
+        if manifest:
+            self.write_manifest()
+
+    def write_manifest(self):
+        names = ["_test_registry.py", "_qwse_test_policy.py"] + [n for n, (_, t) in self.cats.items()
+                                                                  if (self.d / n).exists() and any(c != ["safe_synthetic"] for c in t.values())]
+        (self.d / "MANIFEST.sha256").write_text("# synthetic safety manifest\n" + "".join(
+            f"{hashlib.sha256((self.d / n).read_bytes()).hexdigest()}  {n}\n" for n in names))
 
     def drop_bad(self):
         (self.d / "test_d_unclassified.py").unlink()
@@ -161,7 +173,12 @@ class Discovery(FixtureCase):
         r = subprocess.run([sys.executable, "-m", "unittest", "-v"], cwd=self.t / "pkgroot", env=self.env,
                            capture_output=True, text=True, timeout=120)
         self.assertNotEqual(r.returncode, 0, r.stderr)
-        self.assertIn("refused (unclassified)", r.stderr)
+        self.assertIn("discovery refused before any import", r.stderr)     # protocol 2: nothing is imported
+        self.assertEqual(fx.marked(), set())
+        fx.drop_bad()
+        r = subprocess.run([sys.executable, "-m", "unittest", "-v"], cwd=self.t / "pkgroot", env=self.env,
+                           capture_output=True, text=True, timeout=120)
+        self.assertEqual(r.returncode, 0, r.stderr)
         marks = fx.marked()
         self.assert_never_executed(marks)
         self.assertTrue({"a_one", "c_safe"} <= marks, r.stderr[-2000:])
@@ -181,6 +198,201 @@ class Discovery(FixtureCase):
         self.assert_never_executed(fx.marked())
 
 
+class DirectInvocation(FixtureCase):
+    """Restricted modules refuse every path that bypasses the policy guard, before their own imports."""
+
+    def setUp(self):
+        super().setUp()
+        self.fx = Fixture(self.t / "root", package=True)
+        self.fx.drop_bad()
+
+    def py(self, *a, cwd=None):
+        return subprocess.run([sys.executable, *a], cwd=cwd or self.fx.d, env=self.env, capture_output=True, text=True,
+                              timeout=120)
+
+    def assert_refused(self, r, marks=()):
+        self.assertNotEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("QWSE test policy", r.stdout + r.stderr)
+        self.assert_never_executed(self.fx.marked())
+        for m in marks:
+            self.assertNotIn(m, self.fx.marked())
+
+    def test_unittest_module_selection(self):
+        for mod in ("test_b_tool", "test_c_mixed", "test_h_heldout", "test_f_env"):
+            r = self.py("-m", "unittest", mod)
+            self.assert_refused(r, ("c_safe", "h_safe"))
+            self.assertIn("was not loaded by the test policy guard", r.stderr)
+
+    def test_unittest_single_test_selection(self):
+        self.assert_refused(self.py("-m", "unittest", "test_c_mixed.C.test_restricted"), ("c_safe",))
+
+    def test_discovery_pattern(self):
+        r = self.py("-m", "unittest", "discover", "-s", str(self.fx.d), "-p", "test_[bch]*", cwd=self.t)
+        self.assert_refused(r, ("c_safe", "h_safe"))
+
+    def test_plain_import_and_import_from_another_module(self):
+        self.assert_refused(self.py("-c", "import test_c_mixed"))
+        (self.fx.d / "test_i_imports.py").write_text("import unittest\nimport test_b_tool\n"
+                                                     "class I(unittest.TestCase):\n    def test_x(self):\n        pass\n")
+        self.fx.cats["test_i_imports.py"] = ("safe", {"I.test_x": ["safe_synthetic"]})
+        self.fx.write_registry()
+        self.assert_refused(self.py("-m", "unittest", "test_i_imports"))
+
+    def test_script_and_runpy(self):
+        self.assert_refused(self.py(str(self.fx.d / "test_c_mixed.py")), ("c_safe",))
+        self.assert_refused(self.py("-m", "test_c_mixed"), ("c_safe",))
+        r = self.py("-m", "tests.test_c_mixed", cwd=self.fx.d.parent)     # runpy through the package: guard active
+        self.assert_refused(r, ("c_safe",))
+
+    def test_package_selection_runs_safe_part_only(self):
+        r = self.py("-m", "unittest", "-v", "tests.test_c_mixed", cwd=self.fx.d.parent)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("c_safe", self.fx.marked())
+        self.assertIn("excluded (real_model_metadata)", r.stderr)
+        r = self.py("-m", "unittest", "-v", "tests.test_b_tool", cwd=self.fx.d.parent)
+        self.assertNotEqual(r.returncode, 0)                      # explicit selection of an excluded module: refused
+        self.assertIn("test_b_tool.py excluded (external_tool_execution); not imported", r.stderr)
+        self.assert_never_executed(self.fx.marked())
+
+    def test_changed_module_refused_even_through_the_guard(self):
+        with open(self.fx.d / "test_c_mixed.py", "a") as f:
+            f.write("\n# changed after the review\n")
+        r = self.py("-m", "unittest", "discover", "-s", str(self.fx.d), cwd=self.t)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("test_c_mixed.py refused (stale)", r.stderr)
+        self.assertNotIn("c_safe", self.fx.marked())
+        self.assert_refused(self.py("-c", "import test; import test_c_mixed"), ("c_safe",))
+
+    def test_manifest_or_registry_unavailable(self):
+        (self.fx.d / "MANIFEST.sha256").unlink()
+        r = self.py(str(self.fx.d / "_qwse_test_policy.py"), "plan")
+        self.assertEqual(r.returncode, 3)
+        self.assertIn("safety manifest unavailable", r.stdout)
+        r = self.py("-m", "unittest", "discover", "-s", str(self.fx.d), cwd=self.t)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertNotIn("c_safe", self.fx.marked())
+        self.fx.write_manifest()
+        (self.fx.d / "_test_registry.py").unlink()
+        self.assert_refused(self.py("-c", "import test_c_mixed"), ("c_safe",))
+        self.assertEqual(self.py(str(self.fx.d / "_qwse_test_policy.py"), "plan").returncode, 1)  # no registry: error
+
+
+class Integrity(FixtureCase):
+    def setUp(self):
+        super().setUp()
+        self.fx = Fixture(self.t)
+        self.fx.drop_bad()
+
+    def problems(self):
+        return " | ".join(policy.classify(self.fx.d)["problems"])
+
+    def test_clean(self):
+        self.assertEqual(self.problems(), "")
+
+    def test_test_added_or_removed_with_matching_sha(self):
+        src = (self.fx.d / "test_a_safe.py").read_text()
+        (self.fx.d / "test_a_safe.py").write_text(src + "    def test_three(self):\n        pass\n")
+        self.fx.write_registry()                                  # sha re-pinned, test list not updated
+        self.assertIn("tests differ from the registry (unlisted ['A.test_three']", self.problems())
+        (self.fx.d / "test_a_safe.py").write_text(src.replace("    def test_two(self):\n        mark('a_two')\n", ""))
+        self.fx.write_registry()
+        self.assertIn("missing ['A.test_two']", self.problems())
+
+    def test_module_replaced_or_modified(self):
+        (self.fx.d / "test_c_mixed.py").write_text((self.fx.d / "test_a_safe.py").read_text())
+        self.assertIn("test_c_mixed.py: changed since its classification", self.problems())
+
+    def test_category_or_registry_changed_after_freeze(self):
+        self.fx.cats["test_c_mixed.py"] = ("safe", {"C.test_safe": ["safe_synthetic"], "C.test_restricted": ["inference"]})
+        self.fx.write_registry(manifest=False)                    # registry edited, manifest not re-frozen
+        self.assertIn("_test_registry.py: not in the safety manifest or changed since the freeze", self.problems())
+
+    def test_gate_removed_or_moved(self):
+        src = (self.fx.d / "test_c_mixed.py").read_text()
+        moved = src.replace(policy.GATE, "").replace("import unittest\n", "import unittest\n" + policy.GATE, 1)
+        (self.fx.d / "test_c_mixed.py").write_text(moved)
+        self.fx.write_registry()
+        self.assertIn("test_c_mixed.py: restricted tests but the in-module gate is not its first code", self.problems())
+
+    def test_unfrozen_gated_module(self):
+        with open(self.fx.d / "test_c_mixed.py", "a") as f:
+            f.write("\n")
+        self.fx.write_registry(manifest=False)
+        self.fx.write_manifest()
+        (self.fx.d / "MANIFEST.sha256").write_text("\n".join(l for l in (self.fx.d / "MANIFEST.sha256").read_text().splitlines()
+                                                           if not l.endswith("test_c_mixed.py")) + "\n")
+        self.assertIn("test_c_mixed.py: not frozen in the safety manifest", self.problems())
+
+
+class Packages(FixtureCase):
+    def pkg(self, fx, name, init=True, nested=False):
+        d = fx.d / name
+        d.mkdir()
+        body = f"open({str(fx.marks)!r} + '/{name}_imported', 'w').write('x')\n"
+        if init:
+            (d / "__init__.py").write_text(body)
+        else:
+            (d / "test_ns.py").write_text(body + "import unittest\nclass N(unittest.TestCase):\n    def test_n(self):\n        pass\n")
+        if nested:
+            (d / "inner").mkdir()
+            (d / "inner" / "__init__.py").write_text(f"open({str(fx.marks)!r} + '/inner_imported', 'w').write('x')\n")
+        return d
+
+    def test_unknown_package_package_discovery_refused_before_import(self):
+        fx = Fixture(self.t / "root", package=True)
+        fx.drop_bad()
+        self.pkg(fx, "aa_pkg", nested=True)
+        r = subprocess.run([sys.executable, "-m", "unittest", "-v"], cwd=fx.d.parent, env=self.env, capture_output=True,
+                           text=True, timeout=120)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("discovery refused before any import", r.stderr)
+        self.assertEqual(fx.marked(), set())                      # neither the package nor any test ran
+
+    def test_unknown_package_flat_discovery_after_the_guard(self):
+        fx = Fixture(self.t)
+        fx.drop_bad()
+        self.pkg(fx, "zz_pkg", nested=True)
+        r = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", str(fx.d)], cwd=self.t, env=self.env,
+                           capture_output=True, text=True, timeout=120)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("package zz_pkg inside the tests tree is not registered", r.stderr)
+        self.assertNotIn("zz_pkg_imported", fx.marked())
+        self.assertNotIn("inner_imported", fx.marked())
+
+    def test_unknown_package_flat_discovery_before_the_guard_is_detected(self):
+        # documented limit: flat discovery imports 'aa_pkg' (sorts before test.py) before any project code runs
+        fx = Fixture(self.t)
+        fx.drop_bad()
+        self.pkg(fx, "aa_pkg")
+        r = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", str(fx.d), "-v"], cwd=self.t,
+                           env=self.env, capture_output=True, text=True, timeout=120)
+        self.assertIn("aa_pkg_imported", fx.marked())             # the gap, shown rather than hidden
+        self.assertNotEqual(r.returncode, 0)                      # ... and the run fails
+        self.assertIn("package code from the tests tree ran before the guard", r.stderr)
+        self.assert_never_executed(fx.marked())                   # restricted tests still never ran
+
+    def test_namespace_package_refused(self):
+        fx = Fixture(self.t)
+        fx.drop_bad()
+        self.pkg(fx, "zz_ns", init=False)
+        r = subprocess.run([sys.executable, "-c", "import test; import zz_ns.test_ns"], cwd=fx.d, env=self.env,
+                           capture_output=True, text=True, timeout=120)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("inside the tests tree is not registered", r.stderr)
+        self.assertNotIn("zz_ns_imported", fx.marked())
+        r = subprocess.run([sys.executable, str(fx.d / "_qwse_test_policy.py"), "plan"], cwd=fx.d, env=self.env,
+                           capture_output=True, text=True, timeout=120)
+        self.assertEqual(r.returncode, 3)
+        self.assertIn("zz_ns/: unexpected directory or package", r.stdout)
+
+    def test_pytest_hook_ignores_everything_with_an_unknown_package(self):
+        fx = Fixture(self.t)
+        fx.drop_bad()
+        self.pkg(fx, "zz_pkg")
+        self.assertTrue(policy.pytest_ignore(fx.d / "test_a_safe.py", self.t, fx.d))
+        self.assertTrue(policy.pytest_ignore(fx.d / "zz_pkg", self.t, fx.d))
+
+
 class Runner(FixtureCase):
     def run_policy(self, fx, *a):
         return subprocess.run([sys.executable, str(fx.d / "_qwse_test_policy.py"), *a], cwd=fx.d, env=self.env,
@@ -197,7 +409,7 @@ class Runner(FixtureCase):
         fx.drop_bad()
         r = self.run_policy(fx, "plan")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertIn("selected 7 tests; excluded 4", r.stdout)
+        self.assertIn("selected 8 tests; excluded 4", r.stdout)
         self.assertIn("ignored inherited variables: QWSE_ANYTHING, QWSE_PRIVATE_SUITE_TEST_REASON_DEV, QWSE_REAL_TESTS",
                       r.stdout)
         r = self.run_policy(fx, "run")
@@ -205,7 +417,7 @@ class Runner(FixtureCase):
         self.assert_never_executed(fx.marked())
         rec = next((self.t / "state/qwse/test-runs").iterdir())
         res = json.loads((rec / "result.json").read_text())
-        self.assertEqual((res["exit"], res["run"], res["skipped"], res["excluded"]), (0, 7, 0, 4))
+        self.assertEqual((res["exit"], res["run"], res["skipped"], res["excluded"]), (0, 8, 0, 4))
         sel = json.loads((rec / "selection.json").read_text())
         self.assertNotIn("test_c_mixed.C.test_restricted", sel["selected"])
         self.assertEqual(sel["excluded"]["test_h_heldout.H.test_heldout"], ["heldout_access"])
@@ -256,7 +468,7 @@ class Registry(unittest.TestCase):
         self.assertEqual(p["problems"], [])
         self.assertEqual(p["excluded"], EXPECTED_RESTRICTED)
         self.assertFalse(any(k.startswith("test_moe_capture.") for k in p["selected"]))
-        self.assertEqual(policy.load_registry()["test_moe_capture.py"]["import"], "never")
+        self.assertEqual(policy.load_registry()["modules"]["test_moe_capture.py"]["import"], "never")
         every = policy.plan(HERE, allow=set(policy.RESTRICTED))
         for k, cats in EXPECTED_RESTRICTED.items():
             self.assertEqual(k in every["excluded"], "heldout_access" in cats or k.startswith("test_moe_capture."), k)
@@ -267,8 +479,17 @@ class Registry(unittest.TestCase):
         (bad / "_test_registry.py").write_text("import os\nREGISTRY = {}\n")
         with self.assertRaises(policy.PolicyError):
             policy.load_registry(bad / "_test_registry.py")
-        (bad / "_test_registry.py").write_text('REGISTRY = {"test_x.py": {"sha256": "' + "0" * 64 +
-                                               '", "import": "safe", "notes": "", "tests": {"A.test_x": ["safe_synthetic", "inference"]}}}\n')
+        meta = '{"registry_version": 2, "protocol": 2, "manifest": "M"}'
+        for entry in ('{"sha256": "' + "0" * 64 + '", "import": "safe", "notes": "", "gate": True, '
+                      '"tests": {"A.test_x": ["safe_synthetic", "inference"]}}',                        # mixed safe
+                      '{"sha256": "' + "0" * 64 + '", "import": "safe", "notes": "", "gate": True, '
+                      '"tests": {"A.test_x": ["gpu"]}}',                                                 # unknown category
+                      '{"sha256": "' + "0" * 64 + '", "import": "safe", "notes": "", "gate": False, '
+                      '"tests": {"A.test_x": ["inference"]}}'):                                         # restricted, ungated
+            (bad / "_test_registry.py").write_text('REGISTRY = {"meta": ' + meta + ', "modules": {"test_x.py": ' + entry + '}}\n')
+            with self.assertRaises(policy.PolicyError):
+                policy.load_registry(bad / "_test_registry.py")
+        (bad / "_test_registry.py").write_text('REGISTRY = {"meta": {"registry_version": 1, "protocol": 2, "manifest": "M"}, "modules": {}}\n')
         with self.assertRaises(policy.PolicyError):
             policy.load_registry(bad / "_test_registry.py")
 
@@ -314,7 +535,7 @@ class PytestHooks(unittest.TestCase):
 
     def test_modifyitems_deselects_and_refuses(self):
         c, fake = self.load_conftest(ROOT / "conftest.py" if (ROOT / "conftest.py").exists() else HERE / "conftest.py")
-        some_safe = next(t for t in policy.load_registry()["test_core.py"]["tests"])
+        some_safe = next(t for t in policy.load_registry()["modules"]["test_core.py"]["tests"])
         Item = type("Item", (), {"__init__": lambda s, n: setattr(s, "nodeid", n)})
         items = [Item("phase4/tests/test_core.py::" + some_safe.replace(".", "::")),
                  Item("phase4/tests/test_reason_dev.py::TestReasonDev::test_tokens_and_repetition"),
