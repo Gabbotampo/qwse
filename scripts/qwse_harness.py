@@ -41,6 +41,9 @@ REPO = Path(__file__).resolve().parents[1]
 SITE = REPO / ".venv" / "lib" / f"python{sys.version_info.major}.{sys.version_info.minor}" / "site-packages"
 PYTHON = "/usr/bin/python3"          # the interpreter the repository venv itself points to (.venv/bin/python3)
 EXPORT_DEST = Path.home() / "Progetti" / "qwse-public"
+NATIVE_MANIFEST = "phase4/specs/reason_dev_native_deps.json"   # frozen by FROZEN_reason-dev-native-v1.sha256
+GGUF_PY = "tools/llama.cpp-p3/gguf-py"
+REASON_MODEL = "models/candidates/huihui-qwen3.6-35b-a3b-abliterated/Huihui-Qwen3.6-35B-A3B-abliterated.i1-Q4_K_M.gguf"
 
 # --------------------------------------------------------------- what each harness needs (from the code, read-only)
 SETS = {
@@ -78,6 +81,16 @@ SETS = {
         "third_party": ["psutil", "requests"],
     },
 }
+_GGUF_FILES = [f"{GGUF_PY}/gguf/{n}" for n in ("__init__.py", "constants.py", "gguf.py", "gguf_reader.py",
+               "gguf_writer.py", "lazy.py", "metadata.py", "py.typed", "quants.py", "tensor_mapping.py", "utility.py", "vocab.py")]
+SETS["reason_dev"] = {
+    "entry": "benchmarks/harness/run_reason_dev.py",
+    "files": ["benchmarks/harness/run_reason_dev.py", "benchmarks/harness/common.py", "benchmarks/harness/reason_metrics.py",
+              "benchmarks/tasks/reason_dev.py", "benchmarks/tasks/reason_dev_manifest.py", *_GGUF_FILES],
+    "native": True,               # + llama-tokenize and its six libraries from NATIVE_MANIFEST (dest = SONAME names)
+    "imports": {"benchmarks/harness": ["common", "reason_metrics"], GGUF_PY: ["gguf"]},
+    "third_party": ["psutil", "requests", "numpy", "yaml"],
+}
 # per suite: the exact files of its workspace (its harness + only its own inputs) and its import plan; a workspace
 # never contains another suite's data
 _BQ = ["benchmarks/harness/bench_quality.py", "benchmarks/harness/common.py"]
@@ -85,27 +98,40 @@ _HE = ["benchmarks/tasks/humaneval_dev.py", "benchmarks/tasks/humaneval_common.p
 _BQ_IMP = {"benchmarks/harness": ["common"]}
 _TP = ["psutil", "requests"]
 SUITES = {
-    "he_dev": {"set": "bench_quality", "entry": "benchmarks/harness/bench_quality.py", "files": _BQ + _HE,
+    "he_dev": {"broker": True, "set": "bench_quality", "entry": "benchmarks/harness/bench_quality.py", "files": _BQ + _HE,
                "imports": {**_BQ_IMP, "benchmarks/tasks": ["humaneval_common"]}, "third_party": _TP},
-    "screen": {"set": "bench_quality", "entry": "benchmarks/harness/bench_quality.py",
+    "screen": {"broker": True, "set": "bench_quality", "entry": "benchmarks/harness/bench_quality.py",
                "files": _BQ + _HE + ["benchmarks/tasks/humaneval_dev_screen_ids.txt"],
                "imports": {**_BQ_IMP, "benchmarks/tasks": ["humaneval_common"]}, "third_party": _TP},
-    "code_hard": {"set": "bench_quality", "entry": "benchmarks/harness/bench_quality.py",
+    "code_hard": {"broker": True, "set": "bench_quality", "entry": "benchmarks/harness/bench_quality.py",
                   "files": _BQ + ["benchmarks/tasks/code_hard.py", "benchmarks/tasks/code_hard_gen.py"],
                   "imports": dict(_BQ_IMP), "third_party": _TP},
-    "ctx32k_tasks": {"set": "bench_quality", "entry": "benchmarks/harness/bench_quality.py",
+    "ctx32k_tasks": {"broker": True, "set": "bench_quality", "entry": "benchmarks/harness/bench_quality.py",
                      "files": _BQ + ["benchmarks/tasks/ctx32k_dev_v2.py", "benchmarks/tasks/ctx32k_dev.py"],
                      "imports": dict(_BQ_IMP), "third_party": _TP},
-    "zh_dev": {"set": "bench_quality", "entry": "scripts/run_zh_dev.sh",
+    "zh_dev": {"broker": True, "set": "bench_quality", "entry": "scripts/run_zh_dev.sh",
                "files": _BQ + ["benchmarks/tasks/zh_dev.py", "scripts/run_zh_dev.sh"],
                "imports": dict(_BQ_IMP), "third_party": _TP},
     "refusal": {"set": "bench_refusal", "entry": "benchmarks/harness/bench_refusal.py",
                 "files": list(SETS["bench_refusal"]["files"]), "imports": dict(SETS["bench_refusal"]["imports"]),
                 "third_party": _TP},
-    "agent_dev24": {"set": "agent_dev24", "entry": "benchmarks/agent/harness_dev24.py",
+    "reason_dev": {"set": "reason_dev", "entry": "benchmarks/harness/run_reason_dev.py",
+                   "files": None,                     # filled below: the reason_dev set + the native files
+                   "imports": dict(SETS["reason_dev"]["imports"]), "third_party": list(SETS["reason_dev"]["third_party"]),
+                   "locate_only": ["numpy", "yaml"],  # located, never imported, by the isolation probe
+                   "raw": "reason_dev.json", "model_mount": REASON_MODEL, "lib_dir": "tools/llama.cpp/build/bin"},
+    "agent_dev24": {"broker": True, "set": "agent_dev24", "entry": "benchmarks/agent/harness_dev24.py",
                     "files": list(SETS["agent_dev24"]["files"]), "imports": dict(SETS["agent_dev24"]["imports"]),
                     "third_party": _TP},
 }
+
+
+def native_dests() -> list[str]:
+    m = json.loads((REPO / NATIVE_MANIFEST).read_text())
+    return [m["binary"]["dest"]] + [x["dest"] for x in m["project_libraries"]]
+
+
+SUITES["reason_dev"]["files"] = list(SETS["reason_dev"]["files"]) + native_dests()
 # harness parts that CANNOT be isolated without weights, repository tools or sealed held-out data (not copied)
 BLOCKED = {
     "reason_dev": "benchmarks/harness/reason_metrics.py reads ROOT/models/...Q4_K_M.gguf (weights) and runs "
@@ -116,7 +142,9 @@ BLOCKED = {
 }
 EXCLUDED_ALWAYS = ("benchmarks/sealed/", "benchmarks/tasks/code_hard_heldout.py", "results/", "models/", "checkpoints/",
                    ".git", "logs/")
-VENDOR = ["psutil", "requests", "urllib3", "idna", "charset_normalizer", "certifi"]   # requests' own dependencies
+VENDOR = ["psutil", "requests", "urllib3", "idna", "charset_normalizer", "certifi", "numpy", "yaml"]
+VENDOR_DEPS = {"psutil": ["psutil"], "requests": ["requests", "urllib3", "idna", "charset_normalizer", "certifi"],
+               "numpy": ["numpy"], "yaml": ["yaml"]}       # third-party name -> vendored packages it needs
 AUTHORITY_FILES = sorted(REPO.glob("FROZEN_*.sha256")) + [REPO / "benchmarks/agent/FROZEN_agent-v1.sha256",
                                                           REPO / "results/rr1_q36_35b/regression_inputs.sha256"]
 WRITE_DIRS = ("results", "logs", "tmp", "cache")
@@ -182,6 +210,14 @@ def authority(rel: str, h: str, idx) -> str:
         raise HarnessError(f"{rel}: differs from {', '.join(bad)}: not copied")
     if good:
         return ",".join(sorted(set(good)))
+    if rel.startswith(GGUF_PY + "/"):           # tracked in the clean llama.cpp-p3 checkout
+        sub = rel[len("tools/llama.cpp-p3/"):]
+        g = REPO / "tools/llama.cpp-p3"
+        dirty = subprocess.run(["git", "-C", str(g), "status", "--porcelain", "--", sub], capture_output=True, text=True).stdout
+        blob = subprocess.run(["git", "-C", str(g), "show", f"HEAD:{sub}"], capture_output=True)
+        if not dirty and blob.returncode == 0 and hashlib.sha256(blob.stdout).hexdigest() == h:
+            head = subprocess.run(["git", "-C", str(g), "rev-parse", "--short=12", "HEAD"], capture_output=True, text=True).stdout.strip()
+            return f"git:llama.cpp-p3@{head}"
     if git_committed(rel) == h:
         return "published-commit"
     raise HarnessError(f"{rel}: no frozen hash and not identical to the published commit: not copied")
@@ -221,11 +257,32 @@ def vendor_files() -> list[tuple[str, Path, str]]:
                 raise HarnessError(f"{rel}: listed in {d.name}/RECORD but missing or linked")
             if sha(p) != h:
                 raise HarnessError(f"{rel}: differs from {d.name}/RECORD: not copied")
-            out.append((f"vendor/{rel}", p, f"pip-RECORD:{d.name}"))
+            out.append((f"vendor/{rel}", p, f"pip-RECORD:{d.name}", pkg))
         extra = [q for q in (SITE / pkg).rglob("*") if q.is_file() and "__pycache__" not in q.parts
                  and q.relative_to(SITE).as_posix() not in rec]
         if extra:
             raise HarnessError(f"{pkg}: files not in RECORD, e.g. {extra[0].relative_to(SITE)}: not copied")
+    return out
+
+
+def native_files(idx) -> list[dict]:
+    """llama-tokenize and its six libraries, copied under the names the loader looks for (SONAMEs); each source file
+    must match the frozen manifest and FROZEN_reason-dev-native-v1.sha256."""
+    mp = REPO / NATIVE_MANIFEST
+    if authority(NATIVE_MANIFEST, sha(mp), idx) != "FROZEN_reason-dev-native-v1.sha256":
+        raise HarnessError("native manifest is not the frozen one")
+    m = json.loads(mp.read_text())
+    out = []
+    for e, ex in [(m["binary"], True)] + [(x, False) for x in m["project_libraries"]]:
+        src = REPO / e["source_file"]
+        if src.is_symlink() or not src.is_file():
+            raise HarnessError(f"{e['source_file']}: missing or a symlink")
+        h = sha(src)
+        if h != e["sha256"] or src.stat().st_size != e["size"]:
+            raise HarnessError(f"{e['source_file']}: differs from the native manifest: not copied")
+        auth = authority(e["source_file"], h, idx)
+        out.append({"path": e["dest"], "sha256": h, "size": e["size"], "exec": ex, "sets": ["reason_dev"],
+                    "authority": auth, "src": src})
     return out
 
 
@@ -243,9 +300,11 @@ def inventory() -> list[dict]:
                                         "exec": bool(src.stat().st_mode & 0o111), "sets": [],
                                         "authority": authority(rel, h, idx), "src": src})
             it["sets"].append(name)
-    for rel, src, auth in vendor_files():
+    for rel, src, auth, pkg in vendor_files():
         items[rel] = {"path": rel, "sha256": sha(src), "size": src.stat().st_size,
-                      "exec": bool(src.stat().st_mode & 0o111), "sets": ["vendor"], "authority": auth, "src": src}
+                      "exec": bool(src.stat().st_mode & 0o111), "sets": [f"vendor-{pkg}"], "authority": auth, "src": src}
+    for it in native_files(idx):
+        items[it["path"]] = it
     return [items[k] for k in sorted(items)]
 
 
@@ -328,7 +387,9 @@ def freeze_dirs(tree: Path) -> None:
 def import_plan(suites: dict = SUITES) -> dict:
     """Snapshot import plan v2: per suite, its files, local imports and third-party packages."""
     return {"version": 2, "third_party_all": VENDOR,
-            "suites": {k: {"files": sorted(v["files"]), "imports": v["imports"], "third_party": sorted(v["third_party"])}
+            "suites": {k: {"files": sorted(v["files"]), "imports": v["imports"], "third_party": sorted(v["third_party"]),
+                           **({"locate_only": sorted(v["locate_only"])} if v.get("locate_only") else {}),
+                           **({"mount_points": [v["model_mount"]]} if v.get("model_mount") else {})}
                        for k, v in suites.items()}}
 
 
@@ -342,6 +403,7 @@ def suite_plan(plan: dict, suite: str | None) -> tuple[dict, set[str] | None]:
         raise HarnessError(f"suite {suite!r} is not in this snapshot")
     s = plan["suites"][suite]
     return ({"suite": suite, "local": s["imports"], "third_party": s["third_party"],
+             "locate_only": s.get("locate_only", []), "mount_points": s.get("mount_points", []),
              "third_party_all": plan["third_party_all"]}, set(s["files"]))
 
 
@@ -411,7 +473,9 @@ def workspace(snap: Path, run_id: str, suite: str | None = None) -> Path:
         have = {it["path"] for it in items}
         if not files <= have:
             raise HarnessError(f"suite {suite} needs files missing from the snapshot: {sorted(files - have)[:3]}")
-        items = [it for it in items if it["path"] in files or (it["path"].startswith("vendor/") and plan["third_party"])]
+        need = {f"vendor-{p}" for tp in plan["third_party"] for p in VENDOR_DEPS.get(tp, [tp])}
+        items = [it for it in items if it["path"] in files or (it["path"].startswith("vendor/") and plan["third_party"]
+                                                                and (it["sets"] in need or it["sets"] == "vendor"))]
     if not qwse_private.RUN_ID_RE.match(run_id):
         raise HarnessError(f"invalid run id {run_id!r}")
     runs = root() / "runs"
@@ -428,6 +492,13 @@ def workspace(snap: Path, run_id: str, suite: str | None = None) -> Path:
     copy_tree(items, ws, {it["path"]: Path(snap) / "source" / it["path"] for it in items})
     for w in WRITE_DIRS:
         os.mkdir(ws / w, 0o700)
+    for mp in plan.get("mount_points", []):           # empty read-only placeholder for a future read-only bind
+        if Path(mp).is_absolute() or ".." in Path(mp).parts:
+            raise HarnessError(f"unsafe mount point {mp}")
+        (ws / mp).parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        with open(ws / mp, "x"):
+            pass
+        os.chmod(ws / mp, 0o400)
     for dp, dns, _ in os.walk(ws, topdown=False):         # code directories read-only; write dirs stay 0700
         if Path(dp).relative_to(ws).parts[:1] and Path(dp).relative_to(ws).parts[0] in WRITE_DIRS:
             continue
@@ -463,7 +534,11 @@ def check(ws: Path) -> dict:
     qwse_private.check_dir(ws)
     snap_manifest = ws.parent / "workspace.manifest.sha256"
     items = parse_manifest(snap_manifest.read_text())
-    verify_tree(ws, items, extra_ok=WRITE_DIRS)
+    wplan = json.loads((ws.parent / "workspace.imports.json").read_text())
+    empty = hashlib.sha256(b"").hexdigest()
+    mounts = [{"path": mp, "sha256": empty, "size": 0, "mode": 0o400, "sets": "mount", "authority": "placeholder"}
+              for mp in wplan.get("mount_points", [])]
+    verify_tree(ws, items + mounts, extra_ok=WRITE_DIRS)
     rep["checks"]["files"] = len(items)
     for it in items:                                       # inodes independent of the repository originals
         src = REPO / it["path"] if not it["path"].startswith("vendor/") else SITE / it["path"][7:]
@@ -488,6 +563,9 @@ def check(ws: Path) -> dict:
         "benchmarks/tasks/humaneval_common.py": lambda p: p.resolve().parents[1].parent,
         "benchmarks/agent/harness.py": lambda p: p.resolve().parent.parent.parent,
         "benchmarks/harness/fixture_harness.py": lambda p: p.resolve().parents[2],
+        "benchmarks/harness/run_reason_dev.py": lambda p: p.resolve().parents[2],
+        "benchmarks/harness/reason_metrics.py": lambda p: p.resolve().parents[2],
+        "benchmarks/tasks/reason_dev.py": lambda p: p.resolve().parents[2],
     }
     roots = {k: f(ws / k) for k, f in known.items() if (ws / k).is_file()}
     for what, r in roots.items():
@@ -521,6 +599,11 @@ for d, names in plan["local"].items():
         if w != "workspace": bad.append(f"{n} -> {w}")
 sys.path[:] = base
 for n in plan["third_party"]:                                    # executed: package code only, never a harness
+    if n in plan.get("locate_only", []):                         # located only: its code is never executed here
+        s = importlib.util.find_spec(n)
+        res[n] = where(s.origin) if s else "MISSING"
+        if res[n] != "workspace": bad.append(f"{n} -> {res[n]}")
+        continue
     try:
         m = importlib.import_module(n)
     except ImportError:
