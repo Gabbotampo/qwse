@@ -200,3 +200,81 @@ class FrozenCountsReal(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FinalSpec(unittest.TestCase):
+    """Base-model preflight from the frozen spec: identity, configuration and prompt checks (no model file opened)."""
+
+    def setUp(self):
+        self.d = Path(tempfile.mkdtemp(prefix="ctxspec-"))
+        self.base = "17409d9bf3128e9d6b67404da70079d97b158047379dcb6560657759e04f34b5"
+        self.spec = {"schema": "qwse-ctx32k-preflight/1", "benchmark": "ctx32k-dev-v2", "ctx_max": 32768, "budget": 2048,
+                     "model": {"sha256": self.base},
+                     "items": {f"syn_{i}": {"chars": 50 + i, "needle_position": 0.5, "seed": 3200 + i,
+                                            "tokens_with_template": 1000 + i} for i in range(3)}}
+        self.items = [{"id": f"syn_{i}", "prompt": "x" * (50 + i), "chars": 50 + i, "needle_position": 0.5, "seed": 3200 + i}
+                      for i in range(3)]
+        self.counts = lambda iid, text: 1000 + int(iid[-1])
+
+    def run_base(self, items=None, **kw):
+        args = dict(model_sha256=self.base, benchmark="ctx32k-dev-v2", ctx_max=32768, budget=2048)
+        args.update(kw)
+        return pf.preflight_base(self.items if items is None else items, serialize=chatml, spec=self.spec,
+                                 counts=self.counts, **args)
+
+    def test_accepts_the_base_model_with_frozen_counts(self):
+        out = self.run_base()
+        self.assertEqual([out[k]["tokens_with_template"] for k in sorted(out)], [1000, 1001, 1002])
+
+    def test_refusals(self):
+        cases = {
+            "wrong model hash": dict(model_sha256="0" * 64),
+            "unauthorised model": dict(model_sha256="f" * 64),
+            "truncated hash": dict(model_sha256=self.base[:16]),
+            "unknown benchmark": dict(benchmark="ctx32k-dev-v3"),
+            "wrong budget": dict(budget=4096),
+            "wrong context": dict(ctx_max=65536),
+        }
+        for name, kw in cases.items():
+            with self.assertRaises(pf.PreflightError, msg=name):
+                self.run_base(**kw)
+        import copy as _c
+        mutations = {
+            "missing item": self.items[:2],
+            "extra item": self.items + [{**self.items[0], "id": "syn_9"}],
+            "duplicate item": [self.items[0], self.items[0], self.items[2]],
+            "modified prompt (chars)": [{**self.items[0], "chars": 49}] + self.items[1:],
+            "modified prompt (text length)": [{**self.items[0], "prompt": "x" * 51}] + self.items[1:],
+            "modified seed": [{**self.items[0], "seed": 1}] + self.items[1:],
+            "modified needle": [{**self.items[0], "needle_position": 0.9}] + self.items[1:],
+        }
+        for name, its in mutations.items():
+            with self.assertRaises(pf.PreflightError, msg=name):
+                self.run_base(items=its)
+        self.counts = lambda iid, text: 999                       # counts disagreeing with the spec
+        with self.assertRaises(pf.PreflightRefused):
+            self.run_base()
+
+    def test_spec_hash_checked(self):
+        f = self.d / "spec.json"
+        f.write_text(json.dumps(self.spec))
+        lst = self.d / "FROZEN.sha256"
+        lst.write_text(f"{hashlib.sha256(f.read_bytes()).hexdigest()}  rel/spec.json\n")
+        self.assertEqual(pf.load_spec(f, lst, rel="rel/spec.json")["benchmark"], "ctx32k-dev-v2")
+        f.write_text(json.dumps({**self.spec, "budget": 4096}))
+        with self.assertRaisesRegex(pf.PreflightError, "frozen hash"):
+            pf.load_spec(f, lst, rel="rel/spec.json")
+
+    def test_real_spec_and_real_counts(self):
+        spec = pf.load_spec()                                     # FROZEN_ctx32k-preflight-v1.sha256
+        self.assertEqual(spec["model"]["sha256"], self.base)
+        frozen_t1 = (ROOT / "FROZEN_t1-spec-v1.sha256").read_text()
+        self.assertIn(f"{self.base}  {spec['model']['path']}", frozen_t1)
+        self.assertEqual(spec["official_counts"]["sha256"], "712c1a44182d324cad834d0d622896bdbbfa9b57fa688c4026ec6fbbf37edce4")
+        items = [{"id": k, "prompt": "p" * v["chars"], "chars": v["chars"], "needle_position": v["needle_position"],
+                  "seed": v["seed"]} for k, v in spec["items"].items()]
+        out = pf.preflight_base(items, self.base, benchmark="ctx32k-dev-v2", ctx_max=32768, budget=2048, serialize=chatml)
+        self.assertEqual({k: v["tokens_with_template"] for k, v in out.items()},
+                         {"ctx32k2_d10": 29743, "ctx32k2_d50": 29816, "ctx32k2_d90": 29607})
+        with self.assertRaises(pf.PreflightRefused):              # any other model: real tokenizer needed
+            pf.preflight_base(items, "a" * 64, benchmark="ctx32k-dev-v2", ctx_max=32768, budget=2048, serialize=chatml)
