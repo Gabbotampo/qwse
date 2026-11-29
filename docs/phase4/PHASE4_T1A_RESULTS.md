@@ -496,4 +496,5 @@ and `--no-repack`.
   Qwen3.6 (0.2–0.35 %) is below the Q4 error of its GGUF, so with weight 0.1 the soup is expected to behave as the
   base. The builder was verified on a self-soup of layer 0 (non-writer tensors change 0.0; writers change only by the
   re-rounding, 2e-4–1e-3). Partial downloads kept on QWSE_DATA.
-- **k10** (the base with `expert_used_count` 8 → 10, header only): code-hard running; diagnostic only.
+- **k10** (the base with `expert_used_count` 8 → 10, header only): code-hard **11.0/24**, equal to the base. Ten
+  active experts per token instead of eight do not change code-hard; closed, the JNS can be deleted.
