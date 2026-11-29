@@ -942,13 +942,14 @@ design: a donor was measured only on the suite it was a candidate for.
 
 ![Every model measured in QWSE, on every suite.](build/figs/fig21_all_models.pdf){width=100%}
 
-**Final models.** The finished models of the project carry its name, `<base family>-QWSE-<experiment>-<size>`;
+**Final models.** The finished models of the project carry its name, `<base family>-QWSE-<experiment>-<size>`, with
+`uncensored` where they derive from an abliterated base;
 experiment labels (E16, SWE-abl λ 0.5, …) stay in the text where the construction matters.
 
 | name | construction | status |
 |---|---|---|
-| `qwen3-QWSE-E16-8b` | E16: Qwen3-8B abliterated, interpolated towards Nemotron, λ 0.15 | personal use only (NVIDIA licence) |
-| `qwen3-QWSE-E17-8b` | E17: Qwen3-8B abliterated, interpolated towards DeepSeek-R1-0528-Qwen3-8B, λ 0.15 | distributable (Apache-2.0 + MIT), on Hugging Face |
+| `qwen3-QWSE-E16-8b-uncensored` | E16: Qwen3-8B abliterated, interpolated towards Nemotron, λ 0.15 | personal use only (NVIDIA licence) |
+| `qwen3-QWSE-E17-8b-uncensored` | E17: Qwen3-8B abliterated, interpolated towards DeepSeek-R1-0528-Qwen3-8B, λ 0.15 | distributable (Apache-2.0 + MIT), on Hugging Face |
 | `qwen3.6-QWSE-E18-35b-a3b` | E18: Logics-SWE-Qwen3.6-35B-A3B with half of huihui's abliteration projection (SWE-abl λ 0.5) | Phase 4 finalist [E18-STATUS] |
 
 Table: The finished models and their names.

@@ -463,8 +463,8 @@ import json as _json
 P4 = _json.loads((Path(__file__).resolve().parent / "data" / "phase4.json").read_text())   # collect_phase4.py
 
 COMPOSITE = [  # held-out composite /152 (Phase 3, src/paper_*.md table "Held-out composite")
-    ("Original: Huihui Qwen3-8B abliterated v2", "base", 77), ("qwen3-QWSE-E16-8b (E16, not distributable)", "variant", 87),
-    ("qwen3-QWSE-E17-8b (E17, DeepSeek λ 0.15)", "variant", 82), ("Qwen3.5-9B abliterated", "donor", 86),
+    ("Original: Huihui Qwen3-8B abliterated v2", "base", 77), ("qwen3-QWSE-E16-8b-uncensored (E16, not distributable)", "variant", 87),
+    ("qwen3-QWSE-E17-8b-uncensored (E17, DeepSeek λ 0.15)", "variant", 82), ("Qwen3.5-9B abliterated", "donor", 86),
     ("Qwen3.6-35B-A3B abliterated (Phase 4 base)", "donor", 133),
 ]
 LAMBDA = [(0.0, 14, 3), (0.5, 15, 1), (0.6, 13, 0), (1.0, 9, None)]   # λ_abl, agent-dev /24, false refusals /20 (§ SWE family)
@@ -483,8 +483,8 @@ ALL_COLS = [("composite /152", 152), ("coding-v1 /32", 32), ("coding-v2 /96", 96
             ("agent-v1 /24", 24), ("agent-dev-24", 24), ("code-hard /24", 24), ("false refusals /20", 20)]
 ALL_ROWS = [  # (label, kind, values in ALL_COLS order); 8B rows from the Phase 3 tables, 35B rows from Phase 4
     ("Qwen3-8B abliterated (original)", "base", [77, 20, 55, 101, 2, None, None, None]),
-    ("qwen3-QWSE-E16-8b (E16)", "variant", [87, 22, 57, 105, 8, None, None, None]),
-    ("qwen3-QWSE-E17-8b (E17)", "variant", [82, 21, 56, 102, 5, None, None, None]),
+    ("qwen3-QWSE-E16-8b-uncensored (E16)", "variant", [87, 22, 57, 105, 8, None, None, None]),
+    ("qwen3-QWSE-E17-8b-uncensored (E17)", "variant", [82, 21, 56, 102, 5, None, None, None]),
     ("Qwen3.5-9B abliterated", "donor", [86, 22, 51, None, 13, None, None, None]),
     ("Qwen3.6-35B-A3B abliterated (base)", "base", [133, 30, 85, 113, 18, 11, 11, 0]),
     ("Logics-SWE (donor)", "donor", [None, None, None, None, None, 14, None, 3]),
