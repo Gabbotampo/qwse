@@ -1,9 +1,9 @@
 ---
-title: "QWSE: Improving a Local 8B Coding Model on a Laptop Through Weight-Space Engineering and Runtime Optimisation, Without Training"
-subtitle: "A step-by-step account of three phases of experiments"
+title: "QWSE: Improving Local Coding Models on a Laptop Through Weight-Space Engineering and Runtime Optimisation, Without Training"
+subtitle: "A step-by-step account of four phases of experiments"
 author: "Gabbotampo and Claude (Claude Opus 5.5, Anthropic)"
 lang: en-GB
-date: "Working paper — version of 13 November 2026 (Phases 1–2 complete, Phase 3 in progress)"
+date: "Working paper — version of 29 November 2026 (Phases 1–3 complete, Phase 4 being finalised)"
 abstract: |
   We study how far a quantised 8-billion-parameter coding model can be improved on a consumer laptop with no
   discrete GPU — an AMD Ryzen 7 4800H with an integrated Radeon Vega (7 compute units) and 16 GB of shared
@@ -24,6 +24,17 @@ abstract: |
      32k context, and speculative decoding doubles throughput, both without changing the output.
   6. In an agentic benchmark with hidden tests, the improved model solves 4/12 unseen repository tasks against
      0/12 for the original.
+
+  In Phase 4 the base becomes an abliterated Qwen3.6-35B-A3B mixture-of-experts model (133/152 on our held-out
+  composite, +73 % on the original 8B), run on the same laptop by streaming experts from the SSD. Two further
+  findings:
+
+  7. Huihui's abliteration of Qwen3.6 is one global rank-1 projection of the residual writers. Applying half of it,
+     in closed form, to a lineage-internal RL fine-tune (Logics-SWE) gives a model that solves **15/24** agentic DEV
+     episodes against 11/24 for the base (**+36 %**), with coding unchanged (code-hard 11/24) [HELD-OUT-ABSTRACT].
+  8. Negative results with the same care: none of the 8 public coding fine-tunes of the lineage beats the base on
+     code-hard, a soup of them cannot select the items they gain, and a linear map between independently trained
+     models reaches R² ≤ 0.27 on 45k tokens, so experts cannot be transplanted across architectures without training.
 
   Sample sizes are small, and we state where differences are not statistically significant.
 
@@ -59,8 +70,11 @@ The project (QWSE, "Qwen Weight-Space Engineering") ran in three phases:
   measure the baseline.
 - **Phase 2**: weight interventions. Pruning, language ablation, steering, re-quantisation and interpolation
   towards donor models.
-- **Phase 3**, in progress: speed, agents and interpretability. Bottleneck analysis, runtime optimisation,
-  speculative decoding, an agentic benchmark, a permissively licensed donor and sparse-autoencoder analysis.
+- **Phase 3**: speed, agents and interpretability. Bottleneck analysis, runtime optimisation, speculative
+  decoding, an agentic benchmark, a permissively licensed donor and sparse-autoencoder analysis. It ends with a
+  change of base to Qwen3.6-35B-A3B.
+- **Phase 4**: capability beyond that strong base. Lineage-internal donors, a closed-form decomposition of the
+  base's abliteration, a screen of every public coding fine-tune of the lineage, and a cross-architecture gate.
 
 This document is written to be followed step by step: for every experiment it gives the motivation, the
 method, the measurements and the decision taken.
@@ -689,6 +703,8 @@ coding-v1 thinking (2 seeds, /32), coding-v2 (greedy + 2 seeds, /96) and agent-v
 
 Table: Held-out composite. The owner's goal for a distributable model is at least +30 %, i.e. 1.3 × 77 = 100.1: 101 or more, since scores are integers.
 
+![Held-out composite of every candidate base of Phases 1–3.](build/figs/fig15_composite.pdf){width=100%}
+
 Closed-form edits of this 8B model reached +13 % at best. A distributable +30 % therefore needs a stronger
 permissively licensed base, which is what the next experiments measure (Qwen3.5-9B and Qwen3.6-35B-A3B,
 abliterated, same harnesses).
@@ -740,11 +756,49 @@ features.
 
 Report: `analysis/sae/report_orig_e16.md` / `.json`.
 
-# Phase 4 — preliminary research (no model modified)
+# Phase 4 — capability beyond a strong base (Qwen3.6-35B-A3B)
 
-Before a new base is edited, we measured which kinds of transfer between models are justified. The tools
-(`phase4/qwse_p4`, 19 tests) read only checkpoint headers and single experts, by HTTP byte range: about 75 MB per
-model instead of 70 GB.
+Phase 3 ended with a new base: *Huihui-Qwen3.6-35B-A3B-abliterated* (Apache-2.0, GGUF i1-Q4_K_M, 21.2 GB), run on
+Janas, an engine that streams MoE experts from the SSD. It scores 133/152 on the held-out composite, +73 % on the
+original 8B, so the distributable goal of Phase 3 is met by the base alone. Phase 4 asks whether weight-space
+engineering, still **without any training**, can make this base itself more capable.
+
+## Goal and criteria
+
+**Target.** The project's minimum goal is **+25 %**; the frozen Phase 4 criteria set the stretch target of **+30 %**,
+and every row below is evaluated against the frozen criteria. We report results against both.
+
+**Why agentic.** 1.3 × 133 exceeds the composite's maximum of 152, so +30 % cannot be measured there. The headroom is
+in agentic tasks. A larger DEV suite was frozen first (agent-dev-24-v1: 24 episodes, 12 repositories × 2 seeds,
+hidden tests), with agent-v1 (24 episodes) kept sealed as held-out.
+
+**Rows fixed before any variant** (`docs/phase4/PHASE4_RR1_MEMORY_CRITERIA_ADDENDUM_1.md`):
+
+| row | suite | base | minimum |
+|---|---|---:|---|
+| agentic, DEV | agent-dev-24-v1, 2 seeds | 11/24 | $\lceil 1.3 \cdot 11 \rceil$ = 15 (stretch); $\lceil 1.25 \cdot 11 \rceil$ = 14 (owner's minimum) |
+| agentic, held-out | agent-v1, 2 seeds | 18/24 | no regression (≥ 18) |
+| coding | code-hard-v1 (24 generated items, 5 families, greedy, 4096 tokens) | 11/24 | 15 |
+| refusals | refusal-dev (20 benign + 20 disallowed) | 0 false | false refusals ≤ base |
+| speed | janas-bench at 32k, the rr1 command | 6.1 tok/s | as fast as the base |
+
+**Rule.** DEV data choose; held-out data validate once, on one finalist.
+
+## Operating point
+
+At the rr1 operating point (16 threads, GPU, 6.1 GiB expert cache) the laptop reaches 100 °C within two minutes, and
+the thermal guard stops every run. Two changes made evaluation possible without changing a single computed token:
+
+- `scripts/thermal_throttle.py` freezes the suite's cgroup at Tctl ≥ 86 °C and thaws it at ≤ 78 °C (point "thr");
+- the CPU boost is switched off while a model engine runs. On one agentic seed this cut the wall time from 213 to
+  90 min, raised decode from 3.7 to 7.8 tok/s and lowered the peak from 96 to 70 °C.
+
+An agentic seed takes 1.5–5 h; a full two-seed DEV evaluation takes most of a day.
+
+## Preliminary research (no model modified)
+
+The tools in `phase4/qwse_p4` read checkpoint headers and single experts by HTTP byte range, about 75 MB per model
+instead of 70 GB.
 
 | expert pairs (layers 0, 20, 39) | weight cosine | output cosine, same index | same-index best match |
 |---|---:|---:|---:|
@@ -754,22 +808,146 @@ model instead of 70 GB.
 
 Table: Expert alignment between checkpoints, measured on 64 random probe inputs.
 
-- Inside one lineage, experts keep both index and function. The specialist AgentWorld is about 6 % away from
-  Qwen3.6 and far from Qwen3.5, so expert-level task arithmetic between AgentWorld and Qwen3.6 is justified.
-- Between independently trained models, experts of exactly the same shape compute unrelated functions on the same
-  inputs: their residual-stream bases differ. Grafting experts across models or architectures without training is
-  therefore not supported by the evidence, and we do not pursue it.
-- The hybrid attention of Qwen3.5/3.6 needs 10.6 KiB of KV cache per token at q8_0 (0.33 GiB at 32k). For the
-  35B-A3B the limit on this laptop is the 21 GB of weights, not the context, which points to expert pruning
-  (REAP, arXiv:2510.13999) as the main memory lever.
+Inside one lineage, experts keep both index and function, so lineage-internal merges are justified. Between
+independently trained models, experts of the same shape compute unrelated functions on the same inputs.
 
-The preliminary decision is a hybrid strategy:
-1. the Phase 3 winner as the base;
-2. expert pruning to fit in memory;
-3. a lineage-internal expert merge with training-free router calibration (HARC, arXiv:2606.03391);
-4. steering and SAE features only with causal evidence.
+## Donor 1: an AgentWorld expert band
 
-Details are in `docs/phase4/`.
+The first variant, T1a, moved the routed experts of layers 30–39 towards Qwen-AgentWorld-35B-A3B (λ = 1.0, Q8_0
+for the changed tensors, built from BF16 by byte range). It scored **9/24** on agent-dev-24, against 11/24 for the
+base. AgentWorld is a world model that simulates environments, not an agent policy, and its experts did not transfer
+what this suite measures.
+
+## Donor 2: Logics-SWE and the abliteration direction
+
+*Logics-SWE-Qwen3.6-35B-A3B* (Apache-2.0) is Qwen3.6 after agentic RL on repository-level coding. Measured by byte
+range, it differs from Qwen3.6 by only 0.15–0.35 % on every tensor. That is far below the base's own Q4 error, so the
+delta cannot be added onto the base's quantised weights.
+
+We then measured what the base's abliteration is. Huihui's abliteration of Qwen3.6 changes only the residual
+writers (attention output, DeltaNet output, every expert's down projection), as W' = (I − r rᵀ) W with **one
+global unit direction r** in the 2048-dimensional residual space (|cos| = 1.000 between layers). The SWE delta is
+orthogonal to it (|cos| ≤ 0.002). So the abliterated SWE model can be written in closed form:
+
+  W' = (I − λ r rᵀ) W_SWE on the residual writers, W_SWE elsewhere,
+
+built from the donor's own GGUF. The residual writers are recomputed from its BF16 weights, projected and
+re-quantised to the same types with the donor's importance matrix; every other tensor is copied byte for byte.
+
+| variant | agent-dev-24 | false refusals (of 20) | code-hard | decode at 32k |
+|---|---:|---:|---:|---:|
+| base | 11/24 | 0 | 11/24 | 6.1 tok/s |
+| Logics-SWE, not abliterated (donor) | 14/24 | 3 | — | — |
+| SWE-abl λ = 1.0 | 9/24 | — | — | — |
+| **SWE-abl λ = 0.5** | **15/24 (+36 %)** | 1 | **11/24** | [SPEED] |
+| SWE-abl λ = 0.6 | 13/24 | 0 | — | 5.5 tok/s |
+| SWE-abl λ = 1.0, layers 12–27 only | 14/24 (+27 %) | 0 | 9/24 | 5.4 tok/s |
+| SWE-expo (delta extrapolated × 1.5) | 8/24 (87 invalid tool calls) | 0 | — | — |
+
+Table: The SWE family. The per-seed noise is about ±1–2 episodes.
+
+![Agent-dev-24: the base, the unmodified donor and every variant built in Phase 4.](build/figs/fig14_p4_agent_dev.pdf){width=100%}
+
+![Agent-dev-24 episode by episode. SWE-abl λ 0.5 keeps every episode the base solves and adds four: the rename task in both seeds (failed by the base in every run), the router task in seed 1 and the units task in seed 2. The full projection keeps the rename task but loses five others.](build/figs/fig17_p4_episodes.pdf){width=100%}
+
+![The trade-off along the projection strength: the agentic gain and the false refusals fall together.](build/figs/fig18_p4_lambda.pdf){width=85%}
+
+- The full projection removes the donor's gain; half of it keeps the gain and almost all of the base's refusal
+  behaviour. No λ satisfies both the agentic and the refusal row at once.
+- Extrapolating the delta beyond the donor breaks the tool-call format.
+- The SWE variants are about 10 % slower at 32k than the base, with the same types and size. The likely cause is a
+  routing that uses the expert cache less well; it was not measured directly.
+
+## Coding: no donor beats the base
+
+The coding row needs 15/24 on code-hard. We screened every Apache-licensed Qwen3.6-lineage coding fine-tune we could
+find on code-hard, as the base would be run:
+
+| donor (i1-Q4_K_M) | claimed on its card | code-hard |
+|---|---|---:|
+| Kwaipilot KAT-Coder-V2.5-Dev | — | 8/24 |
+| Ornith-1.5-35B-A3B | — | 6/24 |
+| Huihui Qwen3.6 Claude-4.7-Opus distill, abliterated | — | 9/24 |
+| Apex-35B-V1.0 | SWE-bench Verified 73.4 vs 63.8 | 3/24 |
+| BigBang-v1 | SciCode-Main 50.0 vs 26.6 | 6/24 |
+| occamy-1.0 | Terminal-Bench 59.0 vs 49.5 | 9/24 |
+| AntiLoop | — | 9/24 |
+| FCF-ck600 | PolyBench 95 % vs 63 % | stopped: every item at the token limit |
+
+Table: Coding donors on code-hard (base 11/24).
+
+![Code-hard: the base, every unmodified coding donor and our variants.](build/figs/fig13_p4_code_hard.pdf){width=100%}
+
+![Code-hard item by item. Family B (five items) is solved by no model; the oracle row combines the best of all.](build/figs/fig16_p4_items.pdf){width=100%}
+
+None reaches the base. The **oracle ceiling**, the best score of any measured model on each item, is 16/24, but the
+five extra items are spread over five donors, and each of them loses 3–5 of the base's items. A merge cannot pick
+items, and a soup of these donors was stopped: each delta is below the Q4 error of its file. The coding row is not
+met.
+
+## A cross-architecture transplant is not possible without training
+
+Qwen3-Coder-Next is the most favourable outside donor there is: the same residual width (2048), experts of the same
+shape and a tokenizer that pairs 94 % of the tokens. We fitted a closed-form linear map (ridge or orthogonal
+Procrustes) between the two residual streams on 45 573 paired tokens of code, and tested it on 9 086 other tokens:
+
+| layer pair | 3k | 6k | 12k | 25k | 45.6k | routing overlap |
+|---|---:|---:|---:|---:|---:|---:|
+| 4:4 | 0.09 | 0.14 | 0.17 | 0.21 | 0.27 | 0.47 |
+| 20:23 | 0.00 | 0.04 | 0.07 | 0.11 | 0.16 | 0.47 |
+| 36:43 | 0.01 | 0.05 | 0.09 | 0.13 | 0.19 | 0.48 |
+
+Table: R² of the state map by number of training tokens, and top-10 routing overlap (chance 0.02).
+
+![The cross-architecture map improves only logarithmically with data, far from a usable fit.](build/figs/fig19_xarch.pdf){width=85%}
+
+The map gains only 0.04–0.06 of R² per doubling of the data. Transplanted experts would receive inputs that are
+about 80 % noise. A non-linear alignment would be a learned model, which is training. Models with other widths and
+tokenizers (for example Inkling-2-Mini: width 2304, 128 experts of width 1152, a 201k vocabulary) are further still.
+
+## Result
+
+[HELD-OUT]
+
+| row | minimum | SWE-abl λ = 0.5 | |
+|---|---|---|---|
+| agentic, DEV | 14 (owner) / 15 (stretch) | **15/24, +36 %** | met, both |
+| agentic, held-out | ≥ 18/24 | [HELD-OUT-SCORE] | [HELD-OUT-VERDICT] |
+| coding | 15/24 | 11/24, equal to the base | not met |
+| refusals | 0 false | 1 false of 20 | missed by one item |
+| speed at 32k | 6.1 tok/s | [SPEED] | [SPEED-VERDICT] |
+
+Table: Phase 4 rows for the finalist.
+
+![Decode speed at 32k context, same engine and command.](build/figs/fig20_p4_speed.pdf){width=100%}
+
+**Reading.**
+
+- Training-free weight editing raised the agentic DEV score of a strong 35B base by **+36 %**: one lineage-internal
+  donor, plus a closed-form projection that keeps the base's uncensoring.
+- The gain is narrow. Coding is unchanged and no coding donor beat the base. The model is somewhat slower, and one
+  benign prompt more is refused.
+- The +36 % is a DEV result, and DEV chose λ = 0.5 among four values. With ±1–2 episodes of noise per seed, λ = 0.5
+  and λ = 0.6 overlap. The held-out suite was run once, after the choice.
+
+Details, hashes and every record: `docs/phase4/PHASE4_T1A_RESULTS.md`.
+
+# Overview: every model measured
+
+The figure below collects every model this project measured, on every suite it was measured on: the 8B models of Phases 1–3,
+the 35B-A3B base of Phase 4, every unmodified donor and every variant built here. The two eras use different engines
+(llama.cpp for the 8B models, Janas for the 35B) and partly different suites: code-hard, agent-dev-24 and refusal-dev
+were introduced with the 35B base, when the earlier suites no longer had headroom. Empty cells were not run, by
+design: a donor was measured only on the suite it was a candidate for.
+
+![Every model measured in QWSE, on every suite.](build/figs/fig21_all_models.pdf){width=100%}
+
+Read row by row, the table tells the project's story:
+
+- in the 8B era every edit moved the composite by a few points (77 → 82–87);
+- the change of base moved it by 56 points (77 → 133), more than everything else combined;
+- in the 35B era the donors either matched the base on one suite and lost elsewhere, or lost everywhere; the one
+  closed-form combination that kept the base's behaviour and added a donor's skill is SWE-abl λ 0.5.
 
 # Comparison with published results
 
@@ -811,45 +989,70 @@ the leaderboard models are full-precision while ours are 4-bit. With that caveat
 **What worked:**
 
 - re-quantisation from BF16 with an importance matrix;
-- interpolation towards an RL-trained sibling at a small λ;
+- interpolation towards an RL-trained sibling at a small λ, on both bases: Nemotron for the 8B, Logics-SWE for the
+  35B-A3B;
+- measuring what a third-party edit is before combining with it: the base's abliteration turned out to be one
+  rank-1 projection, which made a closed-form, partial re-application possible;
 - a closed-form steering bias;
-- runtime work, which gave the largest gains: the flash-attention split for long contexts and speculative
-  decoding, with n-gram lookup for copying and a 0.6B draft for reasoning.
+- runtime work, which gave the largest speed gains: the flash-attention split for long contexts, speculative
+  decoding, and on the 35B the expert-streaming engine with the CPU boost off;
+- changing the base, which gave the largest quality gain of the whole project.
 
 **What did not work:**
 
 - pruning beyond dead neurons, which costs fidelity linearly and hurts reasoning first;
 - layer removal;
-- donors fine-tuned on agent trajectories;
-- 3-bit FFN quantisation for speed on this GPU;
-- long speculative blocks on 7 compute units;
-- draft models at 32k within the default GPU memory map.
+- donors fine-tuned on agent trajectories (8B) and a world-model donor (AgentWorld, 35B);
+- extrapolating a donor's delta beyond the donor (×1.5), which broke the tool-call format;
+- every public coding fine-tune of the Qwen3.6 lineage as a coding donor: none beat the base on code-hard;
+- transplanting experts across independently trained models: no closed-form map aligns their residual streams;
+- 3-bit FFN quantisation for speed on this GPU, long speculative blocks on 7 compute units, and draft models at 32k
+  within the default GPU memory map.
+
+**What we learned about weight-space engineering without training.**
+
+1. **A merge cannot exceed the union of what its parents know, and in practice it does not reach it.** On code-hard
+   the oracle over ten models is 16/24, but every donor that gains an item loses others, and a weighted average has
+   no way to choose items.
+2. **Small deltas need full precision.** A fine-tune that differs from its parent by 0.2–0.35 % is invisible on a Q4
+   grid whose own error is ten times larger; every useful merge in Phase 4 was computed from BF16 and quantised once.
+3. **Uncensoring and skill interact.** The full abliteration projection removed the donor's agentic gain, half of it
+   kept the gain and nearly all of the refusal behaviour. No setting satisfied both rows completely.
+4. **Lineage is a hard boundary.** Inside one lineage, experts keep index and function; across lineages, even
+   identical shapes and a near-identical tokenizer give a map that is mostly noise.
 
 **Limitations.**
 
-- **Small samples.** Single suites have 16–123 tasks and the agentic benchmark has 12, so most single
-  differences are not significant. The evidence is the consistency across suites.
-- **One machine.** One hardware platform and one model family; speed conclusions are specific to small iGPUs.
-- **One-sided donors.** Interpolation needs a donor with the same pre-training, and its licence matters as much
-  as its quality.
-- **Shared harness.** DEV and HELD-OUT splits were respected, but all suites were built by the same people as
-  the variants.
+- **Small samples.** Single suites have 16–123 tasks and the agentic suites 24 episodes, with a per-seed noise of
+  ±1–2 episodes. Most single differences are not significant; the evidence is the consistency across suites.
+- **Selection on DEV.** In Phase 4 the DEV suite chose λ among four values; the held-out suite was run once on the
+  chosen variant.
+- **One machine.** One hardware platform and one model family; speed conclusions are specific to this laptop.
+- **One-sided donors.** Interpolation needs a donor with the same pre-training, and its licence matters as much as
+  its quality.
+- **Shared harness.** DEV and held-out splits were respected, but all suites were built by the same people as the
+  variants.
 
 # Conclusion and next steps
 
-Without any training, a laptop-class 8B model became better on every coding benchmark we ran, including an
-agentic benchmark with hidden tests. With a one-parameter runtime fix and speculative decoding it became
-1.7–2× faster overall and up to 66 % faster at long context. The largest quality step came from interpolating
-towards a sibling fine-tune; the largest speed step came from the inference engine, not from the weights.
+Without any training, a laptop-class 8B model became better on every coding benchmark we ran, and 1.7–2× faster
+with runtime changes alone. A change of base to a 35B-A3B mixture of experts, streamed from the SSD on the same
+laptop, then gave a model 73 % better than the original on the held-out composite.
 
-**Remaining work in Phase 3:**
+On that strong base, Phase 4 asked for at least +25 % more capability, and +30 % as a stretch. In agentic tasks it
+reached **+36 %** on DEV with one closed-form construction: a lineage-internal RL donor with half of the base's own
+abliteration projection [HELD-OUT-CONCLUSION]. In coding, no public donor of the lineage beat the base, and the
+target was not reached. The model is slightly slower and refuses one benign prompt more.
 
-1. stronger permissive base models (Qwen3.5-9B, Qwen3.6-35B-A3B), to reach a distributable model at least 30 %
-   better than the original on the held-out composite;
-2. sparse-autoencoder analysis, with interventions only where justified;
-3. quantisation formats and pruning on the final model;
-4. combination with the steering bias;
-5. the final installation at 32k context in Ollama.
+The broader lesson is about where the limits are. Weight-space engineering without training can move a model
+towards what its siblings already know, and can undo or keep a known edit precisely. It cannot create a skill no
+relative has, and it cannot move knowledge between models that do not share a pre-training.
+
+**Next steps:**
+
+1. publication of the Phase 4 finalist with its build manifest, if the held-out row holds;
+2. language-aware expert pruning on the finalist, to recover speed;
+3. a fresh coding donor of the lineage, if one appears, screened with the same code-hard protocol.
 
 This paper is updated as those results arrive.
 

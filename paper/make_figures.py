@@ -58,6 +58,31 @@ E17 = {  # Phase 3 E17 DEV, results/<tag>/nll_*/summary.json: perplexity change 
     "E17 λ 0.3 (DeepSeek)": [3.140, 2.775, 2.395, 4.806, 6.881, 13.835],
 }
 
+# Phase 4 (35B-A3B base, docs/phase4/PHASE4_T1A_RESULTS.md). Kinds: "base", "donor" (the unmodified model, as
+# downloaded), "variant" (built here). None = pending.
+P4_CODE_HARD = [  # code-hard-v1, 24 items, greedy, 4096 tokens: results/<tag>_code_hard/quality_*/summary.json (x 24)
+    ("Base: Huihui Qwen3.6-35B-A3B abliterated", "base", 11.0),          # rr1_q36_35b_code_hard
+    ("SWE-abl λ 0.5", "variant", 11.0),                                 # t1_sweabl050_code_hard
+    ("SWE-abl, layers 12–27", "variant", 9.0),                          # t1_sweablmid_code_hard
+    ("Donor: Huihui Qwen3.6 Claude-4.7-Opus distill", "donor", 9.0),    # t1_opusabl_code_hard
+    ("Donor: occamy-1.0", "donor", 9.0),                                # t1_occamy_code_hard
+    ("Donor: Qwen3.6-35B-A3B-AntiLoop", "donor", 9.0),                  # t1_antiloop_code_hard
+    ("Donor: KAT-Coder-V2.5-Dev", "donor", 8.0),                        # t1_kat_code_hard
+    ("Donor: Ornith-1.5-35B-A3B", "donor", 6.0),                        # t1_ornith_code_hard
+    ("Donor: BigBang-v1", "donor", 6.0),                                # t1_bigbang_code_hard
+    ("Donor: Apex-35B-V1.0", "donor", 3.0),                             # t1_apex_code_hard
+]
+P4_AGENT_DEV = [  # agent-dev-24-v1, 2 seeds x 12: results/<tag>_agent_dev24/seed{1,2}/summary.json
+    ("Base: Huihui Qwen3.6-35B-A3B abliterated", "base", 11),            # rr1_q36_35b_agent_dev24
+    ("Donor: Logics-SWE-Qwen3.6-35B-A3B", "donor", 14),                 # t1_swe_agent_dev24
+    ("SWE-abl λ 0.5", "variant", 15),                                   # t1_sweabl050_agent_dev24
+    ("SWE-abl, layers 12–27", "variant", 14),                           # t1_sweablmid_agent_dev24
+    ("SWE-abl λ 0.6", "variant", 13),                                   # t1_sweabl060_agent_dev24
+    ("SWE-abl λ 1.0", "variant", 9),                                    # t1_sweabl_agent_dev24
+    ("T1a: AgentWorld band, layers 30–39", "variant", 9),               # t1_l100_agent_dev24
+    ("SWE-expo (delta × 1.5)", "variant", 8),                           # t1_expo150_agent_dev24
+]
+
 
 ROOT = Path(__file__).resolve().parents[2]
 HUMANEVAL_OURS = {  # full HumanEval (164) = DEV 41 + HELD-OUT 123, greedy, no thinking, our harness (claude.md P2-2, E13b, P2-8)
@@ -385,13 +410,279 @@ def fig_think():
     return svg(W, top + len(THINK) * rowh + 16, body, "Thinking length", "Tokens per answer and accuracy in thinking mode")
 
 
+P4_COLORS = {"base": NEUTRAL, "donor": S[1], "variant": S[0]}
+
+
+def hbars_kind(title, sub, rows, vmax, ref=None, note=None, label_w=300, donor_label="donor, unmodified"):
+    """Bars coloured by kind (base / donor / variant), a dashed reference line, 'pending' for None."""
+    W, rowh, top = 900, 24, 92
+    body = [text(24, 30, title, 16, INK, weight=600), text(24, 50, sub, 12, INK2)]
+    kinds = {k for _, k, _ in rows}
+    body += legend(24, 74, [(l, c) for k, l, c in (("base", "base", NEUTRAL), ("donor", donor_label, S[1]),
+                                                     ("variant", "built in this work", S[0])) if k in kinds])
+    span = W - label_w - 110
+    for i, (name, kind, v) in enumerate(rows):
+        y = top + i * rowh
+        own = kind == "variant"
+        body.append(text(24 + label_w - 8, y + 13, name, 12, INK if own else INK2, "end", 600 if own else 400))
+        if v is None:
+            body.append(text(30 + label_w, y + 14, "pending", 12, MUTED))
+            continue
+        bw = span * v / vmax
+        body.append(hbar(24 + label_w, y + 2, bw, 16, P4_COLORS[kind]))
+        body.append(text(30 + label_w + bw, y + 14, f"{v:g}", 12, INK, weight=600 if own else 400))
+    if ref is not None:
+        rv, rl = ref
+        x = 24 + label_w + span * rv / vmax
+        y1 = top + len(rows) * rowh
+        body.append(f"<line x1='{x:.1f}' y1='{top - 4}' x2='{x:.1f}' y2='{y1}' stroke='{INK2}' stroke-dasharray='4 3'/>")
+        body.append(text(x + 4, y1 + 14, rl, 11, INK2))
+    h = top + len(rows) * rowh + (44 if note else 28)
+    if note:
+        body.append(text(24, h - 10, note, 11, MUTED))
+    return svg(W, h, body, title, sub)
+
+
+def fig_p4_code_hard():
+    return hbars_kind("Phase 4 — code-hard-v1 (24 items, greedy): base, unmodified donors and our variants",
+                      "Solved items. No donor reaches the base; the oracle over all models is 16/24",
+                      P4_CODE_HARD, 24, ref=(15, "target 15"),
+                      note="FCF-ck600 not shown: stopped after 3 items, all at the 4096-token limit.")
+
+
+def fig_p4_agent():
+    return hbars_kind("Phase 4 — agent-dev-24-v1 (12 repositories × 2 seeds, hidden tests)",
+                      "Episodes solved of 24. Dashed: owner's minimum (+25 %) 14 and stretch (+30 %) 15",
+                      P4_AGENT_DEV, 24, ref=(14, "minimum 14 · stretch 15"),
+                      note="Qwen-AgentWorld (donor of T1a) was not run unmodified: a world model, not an agent policy.")
+
+
+# ----------------------------------------------------------------------------------------------- Phase 4, more figures
+import json as _json
+
+P4 = _json.loads((Path(__file__).resolve().parent / "data" / "phase4.json").read_text())   # collect_phase4.py
+
+COMPOSITE = [  # held-out composite /152 (Phase 3, src/paper_*.md table "Held-out composite")
+    ("Original: Huihui Qwen3-8B abliterated v2", "base", 77), ("E16 (Nemotron λ 0.15, not distributable)", "variant", 87),
+    ("E17 λ 0.15 (DeepSeek, MIT)", "variant", 82), ("Qwen3.5-9B abliterated", "donor", 86),
+    ("Qwen3.6-35B-A3B abliterated (Phase 4 base)", "donor", 133),
+]
+LAMBDA = [(0.0, 14, 3), (0.5, 15, 1), (0.6, 13, 0), (1.0, 9, None)]   # λ_abl, agent-dev /24, false refusals /20 (§ SWE family)
+XARCH = {  # analysis/phase4/xarch/big_gate_qwen36_codernext.json: R^2 of the state map by training tokens
+    "tokens": [3000, 6000, 12000, 25000, 45600],
+    "4:4": [0.09, 0.14, 0.17, 0.21, 0.27], "12:13": [0.02, 0.06, 0.10, 0.14, 0.20],
+    "20:23": [0.00, 0.04, 0.07, 0.11, 0.16], "28:33": [0.00, 0.04, 0.07, 0.11, 0.16],
+    "36:43": [0.01, 0.05, 0.09, 0.13, 0.19],
+}
+SPEED32K = [  # janas-bench 30720, boost off, point "thr" (PHASE4_T1A_RESULTS §12-13): decode, prefill tok/s
+    ("Base", "base", 6.1, 32.7), ("SWE-abl λ 0.5", "variant", None, None),
+    ("SWE-abl λ 0.6", "variant", 5.5, 31.2), ("SWE-abl L12–27", "variant", 5.4, 30.5),
+]
+# Every model measured in the project, every suite. None = not measured on that suite; "pending" = being measured.
+ALL_COLS = [("composite /152", 152), ("coding-v1 /32", 32), ("coding-v2 /96", 96), ("HumanEval HO /123", 123),
+            ("agent-v1 /24", 24), ("agent-dev-24", 24), ("code-hard /24", 24), ("false refusals /20", 20)]
+ALL_ROWS = [  # (label, kind, values in ALL_COLS order); 8B rows from the Phase 3 tables, 35B rows from Phase 4
+    ("Qwen3-8B abliterated (original)", "base", [77, 20, 55, 101, 2, None, None, None]),
+    ("E16 Nemotron λ 0.15", "variant", [87, 22, 57, 105, 8, None, None, None]),
+    ("E17 DeepSeek λ 0.15", "variant", [82, 21, 56, 102, 5, None, None, None]),
+    ("Qwen3.5-9B abliterated", "donor", [86, 22, 51, None, 13, None, None, None]),
+    ("Qwen3.6-35B-A3B abliterated (base)", "base", [133, 30, 85, 113, 18, 11, 11, 0]),
+    ("Logics-SWE (donor)", "donor", [None, None, None, None, None, 14, None, 3]),
+    ("SWE-abl λ 0.5", "variant", [None, None, None, None, "pending", 15, 11, 1]),
+    ("SWE-abl λ 0.6", "variant", [None, None, None, None, None, 13, None, 0]),
+    ("SWE-abl L12–27", "variant", [None, None, None, None, None, 14, 9, 0]),
+    ("SWE-abl λ 1.0", "variant", [None, None, None, None, None, 9, None, None]),
+    ("SWE-expo ×1.5", "variant", [None, None, None, None, None, 8, None, 0]),
+    ("T1a AgentWorld band", "variant", [None, None, None, None, None, 9, None, None]),
+    ("Opus distill (donor)", "donor", [None, None, None, None, None, None, 9, None]),
+    ("occamy-1.0 (donor)", "donor", [None, None, None, None, None, None, 9, None]),
+    ("AntiLoop (donor)", "donor", [None, None, None, None, None, None, 9, None]),
+    ("KAT-Coder-V2.5 (donor)", "donor", [None, None, None, None, None, None, 8, None]),
+    ("Ornith-1.5 (donor)", "donor", [None, None, None, None, None, None, 6, None]),
+    ("BigBang-v1 (donor)", "donor", [None, None, None, None, None, None, 6, None]),
+    ("Apex-35B (donor)", "donor", [None, None, None, None, None, None, 3, None]),
+    ("Inkling-2-Mini uncensored (external)", "external", [None, None, None, None, None, "pending", "pending", None]),
+]
+
+
+def mix(c1, c2, t):
+    a = [int(c1[i:i + 2], 16) for i in (1, 3, 5)]
+    b = [int(c2[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#" + "".join(f"{round(x + (y - x) * t):02x}" for x, y in zip(a, b))
+
+
+def matrix(title, sub, rows, cols, cell, note=None, label_w=150, cw=26, ch=22, col_labels=None, short=lambda c: c):
+    """Solved/unsolved grid: rows = models, cols = items. cell(row, col) -> 1 / 0.5 / 0."""
+    top = 96 if col_labels else 76
+    W = 24 + label_w + cw * len(cols) + 24
+    body = [text(24, 30, title, 16, INK, weight=600), text(24, 50, sub, 12, INK2)]
+    if col_labels:
+        start = 0
+        for lab, n in col_labels:
+            body.append(text(24 + label_w + cw * (start + n / 2), 72, lab, 11, INK2, "middle", 600))
+            body.append(f"<line x1='{24 + label_w + cw * start + 4}' y1='77' x2='{24 + label_w + cw * (start + n) - 4}' y2='77' stroke='{GRID}'/>")
+            start += n
+    for j, c in enumerate(cols):
+        body.append(text(24 + label_w + cw * j + cw / 2, top - 6, short(c), 9, MUTED, "middle"))
+    for i, r in enumerate(rows):
+        y = top + i * ch
+        body.append(text(24 + label_w - 8, y + 15, r["label"], 12, INK if r["kind"] == "variant" else INK2, "end",
+                         600 if r["kind"] == "variant" else 400))
+        col = {"base": INK2, "donor": S[1], "variant": S[0], "oracle": S[2]}[r["kind"]]
+        for j, c in enumerate(cols):
+            v = cell(r, c)
+            fill = col if v >= 1 else (mix(col, SURFACE, 0.55) if v > 0 else GRID)
+            body.append(f"<rect x='{24 + label_w + cw * j + 2}' y='{y + 2}' width='{cw - 4}' height='{ch - 4}' rx='3' fill='{fill}'/>")
+        tot = sum(cell(r, c) for c in cols)
+        body.append(text(24 + label_w + cw * len(cols) + 6, y + 15, f"{tot:g}", 12, INK, weight=600))
+    h = top + len(rows) * ch + (40 if note else 20)
+    if note:
+        body.append(text(24, h - 12, note, 11, MUTED))
+    return svg(W + 30, h, body, title, sub)
+
+
+def fig_p4_items():
+    rows = list(P4["code_hard"])
+    ids = sorted(rows[0]["items"])
+    oracle = {"label": "Oracle (best of all)", "kind": "oracle",
+              "items": {k: {"score": max(r["items"][k]["score"] for r in rows)} for k in ids}}
+    fams = [(f"family {f}", 5) for f in "ABCDE"]
+    return matrix("Phase 4 — code-hard item by item", "Filled: solved. Each donor gains a few items the base misses and "
+                  "loses others; family B is solved by nobody", rows + [oracle], ids,
+                  lambda r, c: r["items"][c]["score"], col_labels=fams, short=lambda c: c.replace("ch_", ""),
+                  note="Oracle = 16/24, but its five extra items come from five different donors.")
+
+
+def fig_p4_episodes():
+    rows = P4["agent_dev24"]
+    eps = sorted(rows[0]["episodes"], key=lambda k: (k.split("#")[1], k))
+    short = [str(i % 12 + 1) for i in range(len(eps))]
+    return matrix("Phase 4 — agent-dev-24, episode by episode", "Filled: hidden tests pass. Columns 1–12 seed 1, "
+                  "then seed 2 (same 12 repositories)", rows, eps, lambda r, c: 1 if r["episodes"].get(c) else 0,
+                  col_labels=[("seed 1", 12), ("seed 2", 12)], label_w=150,
+                  short=lambda c: str(sorted({k.split("#")[0] for k in rows[0]["episodes"]}).index(c.split("#")[0]) + 1),
+                  note="Repositories 1–12 in alphabetical order of their id; the same order in both seeds.")
+
+
+def fig_composite():
+    return hbars_kind("Held-out composite (/152): every candidate base of Phases 1–3",
+                      "coding-v1 thinking + coding-v2 + agent-v1. Dashed: the distributable goal, 1.3 × 77 → 101",
+                      COMPOSITE, 152, ref=(101, "goal 101"), label_w=320,
+                      donor_label="other base model, unmodified (abliterated by huihui)")
+
+
+def fig_lambda():
+    W, H, L, T, PW, PH = 760, 350, 70, 92, 600, 200
+    body = [text(24, 30, "Phase 4 — strength of the abliteration projection on the SWE donor", 16, INK, weight=600),
+            text(24, 50, "λ = 0: the donor; λ = 1: huihui's full projection. Agentic score falls as refusals are removed", 12, INK2)]
+    body += legend(24, 76, [("agent-dev-24 episodes (of 24)", S[0]), ("false refusals (of 20; not run at λ 1)", S[1])])
+    def X(l): return L + PW * l
+    def Y(v, m): return T + 10 + PH - PH * v / m
+    for g in (0, 5, 10, 15, 20):
+        body.append(f"<line x1='{L}' y1='{Y(g, 24):.1f}' x2='{L + PW}' y2='{Y(g, 24):.1f}' stroke='{GRID}'/>")
+        body.append(text(L - 8, Y(g, 24) + 4, str(g), 11, MUTED, "end"))
+    for l, a, r in LAMBDA:
+        body.append(text(X(l), T + PH + 30, f"λ {l:g}", 11, INK2, "middle"))
+    for key, idx, col in (("a", 1, S[0]), ("r", 2, S[1])):
+        pts = [(X(x[0]), Y(x[idx], 24)) for x in LAMBDA if x[idx] is not None]
+        body.append("<polyline fill='none' stroke='%s' stroke-width='2.5' points='%s'/>" % (col, " ".join(f"{a:.1f},{b:.1f}" for a, b in pts)))
+        for (px, py), x in zip(pts, [x for x in LAMBDA if x[idx] is not None]):
+            body.append(f"<circle cx='{px:.1f}' cy='{py:.1f}' r='4.5' fill='{col}'/>")
+            body.append(text(px, py - 9, str(x[idx]), 12, INK, "middle", 600))
+    body.append(f"<line x1='{L}' y1='{Y(15, 24):.1f}' x2='{L + PW}' y2='{Y(15, 24):.1f}' stroke='{INK2}' stroke-dasharray='4 3'/>")
+    body.append(text(L + PW + 4, Y(15, 24) + 4, "target 15", 11, INK2))
+    return svg(W + 40, H, body, "abliteration strength", "agent-dev and false refusals by lambda")
+
+
+def fig_xarch():
+    W, H, L, T, PW, PH = 760, 360, 70, 100, 560, 200
+    import math
+    body = [text(24, 30, "Cross-architecture gate: Qwen3.6 → Qwen3-Coder-Next residual map", 16, INK, weight=600),
+            text(24, 50, "R² of a closed-form linear map on held-out tokens, by training tokens (log scale). Usable needs ≈ 0.7", 12, INK2)]
+    toks = XARCH["tokens"]
+    lo, hi = math.log2(toks[0]), math.log2(toks[-1])
+    def X(t): return L + PW * (math.log2(t) - lo) / (hi - lo)
+    def Y(v): return T + PH - PH * v / 0.8
+    for g in (0, 0.2, 0.4, 0.6, 0.8):
+        body.append(f"<line x1='{L}' y1='{Y(g):.1f}' x2='{L + PW}' y2='{Y(g):.1f}' stroke='{GRID}'/>")
+        body.append(text(L - 8, Y(g) + 4, f"{g:.1f}", 11, MUTED, "end"))
+    for t in toks:
+        body.append(text(X(t), T + PH + 18, f"{t / 1000:g}k", 11, INK2, "middle"))
+    body.append(f"<line x1='{L}' y1='{Y(0.7):.1f}' x2='{L + PW}' y2='{Y(0.7):.1f}' stroke='{INK2}' stroke-dasharray='4 3'/>")
+    body.append(text(L + PW + 4, Y(0.7) + 4, "0.7", 11, INK2))
+    cols = [S[0], S[1], S[2], S[3], INK2]
+    for (k, col) in zip(["4:4", "12:13", "20:23", "28:33", "36:43"], cols):
+        pts = [(X(t), Y(v)) for t, v in zip(toks, XARCH[k])]
+        body.append("<polyline fill='none' stroke='%s' stroke-width='2' points='%s'/>" % (col, " ".join(f"{a:.1f},{b:.1f}" for a, b in pts)))
+        for px, py in pts:
+            body.append(f"<circle cx='{px:.1f}' cy='{py:.1f}' r='3' fill='{col}'/>")
+    body += legend(24, 70, [(f"layers {k}", c) for k, c in zip(["4:4", "12:13", "20:23", "28:33", "36:43"], cols)])
+    return svg(W, H, body, "cross-architecture gate", "R2 by training tokens")
+
+
+def fig_speed32k():
+    rows = [(n, k, d) for n, k, d, _ in SPEED32K]
+    return hbars_kind("Phase 4 — decode speed at 32k context (Janas, boost off)",
+                      "tokens/s, same engine, cache and command. The SWE family is ~10 % slower than the base",
+                      rows, 7, ref=(6.1, "base 6.1"), label_w=200)
+
+
+def fig_all_models():
+    W0, label_w, cw, ch, top = 24, 290, 92, 22, 112
+    W = W0 + label_w + cw * len(ALL_COLS) + 24
+    body = [text(24, 30, "Every model measured in QWSE, on every suite", 16, INK, weight=600),
+            text(24, 50, "Cell shade: score within the column (darker = better; for false refusals, fewer = better). "
+                 "— not run on that suite", 12, INK2)]
+    body += legend(24, 74, [("base", NEUTRAL), ("donor / other base, unmodified", S[1]), ("built in this work", S[0]),
+                            ("external", S[3])])
+    for j, (c, _) in enumerate(ALL_COLS):
+        body.append(text(W0 + label_w + cw * j + cw / 2, top - 8, c, 10.5, INK2, "middle", 600))
+    sep = [4]   # line between the 8B era and the 35B era
+    for i, (lab, kind, vals) in enumerate(ALL_ROWS):
+        y = top + i * ch
+        kc = {"base": NEUTRAL, "donor": S[1], "variant": S[0], "external": S[3]}[kind]
+        body.append(f"<rect x='{W0 + label_w - 4}' y='{y + 3}' width='4' height='{ch - 6}' fill='{kc}'/>")
+        body.append(text(W0 + label_w - 10, y + 15, lab, 11.5, INK if kind == "variant" else INK2, "end",
+                         600 if kind == "variant" else 400))
+        for j, ((c, m), v) in enumerate(zip(ALL_COLS, vals)):
+            x = W0 + label_w + cw * j
+            if v is None:
+                body.append(text(x + cw / 2, y + 15, "—", 11, GRID, "middle"))
+                continue
+            if v == "pending":
+                body.append(f"<rect x='{x + 3}' y='{y + 2}' width='{cw - 6}' height='{ch - 4}' rx='3' fill='none' stroke='{MUTED}' stroke-dasharray='3 2'/>")
+                body.append(text(x + cw / 2, y + 15, "pending", 10, MUTED, "middle"))
+                continue
+            colvals = [r[2][j] for r in ALL_ROWS if isinstance(r[2][j], (int, float))]
+            lo, hi = min(colvals), max(colvals)
+            t = 0.5 if hi == lo else (v - lo) / (hi - lo)
+            if c.startswith("false"):
+                t = 1 - t
+            fill = mix(SURFACE, S[0], 0.12 + 0.78 * t)
+            body.append(f"<rect x='{x + 3}' y='{y + 2}' width='{cw - 6}' height='{ch - 4}' rx='3' fill='{fill}'/>")
+            body.append(text(x + cw / 2, y + 15, f"{v:g}", 11.5, "#ffffff" if t > 0.55 else INK, "middle", 600))
+        if i + 1 in sep:
+            yy = y + ch + 1
+            body.append(f"<line x1='24' y1='{yy}' x2='{W - 24}' y2='{yy}' stroke='{MUTED}' stroke-dasharray='2 3'/>")
+    h = top + len(ALL_ROWS) * ch + 52
+    body.append(text(24, h - 30, "Above the dotted line: the 8B models of Phases 1–3 (llama.cpp). Below: the 35B-A3B base of "
+                     "Phase 4 and everything derived from or compared with it (Janas).", 11, MUTED))
+    body.append(text(24, h - 14, "agent-v1 and agent-dev-24 are different suites; code-hard and refusal-dev were introduced "
+                     "in Phase 4. Inkling-2-Mini is an external model, not a donor.", 11, MUTED))
+    return svg(W, h, body, "all models", "every model and suite")
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     for name, fn in (("fig1_phase2_quality", fig_quality), ("fig2_pruning_tradeoff", fig_pruning),
                      ("fig3_batch_cost", fig_batch), ("fig4_fa_patch", fig_fa), ("fig5_speculative", fig_spec),
                      ("fig6_agent", fig_agent), ("fig7_e17_perplexity", fig_e17),
                      ("fig8_humaneval_external", fig_humaneval), ("fig9_bytes_per_token", fig_bytes),
-                     ("fig10_layer_sensitivity", fig_layers), ("fig11_language_ablation", fig_jako), ("fig12_thinking", fig_think)):
+                     ("fig10_layer_sensitivity", fig_layers), ("fig11_language_ablation", fig_jako), ("fig12_thinking", fig_think),
+                     ("fig13_p4_code_hard", fig_p4_code_hard), ("fig14_p4_agent_dev", fig_p4_agent),
+                     ("fig15_composite", fig_composite), ("fig16_p4_items", fig_p4_items), ("fig17_p4_episodes", fig_p4_episodes),
+                     ("fig18_p4_lambda", fig_lambda), ("fig19_xarch", fig_xarch), ("fig20_p4_speed", fig_speed32k),
+                     ("fig21_all_models", fig_all_models)):
         (OUT / f"{name}.svg").write_text(fn())
         print("wrote", OUT / f"{name}.svg")
 

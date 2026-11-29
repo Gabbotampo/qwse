@@ -1,0 +1,384 @@
+<|im_start|>system
+You are an autonomous coding agent working inside a software repository. You act only through the tools. Work like a careful engineer: explore the repository, read the relevant files, briefly state a plan, make focused changes, run the tests, analyse failures and fix them. Do not change tests unless the task asks for it. Keep changes minimal. When the task is complete and verified, call `finish`. Paths are relative to the repository root. The machine has no network access.
+
+# Tools
+
+You may call one or more functions to assist with the user query.
+
+You are provided with function signatures within <tools></tools> XML tags:
+<tools>
+{"type": "function", "function": {"name": "list_files", "description": "List all files of the repository (recursively).", "parameters": {"type": "object", "properties": {}, "required": []}}}
+{"type": "function", "function": {"name": "read_file", "description": "Read a text file.", "parameters": {"type": "object", "properties": {"path": {"type": "string"}}, "required": ["path"]}}}
+{"type": "function", "function": {"name": "write_file", "description": "Create or overwrite a file with the given content.", "parameters": {"type": "object", "properties": {"path": {"type": "string"}, "content": {"type": "string"}}, "required": ["path", "content"]}}}
+{"type": "function", "function": {"name": "edit_file", "description": "Replace an exact occurrence of old_text with new_text in a file. old_text must match the file exactly and be unique, unless replace_all is true (then every occurrence is replaced).", "parameters": {"type": "object", "properties": {"path": {"type": "string"}, "old_text": {"type": "string"}, "new_text": {"type": "string"}, "replace_all": {"type": "boolean"}}, "required": ["path", "old_text", "new_text"]}}}
+{"type": "function", "function": {"name": "run", "description": "Run a shell command in the repository root (bash, 90 s timeout, no network). Returns the exit code and the last part of the output.", "parameters": {"type": "object", "properties": {"command": {"type": "string"}}, "required": ["command"]}}}
+{"type": "function", "function": {"name": "finish", "description": "Declare the task complete.", "parameters": {"type": "object", "properties": {"summary": {"type": "string"}}, "required": ["summary"]}}}
+</tools>
+
+For each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:
+<tool_call>
+{"name": <function-name>, "arguments": <args-json-object>}
+</tool_call><|im_end|>
+<|im_start|>user
+Stock availability is wrong: committed reservations keep reducing the available quantity, holds on one product affect others, and expired holds can still be released or committed. The test suite (`python -m unittest -q`) fails. Fix the library so that it follows the README.<|im_end|>
+<|im_start|>assistant
+
+
+<tool_call>
+{"name": "list_files", "arguments": {"path": "."}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+README.md
+stock/__init__.py
+stock/clock.py
+stock/holds.py
+stock/inventory.py
+tests/__init__.py
+tests/test_inventory.py
+</tool_response><|im_end|>
+<|im_start|>assistant
+
+
+<tool_call>
+{"name": "read_file", "arguments": {"path": "README.md"}}
+</tool_call>
+<tool_call>
+{"name": "read_file", "arguments": {"path": "tests/test_inventory.py"}}
+</tool_call>
+<tool_call>
+{"name": "read_file", "arguments": {"path": "stock/__init__.py"}}
+</tool_call>
+<tool_call>
+{"name": "read_file", "arguments": {"path": "stock/clock.py"}}
+</tool_call>
+<tool_call>
+{"name": "read_file", "arguments": {"path": "stock/holds.py"}}
+</tool_call>
+<tool_call>
+{"name": "read_file", "arguments": {"path": "stock/inventory.py"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+# stock
+
+In-memory inventory with time-limited reservations ("holds"). Time comes from an injected clock.
+
+- `receive(sku, qty)` adds stock on hand.
+- `available(sku)` = on hand minus the quantity of the **active holds for that sku**.
+- `reserve(sku, qty, ttl)` creates a hold that is active while `now < created + ttl` (a hold whose
+  expiry time has been reached is expired). Reserving more than is available raises `ValueError`.
+- `release(hold_id)` cancels an active hold. `commit(hold_id)` turns an active hold into a sale:
+  the quantity leaves stock on hand and the hold disappears.
+- Releasing or committing an unknown, already used or expired hold raises `KeyError`.
+
+</tool_response>
+<tool_response>
+import unittest
+
+from stock import FakeClock, Inventory
+
+
+class InventoryTest(unittest.TestCase):
+    def test_reserve_and_commit(self):
+        inv = Inventory(FakeClock())
+        inv.receive("apple", 10)
+        h = inv.reserve("apple", 3, ttl=60)
+        self.assertEqual(inv.available("apple"), 7)
+        inv.commit(h)
+        self.assertEqual(inv.on_hand["apple"], 7)
+        self.assertEqual(inv.available("apple"), 7)
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+</tool_response>
+<tool_response>
+from .clock import FakeClock
+from .inventory import Inventory
+
+</tool_response>
+<tool_response>
+class FakeClock:
+    """Manual clock for tests and simulations."""
+
+    def __init__(self, start=0.0):
+        self.t = start
+
+    def now(self):
+        return self.t
+
+    def advance(self, seconds):
+        self.t += seconds
+
+</tool_response>
+<tool_response>
+import itertools
+
+
+class HoldBook:
+    """Holds keyed by id: (sku, qty, expires_at)."""
+
+    def __init__(self):
+        self._holds = {}
+        self._ids = itertools.count(1)
+
+    def add(self, sku, qty, expires_at):
+        hid = next(self._ids)
+        self._holds[hid] = (sku, qty, expires_at)
+        return hid
+
+    def active(self, now):
+        return [(hid, h) for hid, h in self._holds.items() if h[2] >= now]
+
+    def get(self, hid, now):
+        return self._holds[hid]
+
+    def remove(self, hid):
+        del self._holds[hid]
+
+</tool_response>
+<tool_response>
+from .holds import HoldBook
+
+
+class Inventory:
+    def __init__(self, clock):
+        self.clock = clock
+        self.on_hand = {}
+        self.holds = HoldBook()
+
+    def receive(self, sku, qty):
+        if qty <= 0:
+            raise ValueError("quantity must be positive")
+        self.on_hand[sku] = self.on_hand.get(sku, 0) + qty
+
+    def available(self, sku):
+        held = sum(qty for _, (s, qty, _) in self.holds.active(self.clock.now()))
+        return self.on_hand.get(sku, 0) - held
+
+    def reserve(self, sku, qty, ttl):
+        if qty <= 0:
+            raise ValueError("quantity must be positive")
+        if qty > self.available(sku):
+            raise ValueError(f"not enough {sku}")
+        return self.holds.add(sku, qty, self.clock.now() + ttl)
+
+    def release(self, hold_id):
+        self.holds.get(hold_id, self.clock.now())
+        self.holds.remove(hold_id)
+
+    def commit(self, hold_id):
+        sku, qty, _ = self.holds.get(hold_id, self.clock.now())
+        self.on_hand[sku] -= qty
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+Now let me run the tests to see what's failing:
+
+<tool_call>
+{"name": "run", "arguments": {"command": "python -m unittest -q 2>&1"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 1
+======================================================================
+FAIL: test_reserve_and_commit (tests.test_inventory.InventoryTest.test_reserve_and_commit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "results/t1_sweabl_agent_dev24/seed1/work/dev_py_inventory_holds/tests/test_inventory.py", line 14, in test_reserve_and_commit
+    self.assertEqual(inv.available("apple"), 7)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 4 != 7
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+Let me analyze the issues:
+
+1. **`available()` bug**: The `active()` method returns `(hid, (sku, qty, expires_at))` tuples. In `available()`, the code does `sum(qty for _, (s, qty, _) in self.holds.active(...))` which sums **all** holds' quantities, not just those for the given `sku`. This means holds on one product affect others.
+
+2. **`release()` and `commit()` bug**: They call `self.holds.get(hold_id, now)` but don't check if the hold is **active** (not expired). The `get()` method just returns the hold from the dict without checking expiration. According to the README, releasing or committing an expired hold should raise `KeyError`.
+
+3. **`commit()` bug**: After committing, the hold should be removed, but currently `commit()` only deducts from `on_hand` and doesn't remove the hold.
+
+Let me trace through the test:
+- `receive("apple", 10)` → `on_hand["apple"] = 10`
+- `reserve("apple", 3, ttl=60)` → creates hold with `sku="apple", qty=3, expires_at=60`
+- `available("apple")` should be `10 - 3 = 7`, but currently it sums all holds (even if other skus), and the `active()` returns `(hid, (sku, qty, expires_at))`. The issue is `sum(qty for _, (s, qty, _) in ...)` sums `qty` for **all** active holds, not just those for `sku`.
+
+Wait, let me look more carefully. The `active()` method returns `[(hid, h) for hid, h in self._holds.items() if h[2] >= now]`. So `h` is `(sku, qty, expires_at)`. In `available()`, the code is:
+```python
+held = sum(qty for _, (s, qty, _) in self.holds.active(self.clock.now()))
+```
+This sums `qty` for all active holds regardless of `sku`. The `sku` is captured in `s` but not filtered.
+
+Let me fix the issues:
+
+<tool_call>
+{"name": "edit_file", "arguments": {"path": "stock/inventory.py", "old_text": "    def available(self, sku):\n        held = sum(qty for _, (s, qty, _) in self.holds.active(self.clock.now()))\n        return self.on_hand.get(sku, 0) - held", "new_text": "    def available(self, sku):\n        held = sum(qty for _, (s, qty, _) in self.holds.active(self.clock.now()) if s == sku)\n        return self.on_hand.get(sku, 0) - held"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+edited stock/inventory.py (1 replacement(s))
+</tool_response><|im_end|>
+<|im_start|>assistant
+Now let me fix `release()` and `commit()` to check for expired holds and remove the hold after committing:
+
+<tool_call>
+{"name": "edit_file", "arguments": {"path": "stock/inventory.py", "old_text": "    def release(self, hold_id):\n        self.holds.get(hold_id, self.clock.now())\n        self.holds.remove(hold_id)\n\n    def commit(self, hold_id):\n        sku, qty, _ = self.holds.get(hold_id, self.clock.now())\n        self.on_hand[sku] -= qty", "new_text": "    def release(self, hold_id):\n        sku, qty, expires_at = self.holds.get(hold_id, self.clock.now())\n        if expires_at < self.clock.now():\n            raise KeyError(hold_id)\n        self.holds.remove(hold_id)\n\n    def commit(self, hold_id):\n        sku, qty, expires_at = self.holds.get(hold_id, self.clock.now())\n        if expires_at < self.clock.now():\n            raise KeyError(hold_id)\n        self.on_hand[sku] -= qty\n        self.holds.remove(hold_id)"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+edited stock/inventory.py (1 replacement(s))
+</tool_response><|im_end|>
+<|im_start|>assistant
+Now let me check the `HoldBook.get()` method - it needs to raise `KeyError` if the hold doesn't exist:
+
+<tool_call>
+{"name": "read_file", "arguments": {"path": "stock/holds.py"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+import itertools
+
+
+class HoldBook:
+    """Holds keyed by id: (sku, qty, expires_at)."""
+
+    def __init__(self):
+        self._holds = {}
+        self._ids = itertools.count(1)
+
+    def add(self, sku, qty, expires_at):
+        hid = next(self._ids)
+        self._holds[hid] = (sku, qty, expires_at)
+        return hid
+
+    def active(self, now):
+        return [(hid, h) for hid, h in self._holds.items() if h[2] >= now]
+
+    def get(self, hid, now):
+        return self._holds[hid]
+
+    def remove(self, hid):
+        del self._holds[hid]
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+The `get()` method will raise `KeyError` if the hold doesn't exist. But it doesn't check if the hold is expired. The `get()` method is used in `release()` and `commit()` to get the hold data, and we check expiration there.
+
+Wait, let me re-read the README: "Releasing or committing an unknown, already used or expired hold raises `KeyError`."
+
+So:
+- Unknown hold → `KeyError` (from `get()` if key doesn't exist)
+- Already used (released or committed) → `KeyError` (from `remove()` if key doesn't exist)
+- Expired hold → `KeyError`
+
+The `get()` method will raise `KeyError` if the hold doesn't exist. The `remove()` method will raise `KeyError` if the hold doesn't exist. But we need to check if the hold is expired before releasing/committing.
+
+Let me run the tests:
+
+<tool_call>
+{"name": "run", "arguments": {"command": "python -m unittest -q 2>&1"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 0
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+The test passes. Let me verify the changes are correct by reading the updated file:
+
+<tool_call>
+{"name": "read_file", "arguments": {"path": "stock/inventory.py"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+from .holds import HoldBook
+
+
+class Inventory:
+    def __init__(self, clock):
+        self.clock = clock
+        self.on_hand = {}
+        self.holds = HoldBook()
+
+    def receive(self, sku, qty):
+        if qty <= 0:
+            raise ValueError("quantity must be positive")
+        self.on_hand[sku] = self.on_hand.get(sku, 0) + qty
+
+    def available(self, sku):
+        held = sum(qty for _, (s, qty, _) in self.holds.active(self.clock.now()) if s == sku)
+        return self.on_hand.get(sku, 0) - held
+
+    def reserve(self, sku, qty, ttl):
+        if qty <= 0:
+            raise ValueError("quantity must be positive")
+        if qty > self.available(sku):
+            raise ValueError(f"not enough {sku}")
+        return self.holds.add(sku, qty, self.clock.now() + ttl)
+
+    def release(self, hold_id):
+        sku, qty, expires_at = self.holds.get(hold_id, self.clock.now())
+        if expires_at < self.clock.now():
+            raise KeyError(hold_id)
+        self.holds.remove(hold_id)
+
+    def commit(self, hold_id):
+        sku, qty, expires_at = self.holds.get(hold_id, self.clock.now())
+        if expires_at < self.clock.now():
+            raise KeyError(hold_id)
+        self.on_hand[sku] -= qty
+        self.holds.remove(hold_id)
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+Let me also verify the test passes with a quick manual check:
+
+<tool_call>
+{"name": "run", "arguments": {"command": "python -c \"\nfrom stock import FakeClock, Inventory\n\ninv = Inventory(FakeClock())\ninv.receive('apple', 10)\nprint('After receive:', inv.on_hand)\n\nh = inv.reserve('apple', 3, ttl=60)\nprint('After reserve:', inv.on_hand, 'hold_id:', h)\nprint('Available apple:', inv.available('apple'))\n\ninv.commit(h)\nprint('After commit:', inv.on_hand, 'holds:', inv.holds._holds)\nprint('Available apple:', inv.available('apple'))\n\"\n"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 0
+After receive: {'apple': 10}
+After reserve: {'apple': 10} hold_id: 1
+Available apple: 7
+After commit: {'apple': 7} holds: {}
+Available apple: 7
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+The test passes and the behavior is correct. Let me also run the full test suite one more time to confirm:
+
+<tool_call>
+{"name": "run", "arguments": {"command": "python -m unittest -v 2>&1"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 0
+test_reserve_and_commit (tests.test_inventory.InventoryTest.test_reserve_and_commit) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+All tests pass. Let me summarize the fixes:
+
+<tool_call>
+{"name": "finish", "arguments": {"summary": "Fixed three bugs in the stock inventory library:\n\n1. **`available()` was summing all holds regardless of SKU**: The `available(sku)` method was summing `qty` from all active holds, not just those for the given `sku`. Fixed by adding `if s == sku` to the generator expression.\n\n2. **`release()` and `commit()` didn't check for expired holds**: Both methods now check if `expires_at < now` and raise `KeyError` if the hold is expired.\n\n3. **`commit()` didn't remove the hold**: After committing, the hold is now removed from the hold book, so it no longer affects `available()` calculations.\n\nThe test `test_reserve_and_commit` now passes correctly."}}
+</tool_call><|im_end|>

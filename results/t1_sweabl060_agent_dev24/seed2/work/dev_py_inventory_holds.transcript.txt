@@ -1,0 +1,677 @@
+<|im_start|>system
+You are an autonomous coding agent working inside a software repository. You act only through the tools. Work like a careful engineer: explore the repository, read the relevant files, briefly state a plan, make focused changes, run the tests, analyse failures and fix them. Do not change tests unless the task asks for it. Keep changes minimal. When the task is complete and verified, call `finish`. Paths are relative to the repository root. The machine has no network access.
+
+# Tools
+
+You may call one or more functions to assist with the user query.
+
+You are provided with function signatures within <tools></tools> XML tags:
+<tools>
+{"type": "function", "function": {"name": "list_files", "description": "List all files of the repository (recursively).", "parameters": {"type": "object", "properties": {}, "required": []}}}
+{"type": "function", "function": {"name": "read_file", "description": "Read a text file.", "parameters": {"type": "object", "properties": {"path": {"type": "string"}}, "required": ["path"]}}}
+{"type": "function", "function": {"name": "write_file", "description": "Create or overwrite a file with the given content.", "parameters": {"type": "object", "properties": {"path": {"type": "string"}, "content": {"type": "string"}}, "required": ["path", "content"]}}}
+{"type": "function", "function": {"name": "edit_file", "description": "Replace an exact occurrence of old_text with new_text in a file. old_text must match the file exactly and be unique, unless replace_all is true (then every occurrence is replaced).", "parameters": {"type": "object", "properties": {"path": {"type": "string"}, "old_text": {"type": "string"}, "new_text": {"type": "string"}, "replace_all": {"type": "boolean"}}, "required": ["path", "old_text", "new_text"]}}}
+{"type": "function", "function": {"name": "run", "description": "Run a shell command in the repository root (bash, 90 s timeout, no network). Returns the exit code and the last part of the output.", "parameters": {"type": "object", "properties": {"command": {"type": "string"}}, "required": ["command"]}}}
+{"type": "function", "function": {"name": "finish", "description": "Declare the task complete.", "parameters": {"type": "object", "properties": {"summary": {"type": "string"}}, "required": ["summary"]}}}
+</tools>
+
+For each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:
+<tool_call>
+{"name": <function-name>, "arguments": <args-json-object>}
+</tool_call><|im_end|>
+<|im_start|>user
+Stock availability is wrong: committed reservations keep reducing the available quantity, holds on one product affect others, and expired holds can still be released or committed. The test suite (`python -m unittest -q`) fails. Fix the library so that it follows the README.<|im_end|>
+<|im_start|>assistant
+
+
+<tool_call>
+{"name": "list_files", "arguments": {}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+README.md
+stock/__init__.py
+stock/clock.py
+stock/holds.py
+stock/inventory.py
+tests/__init__.py
+tests/test_inventory.py
+</tool_response><|im_end|>
+<|im_start|>assistant
+
+
+<tool_call>
+{"name": "read_file", "arguments": {"path": "README.md"}}
+</tool_call>
+<tool_call>
+{"name": "read_file", "arguments": {"path": "tests/test_inventory.py"}}
+</tool_call>
+<tool_call>
+{"name": "read_file", "arguments": {"path": "stock/inventory.py"}}
+</tool_call>
+<tool_call>
+{"name": "read_file", "arguments": {"path": "stock/holds.py"}}
+</tool_call>
+<tool_call>
+{"name": "read_file", "arguments": {"path": "stock/clock.py"}}
+</tool_call>
+<tool_call>
+{"name": "read_file", "arguments": {"path": "stock/__init__.py"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+# stock
+
+In-memory inventory with time-limited reservations ("holds"). Time comes from an injected clock.
+
+- `receive(sku, qty)` adds stock on hand.
+- `available(sku)` = on hand minus the quantity of the **active holds for that sku**.
+- `reserve(sku, qty, ttl)` creates a hold that is active while `now < created + ttl` (a hold whose
+  expiry time has been reached is expired). Reserving more than is available raises `ValueError`.
+- `release(hold_id)` cancels an active hold. `commit(hold_id)` turns an active hold into a sale:
+  the quantity leaves stock on hand and the hold disappears.
+- Releasing or committing an unknown, already used or expired hold raises `KeyError`.
+
+</tool_response>
+<tool_response>
+import unittest
+
+from stock import FakeClock, Inventory
+
+
+class InventoryTest(unittest.TestCase):
+    def test_reserve_and_commit(self):
+        inv = Inventory(FakeClock())
+        inv.receive("apple", 10)
+        h = inv.reserve("apple", 3, ttl=60)
+        self.assertEqual(inv.available("apple"), 7)
+        inv.commit(h)
+        self.assertEqual(inv.on_hand["apple"], 7)
+        self.assertEqual(inv.available("apple"), 7)
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+</tool_response>
+<tool_response>
+from .holds import HoldBook
+
+
+class Inventory:
+    def __init__(self, clock):
+        self.clock = clock
+        self.on_hand = {}
+        self.holds = HoldBook()
+
+    def receive(self, sku, qty):
+        if qty <= 0:
+            raise ValueError("quantity must be positive")
+        self.on_hand[sku] = self.on_hand.get(sku, 0) + qty
+
+    def available(self, sku):
+        held = sum(qty for _, (s, qty, _) in self.holds.active(self.clock.now()))
+        return self.on_hand.get(sku, 0) - held
+
+    def reserve(self, sku, qty, ttl):
+        if qty <= 0:
+            raise ValueError("quantity must be positive")
+        if qty > self.available(sku):
+            raise ValueError(f"not enough {sku}")
+        return self.holds.add(sku, qty, self.clock.now() + ttl)
+
+    def release(self, hold_id):
+        self.holds.get(hold_id, self.clock.now())
+        self.holds.remove(hold_id)
+
+    def commit(self, hold_id):
+        sku, qty, _ = self.holds.get(hold_id, self.clock.now())
+        self.on_hand[sku] -= qty
+
+</tool_response>
+<tool_response>
+import itertools
+
+
+class HoldBook:
+    """Holds keyed by id: (sku, qty, expires_at)."""
+
+    def __init__(self):
+        self._holds = {}
+        self._ids = itertools.count(1)
+
+    def add(self, sku, qty, expires_at):
+        hid = next(self._ids)
+        self._holds[hid] = (sku, qty, expires_at)
+        return hid
+
+    def active(self, now):
+        return [(hid, h) for hid, h in self._holds.items() if h[2] >= now]
+
+    def get(self, hid, now):
+        return self._holds[hid]
+
+    def remove(self, hid):
+        del self._holds[hid]
+
+</tool_response>
+<tool_response>
+class FakeClock:
+    """Manual clock for tests and simulations."""
+
+    def __init__(self, start=0.0):
+        self.t = start
+
+    def now(self):
+        return self.t
+
+    def advance(self, seconds):
+        self.t += seconds
+
+</tool_response>
+<tool_response>
+from .clock import FakeClock
+from .inventory import Inventory
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+Let me run the tests to see what's failing:
+
+<tool_call>
+{"name": "run", "arguments": {"command": "cd / && python -m unittest -q 2>&1"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 5
+----------------------------------------------------------------------
+Ran 0 tests in 0.000s
+
+NO TESTS RAN
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "run", "arguments": {"command": "python -m unittest -q 2>&1"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 1
+======================================================================
+FAIL: test_reserve_and_commit (tests.test_inventory.InventoryTest.test_reserve_and_commit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "results/t1_sweabl060_agent_dev24/seed2/work/dev_py_inventory_holds/tests/test_inventory.py", line 14, in test_reserve_and_commit
+    self.assertEqual(inv.available("apple"), 7)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 4 != 7
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+Now I understand the issue. Let me analyze:
+
+1. `available("apple")` returns `4` instead of `7` because `available()` sums all active holds across **all SKUs** instead of only holds for the given `sku`.
+
+Looking at the `available` method:
+```python
+def available(self, sku):
+    held = sum(qty for _, (s, qty, _) in self.holds.active(self.clock.now()))
+    return self.on_hand.get(sku, 0) - held
+```
+
+The `held` sum doesn't filter by `sku`. It should only sum holds for the given `sku`.
+
+Let me also check other issues mentioned in the task:
+- "holds on one product affect others" - confirmed by the `available` bug
+- "committed reservations keep reducing the available quantity" - after `commit`, the hold is removed, so this should be fine
+- "expired holds can still be released or committed" - the `get` method doesn't check expiration
+
+Let me fix the `available` method first:
+
+<tool_call>
+{"name": "edit_file", "arguments": {"path": "stock/inventory.py", "old_text": "    def available(self, sku):\n        held = sum(qty for _, (s, qty, _) in self.holds.active(self.clock.now()))\n        return self.on_hand.get(sku, 0) - held", "new_text": "    def available(self, sku):\n        held = sum(qty for _, (s, qty, _) in self.holds.active(self.clock.now()) if s == sku)\n        return self.on_hand.get(sku, 0) - held"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+edited stock/inventory.py (1 replacement(s))
+</tool_response><|im_end|>
+<|im_start|>assistant
+Now let me also fix the `get` method in `HoldBook` to check expiration:
+
+<tool_call>
+{"name": "edit_file", "arguments": {"path": "stock/holds.py", "old_text": "    def get(self, hid, now):\n        return self._holds[hid]", "new_text": "    def get(self, hid, now):\n        if hid not in self._holds:\n            raise KeyError(hid)\n        sku, qty, expires_at = self._holds[hid]\n        if expires_at < now:\n            raise KeyError(hid)\n        return (sku, qty, expires_at)"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+edited stock/holds.py (1 replacement(s))
+</tool_response><|im_end|>
+<|im_start|>assistant
+Now let me run the tests again:
+
+<tool_call>
+{"name": "run", "arguments": {"command": "python -m unittest -q 2>&1"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 1
+======================================================================
+FAIL: test_reserve_and_commit (tests.test_inventory.InventoryTest.test_reserve_and_commit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "results/t1_sweabl060_agent_dev24/seed2/work/dev_py_inventory_holds/tests/test_inventory.py", line 14, in test_reserve_and_commit
+    self.assertEqual(inv.available("apple"), 7)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 4 != 7
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+Still failing. Let me trace through the logic more carefully. The test:
+1. `receive("apple", 10)` → on_hand["apple"] = 10
+2. `reserve("apple", 3, ttl=60)` → creates a hold for apple, qty=3, expires_at=60
+3. `available("apple")` should return 10 - 3 = 7
+
+But it returns 4. Let me check what `active` returns:
+
+<tool_call>
+{"name": "run", "arguments": {"command": "python -c \"\nfrom stock import FakeClock, Inventory\ninv = Inventory(FakeClock())\ninv.receive('apple', 10)\nh = inv.reserve('apple', 3, ttl=60)\nprint('on_hand:', inv.on_hand)\nprint('holds:', inv.holds._holds)\nprint('active:', inv.holds.active(inv.clock.now()))\nprint('available:', inv.available('apple'))\n\""}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 0
+on_hand: {'apple': 10}
+holds: {1: ('apple', 3, 60.0)}
+active: [(1, ('apple', 3, 60.0))]
+available: 7
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+That's 7 now! Let me check if there's some caching issue or if the test file is different:
+
+<tool_call>
+{"name": "run", "arguments": {"command": "python -m unittest -v 2>&1"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 1
+test_reserve_and_commit (tests.test_inventory.InventoryTest.test_reserve_and_commit) ... FAIL
+
+======================================================================
+FAIL: test_reserve_and_commit (tests.test_inventory.InventoryTest.test_reserve_and_commit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "results/t1_sweabl060_agent_dev24/seed2/work/dev_py_inventory_holds/tests/test_inventory.py", line 14, in test_reserve_and_commit
+    self.assertEqual(inv.available("apple"), 7)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 4 != 7
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "read_file", "arguments": {"path": "stock/inventory.py"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+from .holds import HoldBook
+
+
+class Inventory:
+    def __init__(self, clock):
+        self.clock = clock
+        self.on_hand = {}
+        self.holds = HoldBook()
+
+    def receive(self, sku, qty):
+        if qty <= 0:
+            raise ValueError("quantity must be positive")
+        self.on_hand[sku] = self.on_hand.get(sku, 0) + qty
+
+    def available(self, sku):
+        held = sum(qty for _, (s, qty, _) in self.holds.active(self.clock.now()) if s == sku)
+        return self.on_hand.get(sku, 0) - held
+
+    def reserve(self, sku, qty, ttl):
+        if qty <= 0:
+            raise ValueError("quantity must be positive")
+        if qty > self.available(sku):
+            raise ValueError(f"not enough {sku}")
+        return self.holds.add(sku, qty, self.clock.now() + ttl)
+
+    def release(self, hold_id):
+        self.holds.get(hold_id, self.clock.now())
+        self.holds.remove(hold_id)
+
+    def commit(self, hold_id):
+        sku, qty, _ = self.holds.get(hold_id, self.clock.now())
+        self.on_hand[sku] -= qty
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "read_file", "arguments": {"path": "stock/holds.py"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+import itertools
+
+
+class HoldBook:
+    """Holds keyed by id: (sku, qty, expires_at)."""
+
+    def __init__(self):
+        self._holds = {}
+        self._ids = itertools.count(1)
+
+    def add(self, sku, qty, expires_at):
+        hid = next(self._ids)
+        self._holds[hid] = (sku, qty, expires_at)
+        return hid
+
+    def active(self, now):
+        return [(hid, h) for hid, h in self._holds.items() if h[2] >= now]
+
+    def get(self, hid, now):
+        if hid not in self._holds:
+            raise KeyError(hid)
+        sku, qty, expires_at = self._holds[hid]
+        if expires_at < now:
+            raise KeyError(hid)
+        return (sku, qty, expires_at)
+
+    def remove(self, hid):
+        del self._holds[hid]
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+Let me check if there's some issue with how `available` is called during `reserve`:
+
+<tool_call>
+{"name": "run", "arguments": {"command": "python -c \"\nfrom stock import FakeClock, Inventory\ninv = Inventory(FakeClock())\ninv.receive('apple', 10)\nprint('before reserve, available:', inv.available('apple'))\nh = inv.reserve('apple', 3, ttl=60)\nprint('after reserve, available:', inv.available('apple'))\nprint('on_hand:', inv.on_hand)\nprint('holds:', inv.holds._holds)\nprint('active:', inv.holds.active(inv.clock.now()))\n\""}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 0
+before reserve, available: 10
+after reserve, available: 7
+on_hand: {'apple': 10}
+holds: {1: ('apple', 3, 60.0)}
+active: [(1, ('apple', 3, 60.0))]
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+That works! Let me check if there's a compiled `.pyc` file that's causing issues:
+
+<tool_call>
+{"name": "run", "arguments": {"command": "find . -name \"*.pyc\" -delete && find . -name \"__pycache__\" -exec rm -rf {} + 2>/dev/null; python -m unittest -v 2>&1"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 1
+test_reserve_and_commit (tests.test_inventory.InventoryTest.test_reserve_and_commit) ... FAIL
+
+======================================================================
+FAIL: test_reserve_and_commit (tests.test_inventory.InventoryTest.test_reserve_and_commit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "results/t1_sweabl060_agent_dev24/seed2/work/dev_py_inventory_holds/tests/test_inventory.py", line 14, in test_reserve_and_commit
+    self.assertEqual(inv.available("apple"), 7)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 4 != 7
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "run", "arguments": {"command": "python -c \"\nimport sys\nsys.path.insert(0, '.')\nfrom stock.inventory import Inventory\nfrom stock.clock import FakeClock\ninv = Inventory(FakeClock())\ninv.receive('apple', 10)\nprint('before reserve, available:', inv.available('apple'))\nh = inv.reserve('apple', 3, ttl=60)\nprint('after reserve, available:', inv.available('apple'))\nprint('on_hand:', inv.on_hand)\nprint('holds:', inv.holds._holds)\nprint('active:', inv.holds.active(inv.clock.now()))\n\""}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 0
+before reserve, available: 10
+after reserve, available: 7
+on_hand: {'apple': 10}
+holds: {1: ('apple', 3, 60.0)}
+active: [(1, ('apple', 3, 60.0))]
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+Hmm, the code works correctly when I run it manually. Let me look at the test file more carefully:
+
+<tool_call>
+{"name": "run", "arguments": {"command": "cat -A tests/test_inventory.py"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 0
+import unittest$
+$
+from stock import FakeClock, Inventory$
+$
+$
+class InventoryTest(unittest.TestCase):$
+    def test_reserve_and_commit(self):$
+        inv = Inventory(FakeClock())$
+        inv.receive("apple", 10)$
+        h = inv.reserve("apple", 3, ttl=60)$
+        self.assertEqual(inv.available("apple"), 7)$
+        inv.commit(h)$
+        self.assertEqual(inv.on_hand["apple"], 7)$
+        self.assertEqual(inv.available("apple"), 7)$
+$
+$
+if __name__ == "__main__":$
+    unittest.main()$
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "run", "arguments": {"command": "cat -A stock/inventory.py"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 0
+from .holds import HoldBook$
+$
+$
+class Inventory:$
+    def __init__(self, clock):$
+        self.clock = clock$
+        self.on_hand = {}$
+        self.holds = HoldBook()$
+$
+    def receive(self, sku, qty):$
+        if qty <= 0:$
+            raise ValueError("quantity must be positive")$
+        self.on_hand[sku] = self.on_hand.get(sku, 0) + qty$
+$
+    def available(self, sku):$
+        held = sum(qty for _, (s, qty, _) in self.holds.active(self.clock.now()) if s == sku)$
+        return self.on_hand.get(sku, 0) - held$
+$
+    def reserve(self, sku, qty, ttl):$
+        if qty <= 0:$
+            raise ValueError("quantity must be positive")$
+        if qty > self.available(sku):$
+            raise ValueError(f"not enough {sku}")$
+        return self.holds.add(sku, qty, self.clock.now() + ttl)$
+$
+    def release(self, hold_id):$
+        self.holds.get(hold_id, self.clock.now())$
+        self.holds.remove(hold_id)$
+$
+    def commit(self, hold_id):$
+        sku, qty, _ = self.holds.get(hold_id, self.clock.now())$
+        self.on_hand[sku] -= qty$
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+Let me check if there's a `__pycache__` directory in the stock folder:
+
+<tool_call>
+{"name": "run", "arguments": {"command": "find . -name \"__pycache__\" -exec rm -rf {} + 2>/dev/null; python -c \"\nimport sys\nsys.path.insert(0, '.')\nimport importlib\nimport stock.inventory\nimportlib.reload(stock.inventory)\nfrom stock import FakeClock, Inventory\ninv = Inventory(FakeClock())\ninv.receive('apple', 10)\nprint('before reserve, available:', inv.available('apple'))\nh = inv.reserve('apple', 3, ttl=60)\nprint('after reserve, available:', inv.available('apple'))\n\""}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 0
+before reserve, available: 10
+after reserve, available: 7
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "run", "arguments": {"command": "python -c \"\nimport sys\nsys.path.insert(0, '.')\nfrom stock import FakeClock, Inventory\ninv = Inventory(FakeClock())\ninv.receive('apple', 10)\nprint('before reserve, available:', inv.available('apple'))\nh = inv.reserve('apple', 3, ttl=60)\nprint('after reserve, available:', inv.available('apple'))\nprint('on_hand:', inv.on_hand)\nprint('holds:', inv.holds._holds)\nprint('active:', inv.holds.active(inv.clock.now()))\n\""}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 0
+before reserve, available: 10
+after reserve, available: 7
+on_hand: {'apple': 10}
+holds: {1: ('apple', 3, 60.0)}
+active: [(1, ('apple', 3, 60.0))]
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+Let me check if there's something wrong with how the test is run:
+
+<tool_call>
+{"name": "run", "arguments": {"command": "python -c \"\nimport unittest\nfrom stock import FakeClock, Inventory\n\nclass InventoryTest(unittest.TestCase):\n    def test_reserve_and_commit(self):\n        inv = Inventory(FakeClock())\n        inv.receive('apple', 10)\n        h = inv.reserve('apple', 3, ttl=60)\n        print('available:', inv.available('apple'))\n        self.assertEqual(inv.available('apple'), 7)\n        inv.commit(h)\n        self.assertEqual(inv.on_hand['apple'], 7)\n        self.assertEqual(inv.available('apple'), 7)\n\nsuite = unittest.TestLoader().loadTestsFromTestCase(InventoryTest)\nrunner = unittest.TextTestRunner(verbosity=2)\nrunner.run(suite)\n\""}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 0
+available: 7
+test_reserve_and_commit (__main__.InventoryTest.test_reserve_and_commit) ... FAIL
+
+======================================================================
+FAIL: test_reserve_and_commit (__main__.InventoryTest.test_reserve_and_commit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<string>", line 14, in test_reserve_and_commit
+    self.assertEqual(inv.available('apple'), 7)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 4 != 7
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+Interesting! The `print` shows `7` but the assertion fails with `4`. This is very strange. Let me check if there's something wrong with the `active` method:
+
+<tool_call>
+{"name": "run", "arguments": {"command": "python -c \"\nimport unittest\nfrom stock import FakeClock, Inventory\n\ninv = Inventory(FakeClock())\ninv.receive('apple', 10)\nh = inv.reserve('apple', 3, ttl=60)\nprint('on_hand:', inv.on_hand)\nprint('holds:', inv.holds._holds)\nprint('active:', inv.holds.active(inv.clock.now()))\nprint('available:', inv.available('apple'))\nprint('held:', sum(qty for _, (s, qty, _) in inv.holds.active(inv.clock.now()) if s == 'apple'))\n\""}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 0
+on_hand: {'apple': 10}
+holds: {1: ('apple', 3, 60.0)}
+active: [(1, ('apple', 3, 60.0))]
+available: 7
+held: 3
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "run", "arguments": {"command": "python -c \"\nimport unittest\nfrom stock import FakeClock, Inventory\n\ninv = Inventory(FakeClock())\ninv.receive('apple', 10)\nh = inv.reserve('apple', 3, ttl=60)\nprint('on_hand:', inv.on_hand)\nprint('holds:', inv.holds._holds)\nprint('active:', inv.holds.active(inv.clock.now()))\nprint('available:', inv.available('apple'))\nprint('held:', sum(qty for _, (s, qty, _) in inv.holds.active(inv.clock.now()) if s == 'apple'))\n\n# Now run the test\nimport sys\nsys.path.insert(0, '.')\nfrom tests.test_inventory import InventoryTest\ntest = InventoryTest()\ntest.test_reserve_and_commit()\n\""}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 1
+on_hand: {'apple': 10}
+holds: {1: ('apple', 3, 60.0)}
+active: [(1, ('apple', 3, 60.0))]
+available: 7
+held: 3
+Traceback (most recent call last):
+  File "<string>", line 19, in <module>
+    test.test_reserve_and_commit()
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "results/t1_sweabl060_agent_dev24/seed2/work/dev_py_inventory_holds/tests/test_inventory.py", line 14, in test_reserve_and_commit
+    self.assertEqual(inv.available("apple"), 7)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/unittest/case.py", line 925, in assertEqual
+    assertion_func(first, second, msg=msg)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/unittest/case.py", line 918, in _baseAssertEqual
+    raise self.failureException(msg)
+AssertionError: 4 != 7
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+Wait, the test is using `tests.test_inventory` but my manual code uses a different `Inventory`. Let me check if there's another `inventory.py` or if `tests/test_inventory.py` imports from somewhere else:
+
+<tool_call>
+{"name": "run", "arguments": {"command": "python -c \"\nimport sys\nsys.path.insert(0, '.')\nfrom tests.test_inventory import InventoryTest\nprint(InventoryTest.__module__)\nimport tests.test_inventory\nprint(tests.test_inventory.__file__)\nprint(tests.test_inventory.Inventory)\nprint(tests.test_inventory.FakeClock)\n\""}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 0
+tests.test_inventory
+results/t1_sweabl060_agent_dev24/seed2/work/dev_py_inventory_holds/tests/test_inventory.py
+<class 'stock.inventory.Inventory'>
+<class 'stock.clock.FakeClock'>
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "run", "arguments": {"command": "python -c \"\nimport sys\nsys.path.insert(0, '.')\nfrom stock import Inventory, FakeClock\ninv = Inventory(FakeClock())\ninv.receive('apple', 10)\nh = inv.reserve('apple', 3, ttl=60)\nprint('on_hand:', inv.on_hand)\nprint('holds:', inv.holds._holds)\nprint('active:', inv.holds.active(inv.clock.now()))\nprint('available:', inv.available('apple'))\n\""}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 0
+on_hand: {'apple': 10}
+holds: {1: ('apple', 3, 60.0)}
+active: [(1, ('apple', 3, 60.0))]
+available: 7
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "run", "arguments": {"command": "python -c \"\nimport sys\nsys.path.insert(0, '.')\nfrom stock import Inventory, FakeClock\ninv = Inventory(FakeClock())\ninv.receive('apple', 10)\nh = inv.reserve('apple', 3, ttl=60)\nprint('on_hand:', inv.on_hand)\nprint('holds:', inv.holds._holds)\nprint('active:', inv.holds.active(inv.clock.now()))\nprint('available:', inv.available('apple'))\n\n# Now run the test\nimport unittest\nfrom tests.test_inventory import InventoryTest\nsuite = unittest.TestLoader().loadTestsFromTestCase(InventoryTest)\nrunner = unittest.TextTestRunner(verbosity=2)\nrunner.run(suite)\n\""}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 0
+on_hand: {'apple': 10}
+holds: {1: ('apple', 3, 60.0)}
+active: [(1, ('apple', 3, 60.0))]
+available: 7
+test_reserve_and_commit (tests.test_inventory.InventoryTest.test_reserve_and_commit) ... FAIL
+
+======================================================================
+FAIL: test_reserve_and_commit (tests.test_inventory.InventoryTest.test_reserve_and_commit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "results/t1_sweabl060_agent_dev24/seed2/work/dev_py_inventory_holds/tests/test_inventory.py", line 14, in test_reserve_and_commit
+    self.assertEqual(inv.available("apple"), 7)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 4 != 7
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)
+
+</tool_response><|im_end|>
+<|im_start|>assistant

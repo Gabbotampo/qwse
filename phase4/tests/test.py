@@ -16,9 +16,11 @@ import _qwse_test_policy as policy  # noqa: E402
 
 # Flat discovery imports a package directory whose name sorts before "test.py" before this module: Python offers
 # no earlier project-local hook. Such a package is detected here and fails the run (PHASE4_TEST_SAFETY_V2 §5).
+# The same holds for a stray module in this directory that shadows a module imported before this one.
+_OWN = {"test.py", "__init__.py", "_qwse_test_policy.py", "_test_registry.py", "conftest.py"}
 PREIMPORTED = sorted(n for n, m in list(sys.modules.items())
                      if getattr(m, "__file__", None) and HERE in Path(m.__file__).resolve().parents
-                     and Path(m.__file__).resolve().parent != HERE)
+                     and not (Path(m.__file__).resolve().parent == HERE and Path(m.__file__).name in _OWN))
 policy.install(HERE)
 
 

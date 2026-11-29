@@ -1,0 +1,166 @@
+{
+ "authorised": false,
+ "expert": 0,
+ "layer": 0,
+ "models": {
+  "kat": {
+   "bytes": 6291456,
+   "repo": "Kwaipilot/KAT-Coder-V2.5-Dev",
+   "requests": [
+    [
+     "model-00000-of-00013.safetensors",
+     1017406888,
+     1023698344
+    ]
+   ],
+   "revision": "7be56fe773e72b6f5ca93c1ae45d828ddb893922",
+   "tensors": {
+    "down_proj": {
+     "bytes": 2097152,
+     "dtype": "BF16",
+     "file": "model-00000-of-00013.safetensors",
+     "file_lfs_sha256": "8276a6a03028202c6defdee72e36a7bc6a1ca2818f07b59db25d79d4a4807f49",
+     "file_size": 5368997288,
+     "header_sha256": "dc99fe5643b25c5a93c10cbe4fca1584540dad8072590fc375fb042f4545e957",
+     "name": "model.language_model.layers.0.mlp.experts.0.down_proj.weight",
+     "range": [
+      1017406888,
+      1019504040
+     ],
+     "shape": [
+      2048,
+      512
+     ]
+    },
+    "gate_proj": {
+     "bytes": 2097152,
+     "dtype": "BF16",
+     "file": "model-00000-of-00013.safetensors",
+     "file_lfs_sha256": "8276a6a03028202c6defdee72e36a7bc6a1ca2818f07b59db25d79d4a4807f49",
+     "file_size": 5368997288,
+     "header_sha256": "dc99fe5643b25c5a93c10cbe4fca1584540dad8072590fc375fb042f4545e957",
+     "name": "model.language_model.layers.0.mlp.experts.0.gate_proj.weight",
+     "range": [
+      1019504040,
+      1021601192
+     ],
+     "shape": [
+      512,
+      2048
+     ]
+    },
+    "up_proj": {
+     "bytes": 2097152,
+     "dtype": "BF16",
+     "file": "model-00000-of-00013.safetensors",
+     "file_lfs_sha256": "8276a6a03028202c6defdee72e36a7bc6a1ca2818f07b59db25d79d4a4807f49",
+     "file_size": 5368997288,
+     "header_sha256": "dc99fe5643b25c5a93c10cbe4fca1584540dad8072590fc375fb042f4545e957",
+     "name": "model.language_model.layers.0.mlp.experts.0.up_proj.weight",
+     "range": [
+      1021601192,
+      1023698344
+     ],
+     "shape": [
+      512,
+      2048
+     ]
+    }
+   }
+  },
+  "sage": {
+   "bytes": 6291456,
+   "repo": "InternScience/Sage-A1.5",
+   "requests": [
+    [
+     "model-00000-of-00014.safetensors",
+     1017406888,
+     1023698344
+    ]
+   ],
+   "revision": "0e3205cf441cf01df0c0d238cc4738d0e43b4ca7",
+   "tensors": {
+    "down_proj": {
+     "bytes": 2097152,
+     "dtype": "BF16",
+     "file": "model-00000-of-00014.safetensors",
+     "file_lfs_sha256": "7d3409417fa5f1e3edd85909392a2f0765a01f65827f1fface7453f1442bcec8",
+     "file_size": 5368997288,
+     "header_sha256": "dc99fe5643b25c5a93c10cbe4fca1584540dad8072590fc375fb042f4545e957",
+     "name": "model.language_model.layers.0.mlp.experts.0.down_proj.weight",
+     "range": [
+      1017406888,
+      1019504040
+     ],
+     "shape": [
+      2048,
+      512
+     ]
+    },
+    "gate_proj": {
+     "bytes": 2097152,
+     "dtype": "BF16",
+     "file": "model-00000-of-00014.safetensors",
+     "file_lfs_sha256": "7d3409417fa5f1e3edd85909392a2f0765a01f65827f1fface7453f1442bcec8",
+     "file_size": 5368997288,
+     "header_sha256": "dc99fe5643b25c5a93c10cbe4fca1584540dad8072590fc375fb042f4545e957",
+     "name": "model.language_model.layers.0.mlp.experts.0.gate_proj.weight",
+     "range": [
+      1019504040,
+      1021601192
+     ],
+     "shape": [
+      512,
+      2048
+     ]
+    },
+    "up_proj": {
+     "bytes": 2097152,
+     "dtype": "BF16",
+     "file": "model-00000-of-00014.safetensors",
+     "file_lfs_sha256": "7d3409417fa5f1e3edd85909392a2f0765a01f65827f1fface7453f1442bcec8",
+     "file_size": 5368997288,
+     "header_sha256": "dc99fe5643b25c5a93c10cbe4fca1584540dad8072590fc375fb042f4545e957",
+     "name": "model.language_model.layers.0.mlp.experts.0.up_proj.weight",
+     "range": [
+      1021601192,
+      1023698344
+     ],
+     "shape": [
+      512,
+      2048
+     ]
+    }
+   }
+  }
+ },
+ "reference_local_aw": {
+  "items": [
+   {
+    "bytes": 4194304,
+    "component": "gate_up_proj",
+    "expected_sha256_from_F2A": "b8635ae460871bf36c55efe7c02d4c21582fdceb62c07dbe19daff9594abef27",
+    "file": "model-00001-of-00021.safetensors",
+    "range": [
+     536872016,
+     541066320
+    ],
+    "tensor": "model.language_model.layers.0.mlp.experts.gate_up_proj"
+   },
+   {
+    "bytes": 2097152,
+    "component": "down_proj",
+    "expected_sha256_from_F2A": "57dfa8d43c57cc2b07aa325ecc11bc222d0c48ab8dca69e68ca33a70a6969f37",
+    "file": "model-00001-of-00021.safetensors",
+    "range": [
+     1104,
+     2098256
+    ],
+    "tensor": "model.language_model.layers.0.mlp.experts.down_proj"
+   }
+  ],
+  "repo": "Qwen/Qwen-AgentWorld-35B-A3B",
+  "revision": "60d2b0434a53d2e62a7c00a489586815d94ebffb"
+ },
+ "schema": "qwse-p5pre-gateup-plan-v1"
+}

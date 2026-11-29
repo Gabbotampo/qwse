@@ -16,8 +16,17 @@ come from the shell. Restricted categories can only be enabled by the `run` comm
 written authorisation and the hash of the selection it prints first. `heldout_access` can never be enabled.
 
 The registry is parsed with ast.literal_eval and test modules are scanned with ast: deciding never imports a test.
+
+Protocol 2, registry version 3 (PHASE4_TEST_SAFETY_V3): the official runner must run with a safe sys.path
+(`python3 -I`, as scripts/run_safe_tests.sh does). Run as a script without it, this module stops below using only the
+builtin `sys`, before importing anything a stray file in this directory could shadow (json.py, argparse.py, ...).
 """
-from __future__ import annotations
+import sys
+
+if __name__ == "__main__" and not sys.flags.safe_path:
+    sys.stderr.write("REFUSED: run the QWSE test policy through scripts/run_safe_tests.sh (python3 -I): without a "
+                     "safe sys.path, files in phase4/tests could shadow the modules this runner imports\n")
+    raise SystemExit(3)
 
 import argparse
 import ast
@@ -29,7 +38,6 @@ import importlib.util
 import json
 import os
 import re
-import sys
 import time
 import unittest
 from pathlib import Path
@@ -44,7 +52,7 @@ CATEGORIES = (SAFE, *RESTRICTED, HELDOUT)
 GUARD = "test.py"                      # sorts before every other valid unittest module name matching test*.py
 INFRA = {"__init__.py", "conftest.py", "_qwse_test_policy.py", "_test_registry.py"}
 IMPORT_MODES = ("safe", "never")
-PROTOCOL, REGISTRY_VERSION = 2, 2
+PROTOCOL, REGISTRY_VERSION = 2, 3
 # the in-module gate: the first statements of every module with a restricted test (after the docstring and
 # __future__ imports), checked statically by classify()
 GATE = (
@@ -161,7 +169,12 @@ def classify(tests_dir: Path = HERE, registry: dict | None = None) -> dict:
             if p.name != "__pycache__":
                 problems.append(f"{p.name}/: unexpected directory or package (tests must be flat registered modules)")
             continue
-        if not is_test_file(p.name) or p.name in INFRA:
+        if p.name in INFRA:
+            continue
+        if not is_test_file(p.name):
+            # any other file could shadow a module (json.py, json.pyc, an extension module, ...): never allowed
+            problems.append(f"{p.name}: unexpected file in the tests directory (only registered test modules and "
+                            "the policy's own files may exist)")
             continue
         e = reg.get(p.name)
         if e is None:

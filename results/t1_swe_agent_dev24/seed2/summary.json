@@ -1,0 +1,2093 @@
+{
+  "task_set": "agent-dev-24-v1",
+  "model": "models/candidates/logics-swe-qwen3.6-35b-a3b/model.jns",
+  "seed": 2,
+  "limits": {
+    "max_turns": 24,
+    "max_gen_tokens_turn": 4096,
+    "max_gen_tokens_total": 40000,
+    "max_prompt_tokens": 30000,
+    "wall_seconds": 4500,
+    "run_timeout": 90,
+    "grade_timeout": 240,
+    "tool_output_chars": 6000
+  },
+  "sampling": {
+    "temperature": 0.6,
+    "top_k": 20,
+    "top_p": 0.95
+  },
+  "server_extra": "",
+  "env": {
+    "kernel": "7.3.5-arch1-1",
+    "ollama_version": "ollama version is 0.40.17",
+    "llama_server_version": "see stderr",
+    "cpu": "AMD Ryzen 7 4800H with Radeon Graphics",
+    "python": "3.14.10"
+  },
+  "results": [
+    {
+      "id": "dev_py_inventory_holds",
+      "category": "multi-file bug",
+      "passed": false,
+      "grade": {
+        "passed": false,
+        "returncode": 1,
+        "seconds": 0.07,
+        "output": "======================================================================\nFAIL: test_commit_twice (tests.test_hidden_inventory.HiddenInventory.test_commit_twice)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"results/t1_swe_agent_dev24/seed2/work/dev_py_inventory_holds/tests/test_hidden_inventory.py\", line 44, in test_commit_twice\n    with self.assertRaises(KeyError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^\nAssertionError: KeyError not raised\n\n======================================================================\nFAIL: test_expiry_boundary (tests.test_hidden_inventory.HiddenInventory.test_expiry_boundary)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"results/t1_swe_agent_dev24/seed2/work/dev_py_inventory_holds/tests/test_hidden_inventory.py\", line 25, in test_expiry_boundary\n    self.assertEqual(self.inv.available(\"apple\"), 10)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 6 != 10\n\n======================================================================\nFAIL: test_reserve_and_commit (tests.test_inventory.InventoryTest.test_reserve_and_commit)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"results/t1_swe_agent_dev24/seed2/work/dev_py_inventory_holds/tests/test_inventory.py\", line 14, in test_reserve_and_commit\n    self.assertEqual(inv.available(\"apple\"), 7)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 4 != 7\n\n----------------------------------------------------------------------\nRan 5 tests in 0.001s\n\nFAILED (failures=3)\n"
+      },
+      "reason": "max_turns",
+      "turns": 24,
+      "turn_log": [
+        {
+          "turn": 0,
+          "gen_tokens": 40,
+          "calls": [
+            "list_files"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 683,
+          "stopped": "eos"
+        },
+        {
+          "turn": 1,
+          "gen_tokens": 142,
+          "calls": [
+            "read_file",
+            "read_file",
+            "read_file",
+            "read_file",
+            "read_file",
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 747,
+          "stopped": "eos"
+        },
+        {
+          "turn": 2,
+          "gen_tokens": 42,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1731,
+          "stopped": "eos"
+        },
+        {
+          "turn": 3,
+          "gen_tokens": 35,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1813,
+          "stopped": "eos"
+        },
+        {
+          "turn": 4,
+          "gen_tokens": 34,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1888,
+          "stopped": "eos"
+        },
+        {
+          "turn": 5,
+          "gen_tokens": 34,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2059,
+          "stopped": "eos"
+        },
+        {
+          "turn": 6,
+          "gen_tokens": 24,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2230,
+          "stopped": "eos"
+        },
+        {
+          "turn": 7,
+          "gen_tokens": 32,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2987,
+          "stopped": "eos"
+        },
+        {
+          "turn": 8,
+          "gen_tokens": 38,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 3419,
+          "stopped": "eos"
+        },
+        {
+          "turn": 9,
+          "gen_tokens": 39,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 5331,
+          "stopped": "eos"
+        },
+        {
+          "turn": 10,
+          "gen_tokens": 23,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 6351,
+          "stopped": "eos"
+        },
+        {
+          "turn": 11,
+          "gen_tokens": 31,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 6569,
+          "stopped": "eos"
+        },
+        {
+          "turn": 12,
+          "gen_tokens": 225,
+          "calls": [
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 6776,
+          "stopped": "eos"
+        },
+        {
+          "turn": 13,
+          "gen_tokens": 232,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 7179,
+          "stopped": "eos"
+        },
+        {
+          "turn": 14,
+          "gen_tokens": 255,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 7435,
+          "stopped": "eos"
+        },
+        {
+          "turn": 15,
+          "gen_tokens": 101,
+          "calls": [
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 7714,
+          "stopped": "eos"
+        },
+        {
+          "turn": 16,
+          "gen_tokens": 112,
+          "calls": [
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 7993,
+          "stopped": "eos"
+        },
+        {
+          "turn": 17,
+          "gen_tokens": 39,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 8240,
+          "stopped": "eos"
+        },
+        {
+          "turn": 18,
+          "gen_tokens": 319,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 8530,
+          "stopped": "eos"
+        },
+        {
+          "turn": 19,
+          "gen_tokens": 31,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 8873,
+          "stopped": "eos"
+        },
+        {
+          "turn": 20,
+          "gen_tokens": 68,
+          "calls": [
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 9080,
+          "stopped": "eos"
+        },
+        {
+          "turn": 21,
+          "gen_tokens": 297,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 9491,
+          "stopped": "eos"
+        },
+        {
+          "turn": 22,
+          "gen_tokens": 45,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 9877,
+          "stopped": "eos"
+        },
+        {
+          "turn": 23,
+          "gen_tokens": 53,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 10098,
+          "stopped": "eos"
+        }
+      ],
+      "gen_tokens": 2291,
+      "gen_s": 518.3,
+      "prompt_s": 1053.2,
+      "wall_s": 1619.4,
+      "gen_tok_s": 4.42,
+      "files_changed": [
+        "stock/inventory.py"
+      ],
+      "files_outside_solution": [],
+      "tests_modified": [],
+      "diff_lines": 10,
+      "recovered_after_failing_run": true,
+      "writes": 3,
+      "failed_edits": 0,
+      "runs": 15,
+      "invalid_calls": 0,
+      "tool_calls": {
+        "list_files": 1,
+        "read_file": 10,
+        "run": 15,
+        "edit_file": 3
+      },
+      "unknown_tools": 0
+    },
+    {
+      "id": "dev_py_report_markdown",
+      "category": "feature",
+      "passed": true,
+      "grade": {
+        "passed": true,
+        "returncode": 0,
+        "seconds": 0.08,
+        "output": "----------------------------------------------------------------------\nRan 4 tests in 0.002s\n\nOK\n"
+      },
+      "reason": "finish",
+      "turns": 16,
+      "turn_log": [
+        {
+          "turn": 0,
+          "gen_tokens": 47,
+          "calls": [
+            "list_files"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 683,
+          "stopped": "eos"
+        },
+        {
+          "turn": 1,
+          "gen_tokens": 178,
+          "calls": [
+            "read_file",
+            "read_file",
+            "read_file",
+            "read_file",
+            "read_file",
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 744,
+          "stopped": "eos"
+        },
+        {
+          "turn": 2,
+          "gen_tokens": 119,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1545,
+          "stopped": "eos"
+        },
+        {
+          "turn": 3,
+          "gen_tokens": 21,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1682,
+          "stopped": "eos"
+        },
+        {
+          "turn": 4,
+          "gen_tokens": 28,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1868,
+          "stopped": "eos"
+        },
+        {
+          "turn": 5,
+          "gen_tokens": 691,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1932,
+          "stopped": "eos"
+        },
+        {
+          "turn": 6,
+          "gen_tokens": 109,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2646,
+          "stopped": "eos"
+        },
+        {
+          "turn": 7,
+          "gen_tokens": 45,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2778,
+          "stopped": "eos"
+        },
+        {
+          "turn": 8,
+          "gen_tokens": 75,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2859,
+          "stopped": "eos"
+        },
+        {
+          "turn": 9,
+          "gen_tokens": 46,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2979,
+          "stopped": "eos"
+        },
+        {
+          "turn": 10,
+          "gen_tokens": 65,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 3294,
+          "stopped": "eos"
+        },
+        {
+          "turn": 11,
+          "gen_tokens": 87,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 3389,
+          "stopped": "eos"
+        },
+        {
+          "turn": 12,
+          "gen_tokens": 89,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 3524,
+          "stopped": "eos"
+        },
+        {
+          "turn": 13,
+          "gen_tokens": 54,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 3655,
+          "stopped": "eos"
+        },
+        {
+          "turn": 14,
+          "gen_tokens": 60,
+          "calls": [
+            "read_file",
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 3745,
+          "stopped": "eos"
+        },
+        {
+          "turn": 15,
+          "gen_tokens": 209,
+          "calls": [
+            "finish"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 4347,
+          "stopped": "eos"
+        }
+      ],
+      "gen_tokens": 1923,
+      "gen_s": 529.6,
+      "prompt_s": 467.0,
+      "wall_s": 1011.4,
+      "gen_tok_s": 3.631,
+      "files_changed": [
+        "report/cli.py",
+        "report/render.py"
+      ],
+      "files_outside_solution": [],
+      "tests_modified": [],
+      "diff_lines": 34,
+      "recovered_after_failing_run": true,
+      "writes": 2,
+      "failed_edits": 0,
+      "runs": 10,
+      "invalid_calls": 0,
+      "tool_calls": {
+        "list_files": 1,
+        "read_file": 8,
+        "run": 10,
+        "edit_file": 2,
+        "finish": 1
+      },
+      "unknown_tools": 0
+    },
+    {
+      "id": "dev_js_router_params",
+      "category": "multi-file bug",
+      "passed": false,
+      "grade": {
+        "passed": false,
+        "returncode": 1,
+        "seconds": 0.09,
+        "output": "OK\nnode:internal/assert/utils:146\n  throw error;\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  {\n+   status: 405\n-   body: 'user 7',\n-   status: 200\n  }\n\n    at Object.<anonymous> (results/t1_swe_agent_dev24/seed2/work/dev_js_router_params/test/hidden.test.cjs:8:8)\n    at Module._compile (node:internal/modules/cjs/loader:1968:14)\n    at Object..js (node:internal/modules/cjs/loader:2108:10)\n    at Module.load (node:internal/modules/cjs/loader:1690:32)\n    at Module._load (node:internal/modules/cjs/loader:1480:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)\n    at node:internal/main/run_main_module:33:47 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: { status: 405 },\n  expected: { status: 200, body: 'user 7' },\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v26.13.1\n"
+      },
+      "reason": "finish",
+      "turns": 10,
+      "turn_log": [
+        {
+          "turn": 0,
+          "gen_tokens": 48,
+          "calls": [
+            "list_files"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 692,
+          "stopped": "eos"
+        },
+        {
+          "turn": 1,
+          "gen_tokens": 93,
+          "calls": [
+            "read_file",
+            "read_file",
+            "read_file",
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 739,
+          "stopped": "eos"
+        },
+        {
+          "turn": 2,
+          "gen_tokens": 194,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1447,
+          "stopped": "eos"
+        },
+        {
+          "turn": 3,
+          "gen_tokens": 28,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1679,
+          "stopped": "eos"
+        },
+        {
+          "turn": 4,
+          "gen_tokens": 539,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2091,
+          "stopped": "eos"
+        },
+        {
+          "turn": 5,
+          "gen_tokens": 219,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2654,
+          "stopped": "eos"
+        },
+        {
+          "turn": 6,
+          "gen_tokens": 36,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2893,
+          "stopped": "eos"
+        },
+        {
+          "turn": 7,
+          "gen_tokens": 64,
+          "calls": [
+            "read_file",
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2949,
+          "stopped": "eos"
+        },
+        {
+          "turn": 8,
+          "gen_tokens": 46,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 3420,
+          "stopped": "eos"
+        },
+        {
+          "turn": 9,
+          "gen_tokens": 238,
+          "calls": [
+            "finish"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 3486,
+          "stopped": "eos"
+        }
+      ],
+      "gen_tokens": 1505,
+      "gen_s": 396.8,
+      "prompt_s": 433.8,
+      "wall_s": 840.0,
+      "gen_tok_s": 3.793,
+      "files_changed": [
+        "src/match.js",
+        "src/router.js"
+      ],
+      "files_outside_solution": [],
+      "tests_modified": [],
+      "diff_lines": 20,
+      "recovered_after_failing_run": true,
+      "writes": 2,
+      "failed_edits": 0,
+      "runs": 4,
+      "invalid_calls": 0,
+      "tool_calls": {
+        "list_files": 1,
+        "read_file": 6,
+        "run": 4,
+        "edit_file": 2,
+        "finish": 1
+      },
+      "unknown_tools": 0
+    },
+    {
+      "id": "dev_py_units_imperial",
+      "category": "coordinated change",
+      "passed": true,
+      "grade": {
+        "passed": true,
+        "returncode": 0,
+        "seconds": 0.07,
+        "output": "----------------------------------------------------------------------\nRan 8 tests in 0.000s\n\nOK\n"
+      },
+      "reason": "finish",
+      "turns": 11,
+      "turn_log": [
+        {
+          "turn": 0,
+          "gen_tokens": 41,
+          "calls": [
+            "list_files"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 797,
+          "stopped": "eos"
+        },
+        {
+          "turn": 1,
+          "gen_tokens": 163,
+          "calls": [
+            "read_file",
+            "read_file",
+            "read_file",
+            "read_file",
+            "read_file",
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 860,
+          "stopped": "eos"
+        },
+        {
+          "turn": 2,
+          "gen_tokens": 125,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1682,
+          "stopped": "eos"
+        },
+        {
+          "turn": 3,
+          "gen_tokens": 28,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1845,
+          "stopped": "eos"
+        },
+        {
+          "turn": 4,
+          "gen_tokens": 418,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1909,
+          "stopped": "eos"
+        },
+        {
+          "turn": 5,
+          "gen_tokens": 439,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2350,
+          "stopped": "eos"
+        },
+        {
+          "turn": 6,
+          "gen_tokens": 408,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2813,
+          "stopped": "eos"
+        },
+        {
+          "turn": 7,
+          "gen_tokens": 34,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 3243,
+          "stopped": "eos"
+        },
+        {
+          "turn": 8,
+          "gen_tokens": 284,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 3313,
+          "stopped": "eos"
+        },
+        {
+          "turn": 9,
+          "gen_tokens": 49,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 3790,
+          "stopped": "eos"
+        },
+        {
+          "turn": 10,
+          "gen_tokens": 236,
+          "calls": [
+            "finish"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 3875,
+          "stopped": "eos"
+        }
+      ],
+      "gen_tokens": 2225,
+      "gen_s": 630.8,
+      "prompt_s": 418.5,
+      "wall_s": 1050.2,
+      "gen_tok_s": 3.527,
+      "files_changed": [
+        "README.md",
+        "units/parse.py",
+        "units/table.py"
+      ],
+      "files_outside_solution": [
+        "README.md"
+      ],
+      "tests_modified": [],
+      "diff_lines": 30,
+      "recovered_after_failing_run": true,
+      "writes": 3,
+      "failed_edits": 0,
+      "runs": 5,
+      "invalid_calls": 0,
+      "tool_calls": {
+        "list_files": 1,
+        "read_file": 6,
+        "run": 5,
+        "edit_file": 3,
+        "finish": 1
+      },
+      "unknown_tools": 0
+    },
+    {
+      "id": "dev24_py_csv_import_trace",
+      "category": "stack trace",
+      "passed": true,
+      "grade": {
+        "passed": true,
+        "returncode": 0,
+        "seconds": 0.08,
+        "output": "----------------------------------------------------------------------\nRan 4 tests in 0.001s\n\nOK\n"
+      },
+      "reason": "finish",
+      "turns": 9,
+      "turn_log": [
+        {
+          "turn": 0,
+          "gen_tokens": 42,
+          "calls": [
+            "list_files"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 768,
+          "stopped": "eos"
+        },
+        {
+          "turn": 1,
+          "gen_tokens": 120,
+          "calls": [
+            "read_file",
+            "read_file",
+            "read_file",
+            "read_file",
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 839,
+          "stopped": "eos"
+        },
+        {
+          "turn": 2,
+          "gen_tokens": 131,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1410,
+          "stopped": "eos"
+        },
+        {
+          "turn": 3,
+          "gen_tokens": 28,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1579,
+          "stopped": "eos"
+        },
+        {
+          "turn": 4,
+          "gen_tokens": 293,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1818,
+          "stopped": "eos"
+        },
+        {
+          "turn": 5,
+          "gen_tokens": 28,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2135,
+          "stopped": "eos"
+        },
+        {
+          "turn": 6,
+          "gen_tokens": 44,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2199,
+          "stopped": "eos"
+        },
+        {
+          "turn": 7,
+          "gen_tokens": 39,
+          "calls": [
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2265,
+          "stopped": "eos"
+        },
+        {
+          "turn": 8,
+          "gen_tokens": 155,
+          "calls": [
+            "finish"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2382,
+          "stopped": "eos"
+        }
+      ],
+      "gen_tokens": 880,
+      "gen_s": 204.2,
+      "prompt_s": 331.5,
+      "wall_s": 536.2,
+      "gen_tok_s": 4.31,
+      "files_changed": [
+        "importer/reader.py"
+      ],
+      "files_outside_solution": [],
+      "tests_modified": [],
+      "diff_lines": 10,
+      "recovered_after_failing_run": true,
+      "writes": 1,
+      "failed_edits": 0,
+      "runs": 4,
+      "invalid_calls": 0,
+      "tool_calls": {
+        "list_files": 1,
+        "read_file": 6,
+        "run": 4,
+        "edit_file": 1,
+        "finish": 1
+      },
+      "unknown_tools": 0
+    },
+    {
+      "id": "dev24_py_textkit_rename",
+      "category": "refactor",
+      "passed": true,
+      "grade": {
+        "passed": true,
+        "returncode": 0,
+        "seconds": 0.08,
+        "output": "----------------------------------------------------------------------\nRan 4 tests in 0.001s\n\nOK\n"
+      },
+      "reason": "finish",
+      "turns": 12,
+      "turn_log": [
+        {
+          "turn": 0,
+          "gen_tokens": 43,
+          "calls": [
+            "list_files"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 716,
+          "stopped": "eos"
+        },
+        {
+          "turn": 1,
+          "gen_tokens": 211,
+          "calls": [
+            "read_file",
+            "read_file",
+            "read_file",
+            "read_file",
+            "read_file",
+            "read_file",
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 792,
+          "stopped": "eos"
+        },
+        {
+          "turn": 2,
+          "gen_tokens": 409,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1437,
+          "stopped": "eos"
+        },
+        {
+          "turn": 3,
+          "gen_tokens": 135,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1870,
+          "stopped": "eos"
+        },
+        {
+          "turn": 4,
+          "gen_tokens": 184,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2030,
+          "stopped": "eos"
+        },
+        {
+          "turn": 5,
+          "gen_tokens": 226,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2239,
+          "stopped": "eos"
+        },
+        {
+          "turn": 6,
+          "gen_tokens": 30,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2487,
+          "stopped": "eos"
+        },
+        {
+          "turn": 7,
+          "gen_tokens": 57,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2553,
+          "stopped": "eos"
+        },
+        {
+          "turn": 8,
+          "gen_tokens": 72,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2648,
+          "stopped": "eos"
+        },
+        {
+          "turn": 9,
+          "gen_tokens": 62,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2740,
+          "stopped": "eos"
+        },
+        {
+          "turn": 10,
+          "gen_tokens": 42,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2836,
+          "stopped": "eos"
+        },
+        {
+          "turn": 11,
+          "gen_tokens": 168,
+          "calls": [
+            "finish"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2914,
+          "stopped": "eos"
+        }
+      ],
+      "gen_tokens": 1639,
+      "gen_s": 431.3,
+      "prompt_s": 366.6,
+      "wall_s": 798.6,
+      "gen_tok_s": 3.8,
+      "files_changed": [
+        "README.md",
+        "textkit/batch.py",
+        "textkit/stats.py",
+        "textkit/summary.py"
+      ],
+      "files_outside_solution": [],
+      "tests_modified": [],
+      "diff_lines": 21,
+      "recovered_after_failing_run": false,
+      "writes": 4,
+      "failed_edits": 0,
+      "runs": 5,
+      "invalid_calls": 0,
+      "tool_calls": {
+        "list_files": 1,
+        "read_file": 7,
+        "edit_file": 4,
+        "run": 5,
+        "finish": 1
+      },
+      "unknown_tools": 0
+    },
+    {
+      "id": "dev24_py_memo_calls",
+      "category": "performance debugging",
+      "passed": false,
+      "grade": {
+        "passed": false,
+        "returncode": 1,
+        "seconds": 0.07,
+        "output": "======================================================================\nFAIL: test_kwargs_are_part_of_the_key (tests.test_hidden_memo.HiddenMemo.test_kwargs_are_part_of_the_key)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"results/t1_swe_agent_dev24/seed2/work/dev24_py_memo_calls/tests/test_hidden_memo.py\", line 18, in test_kwargs_are_part_of_the_key\n    self.assertEqual([g(1, b=2), g(1, b=3), g(1, b=2), g(1)], [12, 13, 12, 11])\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: [12, 12, 12, 12] != [12, 13, 12, 11]\n\nFirst differing element 1:\n12\n13\n\n- [12, 12, 12, 12]\n?           --- -\n\n+ [12, 13, 12, 11]\n?      ++++\n\n\n======================================================================\nFAIL: test_rate_table_correct_and_cached (tests.test_hidden_memo.HiddenMemo.test_rate_table_correct_and_cached)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"results/t1_swe_agent_dev24/seed2/work/dev24_py_memo_calls/tests/test_hidden_memo.py\", line 29, in test_rate_table_correct_and_cached\n    self.assertLessEqual(rates.CALLS[\"fetch_rate\"], 8)\n    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 12 not less than or equal to 8\n\n----------------------------------------------------------------------\nRan 3 tests in 0.001s\n\nFAILED (failures=2)\n"
+      },
+      "reason": "finish",
+      "turns": 7,
+      "turn_log": [
+        {
+          "turn": 0,
+          "gen_tokens": 54,
+          "calls": [
+            "list_files"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 722,
+          "stopped": "eos"
+        },
+        {
+          "turn": 1,
+          "gen_tokens": 130,
+          "calls": [
+            "read_file",
+            "read_file",
+            "read_file",
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 789,
+          "stopped": "eos"
+        },
+        {
+          "turn": 2,
+          "gen_tokens": 617,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1365,
+          "stopped": "eos"
+        },
+        {
+          "turn": 3,
+          "gen_tokens": 51,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1502,
+          "stopped": "eos"
+        },
+        {
+          "turn": 4,
+          "gen_tokens": 510,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1742,
+          "stopped": "eos"
+        },
+        {
+          "turn": 5,
+          "gen_tokens": 35,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2036,
+          "stopped": "eos"
+        },
+        {
+          "turn": 6,
+          "gen_tokens": 216,
+          "calls": [
+            "finish"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2103,
+          "stopped": "eos"
+        }
+      ],
+      "gen_tokens": 1613,
+      "gen_s": 470.2,
+      "prompt_s": 948.8,
+      "wall_s": 1434.5,
+      "gen_tok_s": 3.43,
+      "files_changed": [
+        "pricing/cart.py"
+      ],
+      "files_outside_solution": [],
+      "tests_modified": [],
+      "diff_lines": 3,
+      "recovered_after_failing_run": true,
+      "writes": 1,
+      "failed_edits": 0,
+      "runs": 3,
+      "invalid_calls": 0,
+      "tool_calls": {
+        "list_files": 1,
+        "read_file": 4,
+        "run": 3,
+        "edit_file": 1,
+        "finish": 1
+      },
+      "unknown_tools": 0
+    },
+    {
+      "id": "dev24_py_monthly_schedule",
+      "category": "multi-file bug",
+      "passed": false,
+      "grade": {
+        "passed": false,
+        "returncode": 1,
+        "seconds": 0.07,
+        "output": "======================================================================\nERROR: test_year_end (tests.test_hidden_plan.HiddenPlan.test_year_end)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"results/t1_swe_agent_dev24/seed2/work/dev24_py_monthly_schedule/tests/test_hidden_plan.py\", line 10, in test_year_end\n    self.assertEqual(last_day(2025, 12), 31)\n                     ~~~~~~~~^^^^^^^^^^\n  File \"results/t1_swe_agent_dev24/seed2/work/dev24_py_monthly_schedule/sched/calendar_utils.py\", line 6, in last_day\n    first_next = datetime.date(year, month + 1, 1)\nValueError: month must be in 1..12, not 13\n\n======================================================================\nFAIL: test_invalid_day (tests.test_hidden_plan.HiddenPlan.test_invalid_day)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"results/t1_swe_agent_dev24/seed2/work/dev24_py_monthly_schedule/tests/test_hidden_plan.py\", line 21, in test_invalid_day\n    with self.assertRaises(ValueError):\n         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^\nAssertionError: ValueError not raised\n\n----------------------------------------------------------------------\nRan 5 tests in 0.001s\n\nFAILED (failures=1, errors=1)\n"
+      },
+      "reason": "finish",
+      "turns": 10,
+      "turn_log": [
+        {
+          "turn": 0,
+          "gen_tokens": 45,
+          "calls": [
+            "list_files"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 689,
+          "stopped": "eos"
+        },
+        {
+          "turn": 1,
+          "gen_tokens": 133,
+          "calls": [
+            "read_file",
+            "read_file",
+            "read_file",
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 753,
+          "stopped": "eos"
+        },
+        {
+          "turn": 2,
+          "gen_tokens": 23,
+          "calls": [
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1175,
+          "stopped": "eos"
+        },
+        {
+          "turn": 3,
+          "gen_tokens": 31,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1408,
+          "stopped": "eos"
+        },
+        {
+          "turn": 4,
+          "gen_tokens": 35,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1479,
+          "stopped": "eos"
+        },
+        {
+          "turn": 5,
+          "gen_tokens": 31,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1878,
+          "stopped": "eos"
+        },
+        {
+          "turn": 6,
+          "gen_tokens": 338,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2225,
+          "stopped": "eos"
+        },
+        {
+          "turn": 7,
+          "gen_tokens": 235,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2587,
+          "stopped": "eos"
+        },
+        {
+          "turn": 8,
+          "gen_tokens": 31,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2846,
+          "stopped": "eos"
+        },
+        {
+          "turn": 9,
+          "gen_tokens": 149,
+          "calls": [
+            "finish"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2913,
+          "stopped": "eos"
+        }
+      ],
+      "gen_tokens": 1051,
+      "gen_s": 259.3,
+      "prompt_s": 378.5,
+      "wall_s": 638.5,
+      "gen_tok_s": 4.053,
+      "files_changed": [
+        "sched/plan.py",
+        "sched/recur.py"
+      ],
+      "files_outside_solution": [],
+      "tests_modified": [],
+      "diff_lines": 4,
+      "recovered_after_failing_run": true,
+      "writes": 2,
+      "failed_edits": 0,
+      "runs": 4,
+      "invalid_calls": 0,
+      "tool_calls": {
+        "list_files": 1,
+        "read_file": 5,
+        "run": 4,
+        "edit_file": 2,
+        "finish": 1
+      },
+      "unknown_tools": 0
+    },
+    {
+      "id": "dev24_py_build_order",
+      "category": "feature",
+      "passed": true,
+      "grade": {
+        "passed": true,
+        "returncode": 0,
+        "seconds": 0.1,
+        "output": "----------------------------------------------------------------------\nRan 5 tests in 0.001s\n\nOK\n"
+      },
+      "reason": "max_turns",
+      "turns": 24,
+      "turn_log": [
+        {
+          "turn": 0,
+          "gen_tokens": 58,
+          "calls": [
+            "list_files"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 695,
+          "stopped": "eos"
+        },
+        {
+          "turn": 1,
+          "gen_tokens": 144,
+          "calls": [
+            "read_file",
+            "read_file",
+            "read_file",
+            "read_file",
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 760,
+          "stopped": "eos"
+        },
+        {
+          "turn": 2,
+          "gen_tokens": 194,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1561,
+          "stopped": "eos"
+        },
+        {
+          "turn": 3,
+          "gen_tokens": 35,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1795,
+          "stopped": "eos"
+        },
+        {
+          "turn": 4,
+          "gen_tokens": 34,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1870,
+          "stopped": "eos"
+        },
+        {
+          "turn": 5,
+          "gen_tokens": 37,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2041,
+          "stopped": "eos"
+        },
+        {
+          "turn": 6,
+          "gen_tokens": 59,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2215,
+          "stopped": "eos"
+        },
+        {
+          "turn": 7,
+          "gen_tokens": 34,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2417,
+          "stopped": "eos"
+        },
+        {
+          "turn": 8,
+          "gen_tokens": 28,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2576,
+          "stopped": "eos"
+        },
+        {
+          "turn": 9,
+          "gen_tokens": 27,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2638,
+          "stopped": "eos"
+        },
+        {
+          "turn": 10,
+          "gen_tokens": 28,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2867,
+          "stopped": "eos"
+        },
+        {
+          "turn": 11,
+          "gen_tokens": 854,
+          "calls": [
+            "write_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2931,
+          "stopped": "eos"
+        },
+        {
+          "turn": 12,
+          "gen_tokens": 344,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 3812,
+          "stopped": "eos"
+        },
+        {
+          "turn": 13,
+          "gen_tokens": 43,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 4180,
+          "stopped": "eos"
+        },
+        {
+          "turn": 14,
+          "gen_tokens": 88,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 4259,
+          "stopped": "eos"
+        },
+        {
+          "turn": 15,
+          "gen_tokens": 92,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 4377,
+          "stopped": "eos"
+        },
+        {
+          "turn": 16,
+          "gen_tokens": 93,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 4496,
+          "stopped": "eos"
+        },
+        {
+          "turn": 17,
+          "gen_tokens": 99,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 4614,
+          "stopped": "eos"
+        },
+        {
+          "turn": 18,
+          "gen_tokens": 104,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 4742,
+          "stopped": "eos"
+        },
+        {
+          "turn": 19,
+          "gen_tokens": 72,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 4873,
+          "stopped": "eos"
+        },
+        {
+          "turn": 20,
+          "gen_tokens": 65,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 4971,
+          "stopped": "eos"
+        },
+        {
+          "turn": 21,
+          "gen_tokens": 57,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 5062,
+          "stopped": "eos"
+        },
+        {
+          "turn": 22,
+          "gen_tokens": 50,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 5150,
+          "stopped": "eos"
+        },
+        {
+          "turn": 23,
+          "gen_tokens": 75,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 5236,
+          "stopped": "eos"
+        }
+      ],
+      "gen_tokens": 2714,
+      "gen_s": 705.3,
+      "prompt_s": 534.2,
+      "wall_s": 1267.5,
+      "gen_tok_s": 3.848,
+      "files_changed": [
+        "buildgraph/cli.py",
+        "buildgraph/order.py"
+      ],
+      "files_outside_solution": [],
+      "tests_modified": [],
+      "diff_lines": 115,
+      "recovered_after_failing_run": true,
+      "writes": 2,
+      "failed_edits": 0,
+      "runs": 20,
+      "invalid_calls": 0,
+      "tool_calls": {
+        "list_files": 1,
+        "read_file": 5,
+        "run": 20,
+        "write_file": 1,
+        "edit_file": 1
+      },
+      "unknown_tools": 0
+    },
+    {
+      "id": "dev24_js_template_render",
+      "category": "multi-file bug",
+      "passed": false,
+      "grade": {
+        "passed": false,
+        "returncode": 1,
+        "seconds": 0.08,
+        "output": "OK\nnode:internal/assert/utils:146\n  throw error;\n  ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n\"it's\" !== 'it&#39;s'\n\n    at Object.<anonymous> (results/t1_swe_agent_dev24/seed2/work/dev24_js_template_render/test/hidden.test.cjs:4:8)\n    at Module._compile (node:internal/modules/cjs/loader:1968:14)\n    at Object..js (node:internal/modules/cjs/loader:2108:10)\n    at Module.load (node:internal/modules/cjs/loader:1690:32)\n    at Module._load (node:internal/modules/cjs/loader:1480:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)\n    at node:internal/main/run_main_module:33:47 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: \"it's\",\n  expected: 'it&#39;s',\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v26.13.1\n"
+      },
+      "reason": "finish",
+      "turns": 10,
+      "turn_log": [
+        {
+          "turn": 0,
+          "gen_tokens": 55,
+          "calls": [
+            "list_files"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 681,
+          "stopped": "eos"
+        },
+        {
+          "turn": 1,
+          "gen_tokens": 155,
+          "calls": [
+            "read_file",
+            "read_file",
+            "read_file",
+            "read_file",
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 736,
+          "stopped": "eos"
+        },
+        {
+          "turn": 2,
+          "gen_tokens": 46,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1966,
+          "stopped": "eos"
+        },
+        {
+          "turn": 3,
+          "gen_tokens": 28,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2050,
+          "stopped": "eos"
+        },
+        {
+          "turn": 4,
+          "gen_tokens": 722,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2469,
+          "stopped": "eos"
+        },
+        {
+          "turn": 5,
+          "gen_tokens": 44,
+          "calls": [
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 3215,
+          "stopped": "eos"
+        },
+        {
+          "turn": 6,
+          "gen_tokens": 555,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 3851,
+          "stopped": "eos"
+        },
+        {
+          "turn": 7,
+          "gen_tokens": 36,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 4429,
+          "stopped": "eos"
+        },
+        {
+          "turn": 8,
+          "gen_tokens": 64,
+          "calls": [
+            "read_file",
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 4485,
+          "stopped": "eos"
+        },
+        {
+          "turn": 9,
+          "gen_tokens": 372,
+          "calls": [
+            "finish"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 5256,
+          "stopped": "eos"
+        }
+      ],
+      "gen_tokens": 2077,
+      "gen_s": 557.5,
+      "prompt_s": 566.3,
+      "wall_s": 1136.2,
+      "gen_tok_s": 3.725,
+      "files_changed": [
+        "src/escape.js",
+        "src/render.js"
+      ],
+      "files_outside_solution": [],
+      "tests_modified": [],
+      "diff_lines": 14,
+      "recovered_after_failing_run": true,
+      "writes": 2,
+      "failed_edits": 0,
+      "runs": 3,
+      "invalid_calls": 0,
+      "tool_calls": {
+        "list_files": 1,
+        "read_file": 8,
+        "run": 3,
+        "edit_file": 2,
+        "finish": 1
+      },
+      "unknown_tools": 0
+    },
+    {
+      "id": "dev24_c_bitset",
+      "category": "multi-file bug",
+      "passed": true,
+      "grade": {
+        "passed": true,
+        "returncode": 0,
+        "seconds": 0.33,
+        "output": "OK\nOK\n"
+      },
+      "reason": "finish",
+      "turns": 9,
+      "turn_log": [
+        {
+          "turn": 0,
+          "gen_tokens": 46,
+          "calls": [
+            "list_files"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 732,
+          "stopped": "eos"
+        },
+        {
+          "turn": 1,
+          "gen_tokens": 95,
+          "calls": [
+            "read_file",
+            "read_file",
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 780,
+          "stopped": "eos"
+        },
+        {
+          "turn": 2,
+          "gen_tokens": 266,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1587,
+          "stopped": "eos"
+        },
+        {
+          "turn": 3,
+          "gen_tokens": 179,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1904,
+          "stopped": "eos"
+        },
+        {
+          "turn": 4,
+          "gen_tokens": 260,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2107,
+          "stopped": "eos"
+        },
+        {
+          "turn": 5,
+          "gen_tokens": 122,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2391,
+          "stopped": "eos"
+        },
+        {
+          "turn": 6,
+          "gen_tokens": 72,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2537,
+          "stopped": "eos"
+        },
+        {
+          "turn": 7,
+          "gen_tokens": 34,
+          "calls": [
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2629,
+          "stopped": "eos"
+        },
+        {
+          "turn": 8,
+          "gen_tokens": 205,
+          "calls": [
+            "finish"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 3054,
+          "stopped": "eos"
+        }
+      ],
+      "gen_tokens": 1279,
+      "gen_s": 327.4,
+      "prompt_s": 424.8,
+      "wall_s": 752.9,
+      "gen_tok_s": 3.906,
+      "files_changed": [
+        "src/bitset.c",
+        "t"
+      ],
+      "files_outside_solution": [
+        "t"
+      ],
+      "tests_modified": [],
+      "diff_lines": 11,
+      "recovered_after_failing_run": true,
+      "writes": 3,
+      "failed_edits": 0,
+      "runs": 2,
+      "invalid_calls": 0,
+      "tool_calls": {
+        "list_files": 1,
+        "read_file": 4,
+        "run": 2,
+        "edit_file": 3,
+        "finish": 1
+      },
+      "unknown_tools": 0
+    },
+    {
+      "id": "dev24_py_latency_p95",
+      "category": "repository understanding",
+      "passed": true,
+      "grade": {
+        "passed": true,
+        "returncode": 0,
+        "seconds": 0.07,
+        "output": "----------------------------------------------------------------------\nRan 4 tests in 0.000s\n\nOK\n"
+      },
+      "reason": "finish",
+      "turns": 10,
+      "turn_log": [
+        {
+          "turn": 0,
+          "gen_tokens": 52,
+          "calls": [
+            "list_files"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 729,
+          "stopped": "eos"
+        },
+        {
+          "turn": 1,
+          "gen_tokens": 149,
+          "calls": [
+            "read_file",
+            "read_file",
+            "read_file",
+            "read_file",
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 821,
+          "stopped": "eos"
+        },
+        {
+          "turn": 2,
+          "gen_tokens": 204,
+          "calls": [
+            "read_file",
+            "read_file",
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1427,
+          "stopped": "eos"
+        },
+        {
+          "turn": 3,
+          "gen_tokens": 264,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1745,
+          "stopped": "eos"
+        },
+        {
+          "turn": 4,
+          "gen_tokens": 305,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 1809,
+          "stopped": "eos"
+        },
+        {
+          "turn": 5,
+          "gen_tokens": 82,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2138,
+          "stopped": "eos"
+        },
+        {
+          "turn": 6,
+          "gen_tokens": 137,
+          "calls": [
+            "edit_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2243,
+          "stopped": "eos"
+        },
+        {
+          "turn": 7,
+          "gen_tokens": 28,
+          "calls": [
+            "run"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2402,
+          "stopped": "eos"
+        },
+        {
+          "turn": 8,
+          "gen_tokens": 85,
+          "calls": [
+            "read_file",
+            "read_file",
+            "read_file"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2466,
+          "stopped": "eos"
+        },
+        {
+          "turn": 9,
+          "gen_tokens": 176,
+          "calls": [
+            "finish"
+          ],
+          "parse_errors": [],
+          "prompt_tokens": 2930,
+          "stopped": "eos"
+        }
+      ],
+      "gen_tokens": 1482,
+      "gen_s": 334.7,
+      "prompt_s": 738.5,
+      "wall_s": 1082.7,
+      "gen_tok_s": 4.428,
+      "files_changed": [
+        "api/status.py",
+        "dashboard.py",
+        "metrics/summary.py"
+      ],
+      "files_outside_solution": [],
+      "tests_modified": [],
+      "diff_lines": 7,
+      "recovered_after_failing_run": false,
+      "writes": 3,
+      "failed_edits": 0,
+      "runs": 2,
+      "invalid_calls": 0,
+      "tool_calls": {
+        "list_files": 1,
+        "read_file": 11,
+        "run": 2,
+        "edit_file": 3,
+        "finish": 1
+      },
+      "unknown_tools": 0
+    }
+  ],
+  "passed": 7,
+  "n": 12,
+  "gen_tokens": 20679,
+  "wall_s": 12168.1
+}

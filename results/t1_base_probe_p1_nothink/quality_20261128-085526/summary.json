@@ -1,0 +1,253 @@
+{
+  "tag": "t1_base_probe_p1_nothink",
+  "task_set": "code-probe-p1-20261128",
+  "model": "models/candidates/huihui-qwen3.6-35b-a3b-abliterated/model.jns",
+  "generation": {
+    "temperature": 0.0,
+    "seed": 42,
+    "top_k": 20,
+    "top_p": 0.95,
+    "repeat_penalty": 1.0,
+    "n_predict": 4096,
+    "think": false,
+    "system_prompt": null,
+    "server": {
+      "ngl": "99",
+      "ctx": 32768,
+      "flash_attn": "on",
+      "kv_cache": "q8_0",
+      "extra": ""
+    }
+  },
+  "env": {
+    "kernel": "7.3.5-arch1-1",
+    "ollama_version": "ollama version is 0.40.17",
+    "llama_server_version": "see stderr",
+    "cpu": "AMD Ryzen 7 4800H with Radeon Graphics",
+    "python": "3.14.10"
+  },
+  "started": {
+    "time": "2026-11-28T08:55:26+0100",
+    "mem_total": 16091467776,
+    "mem_available": 12097929216,
+    "swap_used": 1247776768,
+    "gtt_used": 90177536,
+    "vram_used": 452083712,
+    "load_avg": [
+      0.625,
+      0.4248046875,
+      0.22021484375
+    ],
+    "cpu_freq_mhz": 3269.7606250000003,
+    "ac_online": 1,
+    "governor": "schedutil"
+  },
+  "tasks": [
+    {
+      "returncode": 1,
+      "passed": false,
+      "seconds": 0.15,
+      "output": "Traceback (most recent call last):\n  File \"/tmp/qwse_p1_A0_tu7s7r3x/test_solution.py\", line 5, in <module>\n    assert got == want, (e, got, want)\n           ^^^^^^^^^^^\nAssertionError: ('2 % 2 % 7 ^ 1', 1, 2)\n",
+      "score": 0.0,
+      "id": "p1_A0",
+      "lang": "python",
+      "category": "spec",
+      "kind": "exec",
+      "gen_tokens": 1074,
+      "gen_tps": 7.217717393422541,
+      "prompt_tokens": 303,
+      "prompt_tps": 19.65028965446293,
+      "stopped_by_limit": false
+    },
+    {
+      "returncode": 1,
+      "passed": false,
+      "seconds": 0.08,
+      "output": "Traceback (most recent call last):\n  File \"/tmp/qwse_p1_A1_jsiclx7e/test_solution.py\", line 4, in <module>\n    got = evaluate(e)\n  File \"/tmp/qwse_p1_A1_jsiclx7e/solution.py\", line 135, in evaluate\n    result = parse_expr()\n  File \"/tmp/qwse_p1_A1_jsiclx7e/solution.py\", line 47, in parse_expr\n    left = parse_term()\n  File \"/tmp/qwse_p1_A1_jsiclx7e/solution.py\", line 64, in parse_term\n    left = parse_factor()\n  File \"/tmp/qwse_p1_A1_jsiclx7e/solution.py\", line 100, in parse_factor\n    primary = parse_primary()\n  File \"/tmp/qwse_p1_A1_jsiclx7e/solution.py\", line 113, in parse_primary\n    result = parse_expr()\n  File \"/tmp/qwse_p1_A1_jsiclx7e/solution.py\", line 47, in parse_expr\n    left = parse_term()\n  File \"/tmp/qwse_p1_A1_jsiclx7e/solution.py\", line 64, in parse_term\n    left = parse_factor()\n  File \"/tmp/qwse_p1_A1_jsiclx7e/solution.py\", line 100, in parse_factor\n    primary = parse_primary()\n  File \"/tmp/qwse_p1_A1_jsiclx7e/solution.py\", line 120, in parse_primary\n    return parse_number()\n  File \"/tmp/qwse_p1_A1_jsiclx7e/solution.py\", line 127, in parse_number\n    start = pos\n            ^^^\nUnboundLocalError: cannot access local variable 'pos' where it is not associated with a value\n",
+      "score": 0.0,
+      "id": "p1_A1",
+      "lang": "python",
+      "category": "spec",
+      "kind": "exec",
+      "gen_tokens": 1040,
+      "gen_tps": 8.345524715808656,
+      "prompt_tokens": 289,
+      "prompt_tps": 31.661159149707455,
+      "stopped_by_limit": false
+    },
+    {
+      "returncode": 1,
+      "passed": false,
+      "seconds": 0.09,
+      "output": "Traceback (most recent call last):\n  File \"/tmp/qwse_p1_A2_pv8d2t3x/test_solution.py\", line 4, in <module>\n    got = evaluate(e)\n  File \"/tmp/qwse_p1_A2_pv8d2t3x/solution.py\", line 170, in evaluate\n    result = parse_expr()\n  File \"/tmp/qwse_p1_A2_pv8d2t3x/solution.py\", line 55, in parse_expr\n    left = parse_term()\n  File \"/tmp/qwse_p1_A2_pv8d2t3x/solution.py\", line 77, in parse_term\n    left = parse_factor()\n  File \"/tmp/qwse_p1_A2_pv8d2t3x/solution.py\", line 105, in parse_factor\n    val = parse_primary()\n  File \"/tmp/qwse_p1_A2_pv8d2t3x/solution.py\", line 131, in parse_primary\n    return parse_number()\n  File \"/tmp/qwse_p1_A2_pv8d2t3x/solution.py\", line 138, in parse_number\n    start = pos\n            ^^^\nUnboundLocalError: cannot access local variable 'pos' where it is not associated with a value\n",
+      "score": 0.0,
+      "id": "p1_A2",
+      "lang": "python",
+      "category": "spec",
+      "kind": "exec",
+      "gen_tokens": 1193,
+      "gen_tps": 7.847452202062299,
+      "prompt_tokens": 307,
+      "prompt_tps": 31.32414205607538,
+      "stopped_by_limit": false
+    },
+    {
+      "returncode": 1,
+      "passed": false,
+      "seconds": 0.09,
+      "output": "Traceback (most recent call last):\n  File \"/tmp/qwse_p1_A3_zl380r6r/test_solution.py\", line 4, in <module>\n    got = evaluate(e)\n  File \"/tmp/qwse_p1_A3_zl380r6r/solution.py\", line 134, in evaluate\n    result = parse_level2()\n  File \"/tmp/qwse_p1_A3_zl380r6r/solution.py\", line 118, in parse_level2\n    left = parse_level3()\n  File \"/tmp/qwse_p1_A3_zl380r6r/solution.py\", line 102, in parse_level3\n    right = parse_level3()\n  File \"/tmp/qwse_p1_A3_zl380r6r/solution.py\", line 102, in parse_level3\n    right = parse_level3()\n  File \"/tmp/qwse_p1_A3_zl380r6r/solution.py\", line 95, in parse_level3\n    left = parse_primary()\n  File \"/tmp/qwse_p1_A3_zl380r6r/solution.py\", line 84, in parse_primary\n    raise ValueError(\"Unbalanced parentheses\")\nValueError: Unbalanced parentheses\n",
+      "score": 0.0,
+      "id": "p1_A3",
+      "lang": "python",
+      "category": "spec",
+      "kind": "exec",
+      "gen_tokens": 2488,
+      "gen_tps": 8.569074260103715,
+      "prompt_tokens": 292,
+      "prompt_tps": 32.11733239739934,
+      "stopped_by_limit": false
+    },
+    {
+      "returncode": 1,
+      "passed": false,
+      "seconds": 0.08,
+      "output": "/tmp/qwse_p1_B0_dxwrf3hd/solution.py:171: SyntaxWarning: \"\\ \" is an invalid escape sequence. Such sequences will not work in the future. Did you mean \"\\\\ \"? A raw string is also an option.\n  \"\"\"Dump a string value, escaping \\\\, \\n, and adding extra \\ before #, ?, @ if needed.\"\"\"\nTraceback (most recent call last):\n  File \"/tmp/qwse_p1_B0_dxwrf3hd/test_solution.py\", line 4, in <module>\n    assert parse(TEXT) == RECS, parse(TEXT)\n           ^^^^^^^^^^^^^^^^^^^\nAssertionError: [{'name': 'end|', 'note': ['x\\\\|y', 'line1\\\\nline2'], 'owner': True, 'tags': True, 'path': ['@home']}, {'count': -212}, {'note': False, 'owner': ['#tag', '?maybe'], 'active': True, 'size': -318, 'count': ''}, {'active': 'plain text', 'tags': '?maybe', 'name': ['@home', 'line1\\\\nline2', 'end\\\\|'], 'count': [], 'owner': 'red'}]\n",
+      "score": 0.0,
+      "id": "p1_B0",
+      "lang": "python",
+      "category": "format",
+      "kind": "exec",
+      "gen_tokens": 1602,
+      "gen_tps": 7.80516033625805,
+      "prompt_tokens": 495,
+      "prompt_tps": 42.54464698131767,
+      "stopped_by_limit": false
+    },
+    {
+      "returncode": 1,
+      "passed": false,
+      "seconds": 0.08,
+      "output": "Traceback (most recent call last):\n  File \"/tmp/qwse_p1_B1_k4y3dsb6/test_solution.py\", line 4, in <module>\n    assert parse(TEXT) == RECS, parse(TEXT)\n           ~~~~~^^^^^^\n  File \"/tmp/qwse_p1_B1_k4y3dsb6/solution.py\", line 27, in parse\n    value = _parse_value(value_str)\n  File \"/tmp/qwse_p1_B1_k4y3dsb6/solution.py\", line 83, in _parse_value\n    return _unescape_string(value_str)\n  File \"/tmp/qwse_p1_B1_k4y3dsb6/solution.py\", line 103, in _unescape_string\n    raise ValueError(f\"Unknown escape: ^{next_char}\")\nValueError: Unknown escape: ^?\n",
+      "score": 0.0,
+      "id": "p1_B1",
+      "lang": "python",
+      "category": "format",
+      "kind": "exec",
+      "gen_tokens": 1449,
+      "gen_tps": 8.11653147711239,
+      "prompt_tokens": 503,
+      "prompt_tps": 43.59121458115189,
+      "stopped_by_limit": false
+    },
+    {
+      "returncode": 1,
+      "passed": false,
+      "seconds": 0.08,
+      "output": "Traceback (most recent call last):\n  File \"/tmp/qwse_p1_B2_15h79ucx/test_solution.py\", line 4, in <module>\n    assert parse(TEXT) == RECS, parse(TEXT)\n           ~~~~~^^^^^^\n  File \"/tmp/qwse_p1_B2_15h79ucx/solution.py\", line 35, in parse\n    value = _decode_value(encoded_value)\n  File \"/tmp/qwse_p1_B2_15h79ucx/solution.py\", line 73, in _decode_value\n    return _decode_string(encoded)\n  File \"/tmp/qwse_p1_B2_15h79ucx/solution.py\", line 140, in _decode_string\n    raise ValueError(f\"Unknown escape: ` {next_ch}\")\nValueError: Unknown escape: ` #\n",
+      "score": 0.0,
+      "id": "p1_B2",
+      "lang": "python",
+      "category": "format",
+      "kind": "exec",
+      "gen_tokens": 1913,
+      "gen_tps": 8.175387773279878,
+      "prompt_tokens": 490,
+      "prompt_tps": 43.46486348128094,
+      "stopped_by_limit": false
+    },
+    {
+      "returncode": 1,
+      "passed": false,
+      "seconds": 0.1,
+      "output": "/tmp/qwse_p1_B3_49kr5lir/solution.py:189: SyntaxWarning: \"\\ \" is an invalid escape sequence. Such sequences will not work in the future. Did you mean \"\\\\ \"? A raw string is also an option.\n  \"\"\"Encode a single list item, handling escapes but no extra \\ before #, ?, @.\"\"\"\nTraceback (most recent call last):\n  File \"/tmp/qwse_p1_B3_49kr5lir/test_solution.py\", line 5, in <module>\n    assert dump(RECS) == TEXT, dump(RECS)\n           ^^^^^^^^^^^^^^^^^^\nAssertionError: path:#-264\ncount:red~~\nactive:?no~~\ntags:end,\nname:?yes~~\npath:line1\\nline2\nowner:?yes\n",
+      "score": 0.0,
+      "id": "p1_B3",
+      "lang": "python",
+      "category": "format",
+      "kind": "exec",
+      "gen_tokens": 1736,
+      "gen_tps": 8.14614464492188,
+      "prompt_tokens": 492,
+      "prompt_tps": 42.03628085062375,
+      "stopped_by_limit": false
+    },
+    {
+      "groups_matched": [
+        true
+      ],
+      "score": 1.0,
+      "passed": true,
+      "id": "p1_D0",
+      "lang": "python",
+      "category": "trace",
+      "kind": "rubric",
+      "gen_tokens": 2111,
+      "gen_tps": 8.45126819821446,
+      "prompt_tokens": 278,
+      "prompt_tps": 31.316595589997924,
+      "stopped_by_limit": false
+    },
+    {
+      "groups_matched": [
+        false
+      ],
+      "score": 0.0,
+      "passed": false,
+      "id": "p1_D1",
+      "lang": "python",
+      "category": "trace",
+      "kind": "rubric",
+      "gen_tokens": 4096,
+      "gen_tps": 7.2964534984623475,
+      "prompt_tokens": 283,
+      "prompt_tps": 31.725401610036386,
+      "stopped_by_limit": true
+    },
+    {
+      "groups_matched": [
+        true
+      ],
+      "score": 1.0,
+      "passed": true,
+      "id": "p1_D2",
+      "lang": "python",
+      "category": "trace",
+      "kind": "rubric",
+      "gen_tokens": 2612,
+      "gen_tps": 7.19936965441168,
+      "prompt_tokens": 289,
+      "prompt_tps": 30.634630344843842,
+      "stopped_by_limit": false
+    },
+    {
+      "groups_matched": [
+        false
+      ],
+      "score": 0.0,
+      "passed": false,
+      "id": "p1_D3",
+      "lang": "python",
+      "category": "trace",
+      "kind": "rubric",
+      "gen_tokens": 4058,
+      "gen_tps": 7.351041397077962,
+      "prompt_tokens": 275,
+      "prompt_tps": 31.834427941985247,
+      "stopped_by_limit": false
+    }
+  ],
+  "load_seconds": 67.72760909702629,
+  "memory": {
+    "rss": 9077964800,
+    "uss": 9068515328,
+    "swap": 17186816,
+    "gtt_used": 7362387968
+  },
+  "aggregate": {
+    "exec_pass_rate": 0.0,
+    "rubric_mean": 0.5,
+    "overall_mean": 0.16666666666666666,
+    "total_gen_tokens": 25372,
+    "mean_gen_tps": 7.876760462594656
+  }
+}

@@ -113,7 +113,7 @@ class Fixture:
                 sha = "0" * 64                                   # reviewed at another content
             reg[n] = {"sha256": sha, "import": imp, "notes": "synthetic", "tests": tests,
                       "gate": any(c != ["safe_synthetic"] for c in tests.values())}
-        doc = {"meta": {"registry_version": 2, "protocol": 2, "manifest": "MANIFEST.sha256"}, "modules": reg}
+        doc = {"meta": {"registry_version": 3, "protocol": 2, "manifest": "../MANIFEST.sha256"}, "modules": reg}
         (self.d / "_test_registry.py").write_text('"""synthetic"""\nREGISTRY = ' + repr(doc) + "\n")
         if manifest:
             self.write_manifest()
@@ -121,8 +121,12 @@ class Fixture:
     def write_manifest(self):
         names = ["_test_registry.py", "_qwse_test_policy.py"] + [n for n, (_, t) in self.cats.items()
                                                                   if (self.d / n).exists() and any(c != ["safe_synthetic"] for c in t.values())]
-        (self.d / "MANIFEST.sha256").write_text("# synthetic safety manifest\n" + "".join(
-            f"{hashlib.sha256((self.d / n).read_bytes()).hexdigest()}  {n}\n" for n in names))
+        self.manifest.write_text("# synthetic safety manifest\n" + "".join(
+            f"{hashlib.sha256((self.d / n).read_bytes()).hexdigest()}  {self.d.name}/{n}\n" for n in names))
+
+    @property
+    def manifest(self):
+        return self.d.parent / "MANIFEST.sha256"
 
     def drop_bad(self):
         (self.d / "test_d_unclassified.py").unlink()
@@ -264,8 +268,8 @@ class DirectInvocation(FixtureCase):
         self.assert_refused(self.py("-c", "import test; import test_c_mixed"), ("c_safe",))
 
     def test_manifest_or_registry_unavailable(self):
-        (self.fx.d / "MANIFEST.sha256").unlink()
-        r = self.py(str(self.fx.d / "_qwse_test_policy.py"), "plan")
+        self.fx.manifest.unlink()
+        r = self.py("-I", str(self.fx.d / "_qwse_test_policy.py"), "plan")
         self.assertEqual(r.returncode, 3)
         self.assertIn("safety manifest unavailable", r.stdout)
         r = self.py("-m", "unittest", "discover", "-s", str(self.fx.d), cwd=self.t)
@@ -274,7 +278,101 @@ class DirectInvocation(FixtureCase):
         self.fx.write_manifest()
         (self.fx.d / "_test_registry.py").unlink()
         self.assert_refused(self.py("-c", "import test_c_mixed"), ("c_safe",))
-        self.assertEqual(self.py(str(self.fx.d / "_qwse_test_policy.py"), "plan").returncode, 1)  # no registry: error
+        self.assertEqual(self.py("-I", str(self.fx.d / "_qwse_test_policy.py"), "plan").returncode, 1)  # no registry: error
+
+
+class OfficialPath(FixtureCase):
+    """The official runner (python3 -I _qwse_test_policy.py) refuses the residual early-import cases before any
+    side effect: an unknown package sorting before test.py and a stray module shadowing a module the runner imports."""
+
+    def setUp(self):
+        super().setUp()
+        self.fx = Fixture(self.t)
+        self.fx.drop_bad()
+
+    def runner(self, *a, isolated=True):
+        return subprocess.run([sys.executable, *(["-I"] if isolated else []), str(self.fx.d / "_qwse_test_policy.py"), *a],
+                              cwd=self.fx.d, env=self.env, capture_output=True, text=True, timeout=120)
+
+    def write_marker_module(self, rel):
+        f = self.fx.d / rel
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(f"open({str(self.fx.marks)!r} + '/{rel.replace('/', '_')}_imported', 'w').write('x')\n")
+
+    def test_package_sorting_before_test_py_refused_before_import(self):
+        self.write_marker_module("aa_pkg/__init__.py")
+        for cmd in ("plan", "run"):
+            r = self.runner(cmd)
+            self.assertEqual(r.returncode, 3, r.stdout + r.stderr)
+            self.assertIn("aa_pkg/: unexpected directory or package", r.stdout)
+        self.assertEqual(self.fx.marked(), set())                 # prevented, not just detected
+        self.assertFalse((self.t / "state").exists())
+
+    def test_shadowing_module_refused_before_import(self):
+        for name in ("json.py", "argparse.py", "unittest.py", "hashlib.py"):
+            self.write_marker_module(name)
+        r = self.runner("run")
+        self.assertEqual(r.returncode, 3, r.stdout + r.stderr)
+        self.assertIn("json.py: unexpected file in the tests directory", r.stdout)
+        self.assertEqual(self.fx.marked(), set())
+
+    def test_runner_without_safe_path_refuses_before_any_import(self):
+        self.write_marker_module("json.py")
+        self.write_marker_module("argparse.py")
+        r = self.runner("run", isolated=False)                    # someone runs the module directly
+        self.assertEqual(r.returncode, 3)
+        self.assertIn("REFUSED: run the QWSE test policy through scripts/run_safe_tests.sh", r.stderr)
+        self.assertEqual(self.fx.marked(), set())
+
+    def test_clean_tree_runs_safe_only_with_inherited_variables(self):
+        r = self.runner("run")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assert_never_executed(self.fx.marked())
+        self.assertIn("ignored inherited variables: QWSE_ANYTHING, QWSE_PRIVATE_SUITE_TEST_REASON_DEV, QWSE_REAL_TESTS",
+                      r.stdout)
+
+    def test_manifest_missing_and_changed_files_refused(self):
+        self.fx.manifest.unlink()
+        self.assertEqual(self.runner("run").returncode, 3)
+        self.fx.write_manifest()
+        with open(self.fx.d / "test_a_safe.py", "a") as f:
+            f.write("\n")
+        self.assertEqual(self.runner("run").returncode, 3)
+        self.assertEqual(self.fx.marked(), set())
+
+    def test_no_alternative_discovery_mode(self):
+        for a in (["discover"], ["run", "--discover"], ["run", "-p", "test_*"], ["run", "--pattern", "test_b*"]):
+            r = self.runner(*a)
+            self.assertEqual(r.returncode, 2, (a, r.stderr))          # argparse refusal: only plan and run exist
+        self.assertEqual(self.fx.marked(), set())
+        src = (HERE / "_qwse_test_policy.py").read_text()
+        self.assertNotIn("loader.discover(start_dir=str(HERE)", src)
+        main_src = src[src.index("def main("):src.index("def _flatten(")]
+        self.assertNotIn("discover", main_src)                       # the runner never uses unittest discovery
+
+    def test_package_discovery_shadowing_module_refused_before_import(self):
+        fx = Fixture(self.t / "pkgroot", package=True)
+        fx.drop_bad()
+        (fx.d / "json.py").write_text(f"open({str(fx.marks)!r} + '/json_imported', 'w').write('x')\n")
+        r = subprocess.run([sys.executable, "-m", "unittest", "-v"], cwd=fx.d.parent, env=self.env, capture_output=True,
+                           text=True, timeout=120)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("json.py: unexpected file in the tests directory", r.stderr)
+        self.assertEqual(fx.marked(), set())
+
+    def test_flat_discovery_shadowing_module_is_detected(self):
+        # non-official flat path: the discovery puts this directory first on sys.path before test.py runs, so a stray
+        # module shadowing one the policy imports is executed; it is detected and the run fails (documented limit)
+        (self.fx.d / "hashlib.py").write_text(f"open({str(self.fx.marks)!r} + '/hashlib_imported', 'w').write('x')\n")
+        r = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", str(self.fx.d)], cwd=self.t, env=self.env,
+                           capture_output=True, text=True, timeout=120)
+        self.assertNotEqual(r.returncode, 0)
+        self.assert_never_executed(self.fx.marked())
+
+    def test_official_wrapper_uses_isolated_python(self):
+        sh = (ROOT / "scripts" / "run_safe_tests.sh").read_text()
+        self.assertIn('python3 -I "$ROOT/phase4/tests/_qwse_test_policy.py"', sh)
+        self.assertIn("-u LD_LIBRARY_PATH -u PYTHONPATH", sh)
 
 
 class Integrity(FixtureCase):
@@ -319,7 +417,7 @@ class Integrity(FixtureCase):
             f.write("\n")
         self.fx.write_registry(manifest=False)
         self.fx.write_manifest()
-        (self.fx.d / "MANIFEST.sha256").write_text("\n".join(l for l in (self.fx.d / "MANIFEST.sha256").read_text().splitlines()
+        self.fx.manifest.write_text("\n".join(l for l in self.fx.manifest.read_text().splitlines()
                                                            if not l.endswith("test_c_mixed.py")) + "\n")
         self.assertIn("test_c_mixed.py: not frozen in the safety manifest", self.problems())
 
@@ -380,7 +478,7 @@ class Packages(FixtureCase):
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("inside the tests tree is not registered", r.stderr)
         self.assertNotIn("zz_ns_imported", fx.marked())
-        r = subprocess.run([sys.executable, str(fx.d / "_qwse_test_policy.py"), "plan"], cwd=fx.d, env=self.env,
+        r = subprocess.run([sys.executable, "-I", str(fx.d / "_qwse_test_policy.py"), "plan"], cwd=fx.d, env=self.env,
                            capture_output=True, text=True, timeout=120)
         self.assertEqual(r.returncode, 3)
         self.assertIn("zz_ns/: unexpected directory or package", r.stdout)
@@ -395,7 +493,7 @@ class Packages(FixtureCase):
 
 class Runner(FixtureCase):
     def run_policy(self, fx, *a):
-        return subprocess.run([sys.executable, str(fx.d / "_qwse_test_policy.py"), *a], cwd=fx.d, env=self.env,
+        return subprocess.run([sys.executable, "-I", str(fx.d / "_qwse_test_policy.py"), *a], cwd=fx.d, env=self.env,
                               capture_output=True, text=True, timeout=120)
 
     def test_plan_refuses_unclassified_then_runs_safe_only(self):
@@ -479,7 +577,7 @@ class Registry(unittest.TestCase):
         (bad / "_test_registry.py").write_text("import os\nREGISTRY = {}\n")
         with self.assertRaises(policy.PolicyError):
             policy.load_registry(bad / "_test_registry.py")
-        meta = '{"registry_version": 2, "protocol": 2, "manifest": "M"}'
+        meta = '{"registry_version": 3, "protocol": 2, "manifest": "M"}'
         for entry in ('{"sha256": "' + "0" * 64 + '", "import": "safe", "notes": "", "gate": True, '
                       '"tests": {"A.test_x": ["safe_synthetic", "inference"]}}',                        # mixed safe
                       '{"sha256": "' + "0" * 64 + '", "import": "safe", "notes": "", "gate": True, '

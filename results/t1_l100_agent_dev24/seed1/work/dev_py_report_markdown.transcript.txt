@@ -1,0 +1,560 @@
+<|im_start|>system
+You are an autonomous coding agent working inside a software repository. You act only through the tools. Work like a careful engineer: explore the repository, read the relevant files, briefly state a plan, make focused changes, run the tests, analyse failures and fix them. Do not change tests unless the task asks for it. Keep changes minimal. When the task is complete and verified, call `finish`. Paths are relative to the repository root. The machine has no network access.
+
+# Tools
+
+You may call one or more functions to assist with the user query.
+
+You are provided with function signatures within <tools></tools> XML tags:
+<tools>
+{"type": "function", "function": {"name": "list_files", "description": "List all files of the repository (recursively).", "parameters": {"type": "object", "properties": {}, "required": []}}}
+{"type": "function", "function": {"name": "read_file", "description": "Read a text file.", "parameters": {"type": "object", "properties": {"path": {"type": "string"}}, "required": ["path"]}}}
+{"type": "function", "function": {"name": "write_file", "description": "Create or overwrite a file with the given content.", "parameters": {"type": "object", "properties": {"path": {"type": "string"}, "content": {"type": "string"}}, "required": ["path", "content"]}}}
+{"type": "function", "function": {"name": "edit_file", "description": "Replace an exact occurrence of old_text with new_text in a file. old_text must match the file exactly and be unique, unless replace_all is true (then every occurrence is replaced).", "parameters": {"type": "object", "properties": {"path": {"type": "string"}, "old_text": {"type": "string"}, "new_text": {"type": "string"}, "replace_all": {"type": "boolean"}}, "required": ["path", "old_text", "new_text"]}}}
+{"type": "function", "function": {"name": "run", "description": "Run a shell command in the repository root (bash, 90 s timeout, no network). Returns the exit code and the last part of the output.", "parameters": {"type": "object", "properties": {"command": {"type": "string"}}, "required": ["command"]}}}
+{"type": "function", "function": {"name": "finish", "description": "Declare the task complete.", "parameters": {"type": "object", "properties": {"summary": {"type": "string"}}, "required": ["summary"]}}}
+</tools>
+
+For each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:
+<tool_call>
+{"name": <function-name>, "arguments": <args-json-object>}
+</tool_call><|im_end|>
+<|im_start|>user
+Add a Markdown output format to the report tool: `report data.json --columns a,b --format markdown` must print a Markdown table exactly as specified in the README. The text format must not change. Run the tests with `python -m unittest -q`.<|im_end|>
+<|im_start|>assistant
+
+
+<tool_call>
+{"name": "list_files", "arguments": {}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+README.md
+report/__init__.py
+report/cli.py
+report/data.py
+report/render.py
+tests/__init__.py
+tests/test_text.py
+</tool_response><|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "read_file", "arguments": {"path": "README.md"}}
+</tool_call>
+<tool_call>
+{"name": "read_file", "arguments": {"path": "report/cli.py"}}
+</tool_call>
+<tool_call>
+{"name": "read_file", "arguments": {"path": "report/render.py"}}
+</tool_call>
+<tool_call>
+{"name": "read_file", "arguments": {"path": "report/data.py"}}
+</tool_call>
+<tool_call>
+{"name": "read_file", "arguments": {"path": "tests/test_text.py"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+# report
+
+Prints a JSON list of objects as a table: `python -m report.cli data.json --columns name,qty`.
+
+## Formats
+
+`--format text` (default): columns padded with two spaces, trailing spaces removed.
+
+`--format markdown` (planned):
+- first line `| col1 | col2 |`: the column names joined with ` | `, wrapped in `| ` and ` |`;
+- second line: the same shape with `---` for a text column and `---:` for a numeric column. A column is
+  numeric when it has at least one non-missing value and every non-missing value is an int or a float
+  (booleans are not numbers);
+- then one line per object, same shape; a missing key or `null` is an empty cell;
+- inside a cell, `|` is written as `\|` and a newline as a single space.
+
+</tool_response>
+<tool_response>
+import argparse
+
+from .data import load_rows
+from .render import render_text
+
+RENDERERS = {"text": render_text}
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="report")
+    ap.add_argument("path")
+    ap.add_argument("--columns", required=True, help="comma-separated column names")
+    ap.add_argument("--format", default="text", choices=sorted(RENDERERS))
+    a = ap.parse_args(argv)
+    rows = load_rows(a.path)
+    print(RENDERERS[a.format](rows, a.columns.split(",")))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+</tool_response>
+<tool_response>
+from .data import cell
+
+
+def render_text(rows, columns):
+    widths = {c: max([len(c)] + [len(cell(r.get(c))) for r in rows]) for c in columns}
+    lines = ["  ".join(c.ljust(widths[c]) for c in columns).rstrip()]
+    for r in rows:
+        lines.append("  ".join(cell(r.get(c)).ljust(widths[c]) for c in columns).rstrip())
+    return "\n".join(lines)
+
+</tool_response>
+<tool_response>
+import json
+
+
+def load_rows(path):
+    with open(path, encoding="utf-8") as fh:
+        rows = json.load(fh)
+    if not isinstance(rows, list) or not all(isinstance(r, dict) for r in rows):
+        raise ValueError("expected a JSON list of objects")
+    return rows
+
+
+def cell(value):
+    return "" if value is None else str(value)
+
+</tool_response>
+<tool_response>
+import unittest
+
+from report.render import render_text
+
+
+class TextTest(unittest.TestCase):
+    def test_text(self):
+        rows = [{"name": "apple", "qty": 3}, {"name": "kiwi"}]
+        self.assertEqual(render_text(rows, ["name", "qty"]), "name   qty\napple  3\nkiwi")
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "read_file", "arguments": {"path": "report/__init__.py"}}
+</tool_call>
+<tool_call>
+{"name": "read_file", "arguments": {"path": "tests/__init__.py"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+
+</tool_response>
+<tool_response>
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "run", "arguments": {"command": "cat > /tmp/data.json << 'EOF'\n[{\"name\": \"apple\", \"qty\": 3}, {\"name\": \"kiwi\", \"qty\": null}]\nEOF\n"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 0
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "run", "arguments": {"command": "cd /repo && python -m unittest -q"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 1
+bash: riga 1: cd: /repo: File o directory non esistente
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "run", "arguments": {"command": "pwd && python -m unittest -q"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 0
+results/t1_l100_agent_dev24/seed1/work/dev_py_report_markdown
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+Now I need to implement the Markdown renderer. Let me understand the spec:
+
+1. First line: `| col1 | col2 |` - column names joined with ` | `, wrapped in `| ` and ` |`
+2. Second line: `---` for text, `---:` for numeric (numeric = at least one non-missing value, all non-missing are int/float, not bool)
+3. One line per object
+4. Missing key or null = empty cell
+5. Inside a cell, `|` becomes `\|` and newline becomes single space
+
+<tool_call>
+{"name": "edit_file", "arguments": {"path": "report/render.py", "old_text": "from .data import cell\n\n\ndef render_text(rows, columns):\n    widths = {c: max([len(c)] + [len(cell(r.get(c))) for r in rows]) for c in columns}\n    lines = [\"  \".join(c.ljust(widths[c]) for c in columns).rstrip()]\n    for r in rows:\n        lines.append(\"  \".join(cell(r.get(c)).ljust(widths[c]) for c in columns).rstrip())\n    return \"\\n\".join(lines)", "new_text": "from .data import cell\n\n\ndef render_text(rows, columns):\n    widths = {c: max([len(c)] + [len(cell(r.get(c))) for r in rows]) for c in columns}\n    lines = [\"  \".join(c.ljust(widths[c]) for c in columns).rstrip()]\n    for r in rows:\n        lines.append(\"  \".join(cell(r.get(c)).ljust(widths[c]) for c in columns).rstrip())\n    return \"\\n\".join(lines)\n\n\ndef _is_numeric(rows, columns):\n    \"\"\"A column is numeric when it has at least one non-missing value and every non-missing value is int or float (booleans are not numbers).\"\"\"\n    for c in columns:\n        has_value = False\n        for r in rows:\n            v = r.get(c)\n            if v is None:\n                continue\n            has_value = True\n            if isinstance(v, bool) or not isinstance(v, (int, float)):\n                return False\n        if has_value:\n            return True\n    return False\n\n\ndef _format_cell(value):\n    \"\"\"Format a cell value for markdown: missing/null -> empty, escape |, replace newline with space.\"\"\"\n    if value is None:\n        return \"\"\n    s = str(value)\n    s = s.replace(\"|\", \"\\\\|\")\n    s = s.replace(\"\\n\", \" \")\n    return s\n\n\ndef render_markdown(rows, columns):\n    is_num = {c: _is_numeric(rows, columns) for c in columns}\n    widths = {c: max([len(c)] + [len(cell(r.get(c))) for r in rows]) for c in columns}\n\n    # header line\n    header = \" | \".join(columns)\n    header = \"| \" + header + \" |\"\n    lines = [header]\n\n    # separator line\n    sep_parts = []\n    for c in columns:\n        sep_parts.append(\"---\" if is_num[c] else \"---\")\n    # For text columns, no colon; for numeric, colon at the end of the dashes\n    # Actually: \"---\" for text, \"---:\" for numeric\n    sep_parts = [\"---:\" if is_num[c] else \"---\" for c in columns]\n    sep = \" | \".join(sep_parts)\n    sep = \"| \" + sep + \" |\"\n    lines.append(sep)\n\n    # data rows\n    for r in rows:\n        parts = [_format_cell(r.get(c)) for c in columns]\n        line = \" | \".join(parts)\n        line = \"| \" + line + \" |\"\n        lines.append(line)\n\n    return \"\\n\".join(lines)"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+edited report/render.py (1 replacement(s))
+</tool_response><|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "edit_file", "arguments": {"path": "report/cli.py", "old_text": "from .data import load_rows\nfrom .render import render_text\n\nRENDERERS = {\"text\": render_text}", "new_text": "from .data import load_rows\nfrom .render import render_text, render_markdown\n\nRENDERERS = {\"text\": render_text, \"markdown\": render_markdown}"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+edited report/cli.py (1 replacement(s))
+</tool_response><|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "run", "arguments": {"command": "python -m unittest -q"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 0
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "run", "arguments": {"command": "cat > /tmp/data.json << 'EOF'\n[{\"name\": \"apple\", \"qty\": 3}, {\"name\": \"kiwi\", \"qty\": null}]\nEOF\npython -m report.cli /tmp/data.json --columns name,qty --format markdown"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 0
+| name | qty |
+| --- | --- |
+| apple | 3 |
+| kiwi |  |
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+Wait, `qty` should be numeric. Let me check: `qty` has value 3 (an int) in the first row, and null in the second. So it has at least one non-missing value, and the non-missing value is an int. So it should be `---:` not `---`. Let me check the logic:
+
+<tool_call>
+{"name": "run", "arguments": {"command": "python -c \"\nfrom report.render import _is_numeric\nrows = [{'name': 'apple', 'qty': 3}, {'name': 'kiwi', 'qty': None}]\nprint(_is_numeric(rows, ['name', 'qty']))\n\""}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 0
+False
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+Ah, the issue is that `_is_numeric` returns `True` for the column if *all* non-missing values are numeric. But my current logic iterates through columns and returns early. Let me look at the code again:
+
+```python
+def _is_numeric(rows, columns):
+    for c in columns:
+        has_value = False
+        for r in rows:
+            v = r.get(c)
+            if v is None:
+                continue
+            has_value = True
+            if isinstance(v, bool) or not isinstance(v, (int, float)):
+                return False
+        if has_value:
+            return True
+    return False
+```
+
+Wait, this returns `True` as soon as it finds *one* column with a non-missing value. That's wrong - it should return `True` for a specific column. The issue is that it's checking the current column `c` but returning early. Let me trace through:
+
+For `columns = ['name', 'qty']`:
+- `c = 'name'`: iterates rows, `v = 'apple'` (string), `has_value = True`, `isinstance('apple', bool)` is False, `not isinstance('apple', (int, float))` is True, so returns `False`.
+
+Ah! The problem is that it returns `False` for the *first* column that fails, but it should return a boolean for each column. Let me rewrite this properly:
+
+<tool_call>
+{"name": "edit_file", "arguments": {"path": "report/render.py", "old_text": "def _is_numeric(rows, columns):\n    \"\"\"A column is numeric when it has at least one non-missing value and every non-missing value is int or float (booleans are not numbers).\"\"\"\n    for c in columns:\n        has_value = False\n        for r in rows:\n            v = r.get(c)\n            if v is None:\n                continue\n            has_value = True\n            if isinstance(v, bool) or not isinstance(v, (int, float)):\n                return False\n        if has_value:\n            return True\n    return False", "new_text": "def _is_numeric(rows, col):\n    \"\"\"A column is numeric when it has at least one non-missing value and every non-missing value is int or float (booleans are not numbers).\"\"\"\n    has_value = False\n    for r in rows:\n        v = r.get(col)\n        if v is None:\n            continue\n        has_value = True\n        if isinstance(v, bool) or not isinstance(v, (int, float)):\n            return False\n    return has_value"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+edited report/render.py (1 replacement(s))
+</tool_response><|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "run", "arguments": {"command": "python -m report.cli /tmp/data.json --columns name,qty --format markdown"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 1
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "results/t1_l100_agent_dev24/seed1/work/dev_py_report_markdown/report/cli.py", line 21, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "results/t1_l100_agent_dev24/seed1/work/dev_py_report_markdown/report/cli.py", line 15, in main
+    rows = load_rows(a.path)
+  File "results/t1_l100_agent_dev24/seed1/work/dev_py_report_markdown/report/data.py", line 5, in load_rows
+    with open(path, encoding="utf-8") as fh:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/data.json'
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "run", "arguments": {"command": "cat > /tmp/data.json << 'EOF'\n[{\"name\": \"apple\", \"qty\": 3}, {\"name\": \"kiwi\", \"qty\": null}]\nEOF\npython -m report.cli /tmp/data.json --columns name,qty --format markdown"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 1
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "results/t1_l100_agent_dev24/seed1/work/dev_py_report_markdown/report/cli.py", line 21, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "results/t1_l100_agent_dev24/seed1/work/dev_py_report_markdown/report/cli.py", line 16, in main
+    print(RENDERERS[a.format](rows, a.columns.split(",")))
+          ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "results/t1_l100_agent_dev24/seed1/work/dev_py_report_markdown/report/render.py", line 36, in render_markdown
+    is_num = {c: _is_numeric(rows, columns) for c in columns}
+                 ~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "results/t1_l100_agent_dev24/seed1/work/dev_py_report_markdown/report/render.py", line 16, in _is_numeric
+    v = r.get(col)
+TypeError: cannot use 'list' as a dict key (unhashable type: 'list')
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+The issue is that `a.columns.split(",")` returns a list, and I'm passing `columns` (the list of column names) to `_is_numeric` but I'm now expecting a single column name. Wait, looking at the code: `is_num = {c: _is_numeric(rows, columns) for c in columns}` - here `c` is each column name (a string), but I'm passing `columns` (the whole list) to `_is_numeric`. I should pass `c`:
+
+<tool_call>
+{"name": "edit_file", "arguments": {"path": "report/render.py", "old_text": "    is_num = {c: _is_numeric(rows, columns) for c in columns}", "new_text": "    is_num = {c: _is_numeric(rows, c) for c in columns}"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+edited report/render.py (1 replacement(s))
+</tool_response><|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "run", "arguments": {"command": "cat > /tmp/data.json << 'EOF'\n[{\"name\": \"apple\", \"qty\": 3}, {\"name\": \"kiwi\", \"qty\": null}]\nEOF\npython -m report.cli /tmp/data.json --columns name,qty --format markdown"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 0
+| name | qty |
+| --- | ---: |
+| apple | 3 |
+| kiwi |  |
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+Now `name` is text (`---`) and `qty` is numeric (`---:`). Let me also test with booleans:
+
+<tool_call>
+{"name": "run", "arguments": {"command": "cat > /tmp/data2.json << 'EOF'\n[{\"name\": \"apple\", \"qty\": 3, \"active\": true}, {\"name\": \"kiwi\", \"qty\": null, \"active\": false}]\nEOF\npython -m report.cli /tmp/data2.json --columns name,qty,active --format markdown"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 0
+| name | qty | active |
+| --- | ---: | --- |
+| apple | 3 | True |
+| kiwi |  | False |
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+`active` has boolean values, so it should be text (`---`). Let me verify:
+
+<tool_call>
+{"name": "run", "arguments": {"command": "python -c \"\nfrom report.render import _is_numeric\nrows = [{'name': 'apple', 'qty': 3, 'active': True}, {'name': 'kiwi', 'qty': None, 'active': False}]\nprint('qty:', _is_numeric(rows, 'qty'))\nprint('active:', _is_numeric(rows, 'active'))\nprint('name:', _is_numeric(rows, 'name'))\n\""}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 0
+qty: True
+active: False
+name: False
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+Now let me also test with pipe characters and newlines in cells:
+
+<tool_call>
+{"name": "run", "arguments": {"command": "cat > /tmp/data3.json << 'EOF'\n[{\"name\": \"a|b\", \"desc\": \"line1\\nline2\", \"qty\": 1}]\nEOF\npython -m report.cli /tmp/data3.json --columns name,desc,qty --format markdown"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 0
+| name | desc | qty |
+| --- | --- | ---: |
+| a\|b | line1 line2 | 1 |
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+The pipe is escaped as `\|` and the newline is replaced with a space. Let me run the tests:
+
+<tool_call>
+{"name": "run", "arguments": {"command": "python -m unittest -q"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 0
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+Let me also verify the text format is unchanged:
+
+<tool_call>
+{"name": "run", "arguments": {"command": "python -m report.cli /tmp/data.json --columns name,qty --format text"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 1
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "results/t1_l100_agent_dev24/seed1/work/dev_py_report_markdown/report/cli.py", line 21, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "results/t1_l100_agent_dev24/seed1/work/dev_py_report_markdown/report/cli.py", line 15, in main
+    rows = load_rows(a.path)
+  File "results/t1_l100_agent_dev24/seed1/work/dev_py_report_markdown/report/data.py", line 5, in load_rows
+    with open(path, encoding="utf-8") as fh:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/data.json'
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "run", "arguments": {"command": "cat > /tmp/data.json << 'EOF'\n[{\"name\": \"apple\", \"qty\": 3}, {\"name\": \"kiwi\", \"qty\": null}]\nEOF\npython -m report.cli /tmp/data.json --columns name,qty --format text"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 0
+name   qty
+apple  3
+kiwi
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+The text format is unchanged. Let me also verify the test passes with the expected output:
+
+<tool_call>
+{"name": "run", "arguments": {"command": "python -m unittest -q"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 0
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+OK
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+Let me also verify the final state of the files:
+
+<tool_call>
+{"name": "read_file", "arguments": {"path": "report/render.py"}}
+</tool_call>
+<tool_call>
+{"name": "read_file", "arguments": {"path": "report/cli.py"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+from .data import cell
+
+
+def render_text(rows, columns):
+    widths = {c: max([len(c)] + [len(cell(r.get(c))) for r in rows]) for c in columns}
+    lines = ["  ".join(c.ljust(widths[c]) for c in columns).rstrip()]
+    for r in rows:
+        lines.append("  ".join(cell(r.get(c)).ljust(widths[c]) for c in columns).rstrip())
+    return "\n".join(lines)
+
+
+def _is_numeric(rows, col):
+    """A column is numeric when it has at least one non-missing value and every non-missing value is int or float (booleans are not numbers)."""
+    has_value = False
+    for r in rows:
+        v = r.get(col)
+        if v is None:
+            continue
+        has_value = True
+        if isinstance(v, bool) or not isinstance(v, (int, float)):
+            return False
+    return has_value
+
+
+def _format_cell(value):
+    """Format a cell value for markdown: missing/null -> empty, escape |, replace newline with space."""
+    if value is None:
+        return ""
+    s = str(value)
+    s = s.replace("|", "\\|")
+    s = s.replace("\n", " ")
+    return s
+
+
+def render_markdown(rows, columns):
+    is_num = {c: _is_numeric(rows, c) for c in columns}
+    widths = {c: max([len(c)] + [len(cell(r.get(c))) for r in rows]) for c in columns}
+
+    # header line
+    header = " | ".join(columns)
+    header = "| " + header + " |"
+    lines = [header]
+
+    # separator line
+    sep_parts = []
+    for c in columns:
+        sep_parts.append("---" if is_num[c] else "---")
+    # For text columns, no colon; for numeric, colon at the end of the dashes
+    # Actually: "---" for text, "---:" for numeric
+    sep_parts = ["---:" if is_num[c] else "---" for c in columns]
+    sep = " | ".join(sep_parts)
+    sep = "| " + sep + " |"
+    lines.append(sep)
+
+    # data rows
+    for r in rows:
+        parts = [_format_cell(r.get(c)) for c in columns]
+        line = " | ".join(parts)
+        line = "| " + line + " |"
+        lines.append(line)
+
+    return "\n".join(lines)
+
+</tool_response>
+<tool_response>
+import argparse
+
+from .data import load_rows
+from .render import render_text, render_markdown
+
+RENDERERS = {"text": render_text, "markdown": render_markdown}
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="report")
+    ap.add_argument("path")
+    ap.add_argument("--columns", required=True, help="comma-separated column names")
+    ap.add_argument("--format", default="text", choices=sorted(RENDERERS))
+    a = ap.parse_args(argv)
+    rows = load_rows(a.path)
+    print(RENDERERS[a.format](rows, a.columns.split(",")))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+</tool_response><|im_end|>
+<|im_start|>assistant

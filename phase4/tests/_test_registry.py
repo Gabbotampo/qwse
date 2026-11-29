@@ -3,14 +3,14 @@
 Protocol 2. One entry per module: the sha256 of the file as reviewed, whether it may be imported, what it
 touches, whether it carries the in-module gate (exactly the modules with a restricted test) and an explicit
 category list for every test. A module whose sha256 changes is refused until it is reviewed again; the
-registry, the policy and every gated module must also match FROZEN_test-safety-v2.sha256.
+registry, the policy and every gated module must also match FROZEN_test-safety-v3.sha256.
 Parsed with ast.literal_eval by _qwse_test_policy.py; never imported. Edit only after a static review."""
-REGISTRY = {'meta': {'manifest': '../../FROZEN_test-safety-v2.sha256', 'protocol': 2, 'registry_version': 2},
+REGISTRY = {'meta': {'manifest': '../../FROZEN_test-safety-v3.sha256', 'protocol': 2, 'registry_version': 3},
  'modules': {'test.py': {'gate': False,
                          'import': 'safe',
                          'notes': 'policy guard: installs the fail-closed guard, checks it is active, that the tree '
                                   'is classified and that no package code ran before it; no external resource',
-                         'sha256': 'b12502731eabe2b0a60ff917358b90bd6feeb2258a5fb8724d1909ec2639604c',
+                         'sha256': '4f6521f0aae15ab781abd3b58a8f5642f05debec1c3f565b2f5e80f056b490fb',
                          'tests': {'PolicyGuard.test_guard_installed_restricted_modules_not_imported': ['safe_synthetic'],
                                    'PolicyGuard.test_inherited_opt_in_variables_removed': ['safe_synthetic'],
                                    'PolicyGuard.test_tree_classified_and_nothing_preimported': ['safe_synthetic']}},
@@ -339,7 +339,7 @@ REGISTRY = {'meta': {'manifest': '../../FROZEN_test-safety-v2.sha256', 'protocol
                                      'import': 'safe',
                                      'notes': 'the test policy on synthetic fixture directories (direct invocation, '
                                               'packages, integrity, runner); real registry checked statically',
-                                     'sha256': '642d40b431852eae8169dd1ccc811fe6fb7393712f32d2f599a94a5a1e979d50',
+                                     'sha256': '6b5d95727822e8e3a092bd0a53566a0e76a4130f72d4cde8a2acf46e8fe0af07',
                                      'tests': {'DirectInvocation.test_changed_module_refused_even_through_the_guard': ['safe_synthetic'],
                                                'DirectInvocation.test_discovery_pattern': ['safe_synthetic'],
                                                'DirectInvocation.test_manifest_or_registry_unavailable': ['safe_synthetic'],
@@ -357,6 +357,15 @@ REGISTRY = {'meta': {'manifest': '../../FROZEN_test-safety-v2.sha256', 'protocol
                                                'Integrity.test_module_replaced_or_modified': ['safe_synthetic'],
                                                'Integrity.test_test_added_or_removed_with_matching_sha': ['safe_synthetic'],
                                                'Integrity.test_unfrozen_gated_module': ['safe_synthetic'],
+                                               'OfficialPath.test_clean_tree_runs_safe_only_with_inherited_variables': ['safe_synthetic'],
+                                               'OfficialPath.test_flat_discovery_shadowing_module_is_detected': ['safe_synthetic'],
+                                               'OfficialPath.test_manifest_missing_and_changed_files_refused': ['safe_synthetic'],
+                                               'OfficialPath.test_no_alternative_discovery_mode': ['safe_synthetic'],
+                                               'OfficialPath.test_official_wrapper_uses_isolated_python': ['safe_synthetic'],
+                                               'OfficialPath.test_package_discovery_shadowing_module_refused_before_import': ['safe_synthetic'],
+                                               'OfficialPath.test_package_sorting_before_test_py_refused_before_import': ['safe_synthetic'],
+                                               'OfficialPath.test_runner_without_safe_path_refuses_before_any_import': ['safe_synthetic'],
+                                               'OfficialPath.test_shadowing_module_refused_before_import': ['safe_synthetic'],
                                                'Packages.test_namespace_package_refused': ['safe_synthetic'],
                                                'Packages.test_pytest_hook_ignores_everything_with_an_unknown_package': ['safe_synthetic'],
                                                'Packages.test_unknown_package_flat_discovery_after_the_guard': ['safe_synthetic'],
