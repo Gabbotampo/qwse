@@ -15,6 +15,26 @@ OUT = Path(__file__).resolve().parent / "figures"
 SURFACE, INK, INK2, MUTED, GRID = "#fcfcfb", "#0b0b0b", "#52514e", "#8a8984", "#e6e5e1"
 S = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100"]          # categorical slots 1..4, fixed order
 NEUTRAL = "#a8a7a2"                                         # baseline / original model
+LIGHT_BLUE = "#9dbfe8"                                      # secondary series next to S[0]
+BG = SURFACE                                                # None = transparent (README variants)
+
+THEMES = {  # paper (opaque, light) and the two GitHub README variants (transparent, GitHub Primer colours)
+    "paper": dict(SURFACE="#fcfcfb", INK="#0b0b0b", INK2="#52514e", MUTED="#8a8984", GRID="#e6e5e1",
+                  NEUTRAL="#a8a7a2", LIGHT_BLUE=LIGHT_BLUE, S=["#2a78d6", "#eb6834", "#1baf7a", "#eda100"], BG="#fcfcfb"),
+    "gh-light": dict(SURFACE="#ffffff", INK="#1f2328", INK2="#59636e", MUTED="#818b98", GRID="#d1d9e0",
+                     NEUTRAL="#8c959f", LIGHT_BLUE=LIGHT_BLUE, S=["#0969da", "#d1561b", "#1a7f37", "#bf8700"], BG=None),
+    "gh-dark": dict(SURFACE="#0d1117", INK="#f0f6fc", INK2="#9198a1", MUTED="#656c76", GRID="#3d444d",
+                    NEUTRAL="#6e7681", LIGHT_BLUE="#1f4a7a", S=["#4493f8", "#f0883e", "#3fb950", "#d29922"], BG=None),
+}
+
+
+def set_theme(name):
+    g = globals()
+    for k, v in THEMES[name].items():
+        if k == "S":
+            S[:] = v
+        else:
+            g[k] = v
 FONT = "font-family='Inter, system-ui, -apple-system, Segoe UI, sans-serif'"
 
 # ----------------------------------------------------------------------------------------------- data (with sources)
@@ -106,7 +126,7 @@ THINK = [  # coding-v1 thinking, seeds 1-2, 8192 tokens: (model, passed of 32, m
 def svg(w: int, h: int, body: list[str], title: str, desc: str) -> str:
     return (f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {w} {h}' width='{w}' height='{h}' role='img' {FONT}>"
             f"<title>{esc(title)}</title><desc>{esc(desc)}</desc>"
-            f"<rect width='{w}' height='{h}' fill='{SURFACE}'/>" + "".join(body) + "</svg>")
+            + (f"<rect width='{w}' height='{h}' fill='{BG}'/>" if BG else "") + "".join(body) + "</svg>")
 
 
 def esc(s: str) -> str:
@@ -164,7 +184,7 @@ def fig_quality():
                 body.append(text(x0 + 90, y + 13, "not measured", 11, MUTED))
                 continue
             bw = (pw - 150) * v / vmax
-            color = S[0] if m == "E16" else (NEUTRAL if m == "Original" else "#9dbfe8")
+            color = S[0] if m == "E16" else (NEUTRAL if m == "Original" else LIGHT_BLUE)
             body.append(hbar(x0 + 90, y + 2, bw, 16, color))
             body.append(text(x0 + 96 + bw, y + 14, str(v), 12, INK, weight=600 if m == "E16" else 400))
     h = top + 22 + len(models) * 28 + 20
@@ -405,12 +425,13 @@ def fig_think():
         hl = name.startswith("E16 λ 0.15")
         body.append(text(24 + label_w - 8, y + 14, name, 12, INK if hl else INK2, "end", 600 if hl else 400))
         bw = (W - label_w - 230) * tok / tmax
-        body.append(hbar(24 + label_w, y + 3, bw, 16, S[0] if hl else (NEUTRAL if name == "Original" else "#9dbfe8")))
+        body.append(hbar(24 + label_w, y + 3, bw, 16, S[0] if hl else (NEUTRAL if name == "Original" else LIGHT_BLUE)))
         body.append(text(30 + label_w + bw, y + 15, f"{tok} tokens · {ok}/32 passed", 12, INK, weight=600 if hl else 400))
     return svg(W, top + len(THINK) * rowh + 16, body, "Thinking length", "Tokens per answer and accuracy in thinking mode")
 
 
-P4_COLORS = {"base": NEUTRAL, "donor": S[1], "variant": S[0]}
+def p4_color(kind):
+    return {"base": NEUTRAL, "donor": S[1], "variant": S[0]}[kind]
 
 
 def hbars_kind(title, sub, rows, vmax, ref=None, note=None, label_w=300, donor_label="donor, unmodified"):
@@ -429,7 +450,7 @@ def hbars_kind(title, sub, rows, vmax, ref=None, note=None, label_w=300, donor_l
             body.append(text(30 + label_w, y + 14, "pending", 12, MUTED))
             continue
         bw = span * v / vmax
-        body.append(hbar(24 + label_w, y + 2, bw, 16, P4_COLORS[kind]))
+        body.append(hbar(24 + label_w, y + 2, bw, 16, p4_color(kind)))
         body.append(text(30 + label_w + bw, y + 14, f"{v:g}", 12, INK, weight=600 if own else 400))
     if ref is not None:
         rv, rl = ref
@@ -452,7 +473,7 @@ def fig_p4_code_hard():
 
 def fig_p4_agent():
     return hbars_kind("Phase 4 — agent-dev-24-v1 (12 repositories × 2 seeds, hidden tests)",
-                      "Episodes solved of 24. Dashed: owner's minimum (+25 %) 14 and stretch (+30 %) 15",
+                      "Episodes solved of 24. Dashed: minimum (+25 %) 14 and stretch (+30 %) 15",
                       P4_AGENT_DEV, 24, ref=(14, "minimum 14 · stretch 15"),
                       note="Qwen-AgentWorld (donor of T1a) was not run unmodified: a world model, not an agent policy.")
 
@@ -631,7 +652,7 @@ def fig_all_models():
     W0, label_w, cw, ch, top = 24, 320, 92, 22, 112
     W = W0 + label_w + cw * len(ALL_COLS) + 24
     body = [text(24, 30, "Every model measured in QWSE, on every suite", 16, INK, weight=600),
-            text(24, 50, "Cell shade: score within the column (darker = better; for false refusals, fewer = better). "
+            text(24, 50, "Stronger shade = better within the column (for false refusals, fewer = better). "
                  "— not run on that suite", 12, INK2)]
     body += legend(24, 74, [("base", NEUTRAL), ("donor / other base, unmodified", S[1]), ("built in this work", S[0]),
                             ("external", S[3])])
@@ -673,8 +694,7 @@ def fig_all_models():
 
 
 def main() -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
-    for name, fn in (("fig1_phase2_quality", fig_quality), ("fig2_pruning_tradeoff", fig_pruning),
+    figs = (("fig1_phase2_quality", fig_quality), ("fig2_pruning_tradeoff", fig_pruning),
                      ("fig3_batch_cost", fig_batch), ("fig4_fa_patch", fig_fa), ("fig5_speculative", fig_spec),
                      ("fig6_agent", fig_agent), ("fig7_e17_perplexity", fig_e17),
                      ("fig8_humaneval_external", fig_humaneval), ("fig9_bytes_per_token", fig_bytes),
@@ -682,9 +702,13 @@ def main() -> None:
                      ("fig13_p4_code_hard", fig_p4_code_hard), ("fig14_p4_agent_dev", fig_p4_agent),
                      ("fig15_composite", fig_composite), ("fig16_p4_items", fig_p4_items), ("fig17_p4_episodes", fig_p4_episodes),
                      ("fig18_p4_lambda", fig_lambda), ("fig19_xarch", fig_xarch), ("fig20_p4_speed", fig_speed32k),
-                     ("fig21_all_models", fig_all_models)):
-        (OUT / f"{name}.svg").write_text(fn())
-        print("wrote", OUT / f"{name}.svg")
+                     ("fig21_all_models", fig_all_models))
+    for theme, out in (("gh-light", OUT / "gh-light"), ("gh-dark", OUT / "gh-dark"), ("paper", OUT)):
+        set_theme(theme)
+        out.mkdir(parents=True, exist_ok=True)
+        for name, fn in figs:
+            (out / f"{name}.svg").write_text(fn())
+            print("wrote", out / f"{name}.svg")
 
 
 if __name__ == "__main__":

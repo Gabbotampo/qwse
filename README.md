@@ -1,31 +1,68 @@
 # QWSE — Qwen Weight-Space Engineering
 
-Making a local 8B coding model **better and faster on a laptop, without any training**. Every change is a
-closed-form edit of the weights or a change of the inference runtime: no fine-tuning, LoRA, gradient descent,
-reinforcement learning or training-based distillation.
+Making local coding models **better and faster on a laptop, without any training**. Every change is a closed-form
+edit of the weights or a change of the inference runtime: no fine-tuning, LoRA, gradient descent, reinforcement
+learning or training-based distillation.
 
-- Starting model: Huihui Qwen3-8B Abliterated v2, GGUF Q4_K_M.
-- Hardware: AMD Ryzen 7 4800H, integrated Radeon Vega (7 compute units), 16 GB shared DDR4, Vulkan (Mesa RADV).
+- Hardware: AMD Ryzen 7 4800H, integrated Radeon Vega (7 compute units), 16 GB shared DDR4, no discrete GPU.
+- Phases 1–3: Huihui Qwen3-8B Abliterated v2 (GGUF Q4_K_M, llama.cpp/Vulkan).
+- Phase 4: Huihui Qwen3.6-35B-A3B abliterated (GGUF i1-Q4_K_M, 21 GB), run on Janas, which streams the MoE experts
+  from the SSD.
 - **Paper:** [paper/QWSE_paper_en.pdf](paper/QWSE_paper_en.pdf) — a step-by-step account of every experiment,
   including the failed ones, with all sources.
 
 This repository contains the code, the frozen benchmarks, the measured results and the paper. The model weights
 are on Hugging Face: **[huggingface.co/Gabbotampo/qwse-variants](https://huggingface.co/Gabbotampo/qwse-variants)**.
 
-## Results at a glance
+## Final models
 
-| | original | **E16** (Phase 2 result) |
+| name | what | status |
+|---|---|---|
+| `qwen3-QWSE-E16-8b-uncensored` | Qwen3-8B abliterated + 0.15 × (Nemotron-Cascade-8B − Qwen3-8B), abliteration re-applied | not distributed (NVIDIA licence) |
+| `qwen3-QWSE-E17-8b-uncensored` | the same with DeepSeek-R1-0528-Qwen3-8B (MIT) as donor, λ 0.15 | on Hugging Face |
+| `qwen3.6-QWSE-E18-35b-a3b` | Logics-SWE-Qwen3.6-35B-A3B with half of huihui's abliteration projection | Phase 4 finalist, held-out validation running |
+
+## Every model, every suite
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="paper/figures/gh-dark/fig21_all_models.svg">
+  <img alt="Every model measured in QWSE, on every suite" src="paper/figures/gh-light/fig21_all_models.svg">
+</picture>
+
+## Phase 4 at a glance (35B-A3B base)
+
+- **Agentic (DEV, 24 episodes with hidden tests):** E18 solves **15/24** against 11/24 for the base: **+36 %**,
+  above both the minimum (+25 %) and the stretch target (+30 %).
+- **Coding (code-hard, 24 items):** E18 equals the base (11/24). None of the 8 public coding fine-tunes of the
+  Qwen3.6 lineage beats the base.
+- **Cross-architecture transplant** (Qwen3-Coder-Next experts into Qwen3.6): a closed-form linear map reaches only
+  R² ≤ 0.27 on 45k tokens. Not possible without training.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="paper/figures/gh-dark/fig14_p4_agent_dev.svg">
+  <img alt="agent-dev-24: base, unmodified donor and every Phase 4 variant" src="paper/figures/gh-light/fig14_p4_agent_dev.svg">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="paper/figures/gh-dark/fig13_p4_code_hard.svg">
+  <img alt="code-hard: base, every unmodified coding donor and our variants" src="paper/figures/gh-light/fig13_p4_code_hard.svg">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="paper/figures/gh-dark/fig16_p4_items.svg">
+  <img alt="code-hard item by item" src="paper/figures/gh-light/fig16_p4_items.svg">
+</picture>
+
+## Phases 1–3 at a glance (8B base)
+
+| | original | **E16** |
 |---|---:|---:|
 | coding-v1, thinking (of 32) | 20 | **22** |
 | coding-v2 total (of 96) | 55 | **57** |
 | multi-file repositories (of 18) | 10 | **14** |
 | HumanEval held-out (of 123) | 101 | **105** |
-| agent-v1, unseen repositories (of 12, seed 1) | 0 | **4** |
+| agent-v1, unseen repositories (of 24, 2 seeds) | 2 | **8** |
 | thinking time on coding-v1 | 290 min | **226 min** |
-
-E16 = Qwen3-8B + 0.15 × (Nemotron-Cascade-8B − Qwen3-8B), with the abliteration re-applied, quantised once to
-Q4_K_M with an importance matrix. Same size and speed as the original. Sample sizes are small: the consistency
-across tests matters more than any single difference.
 
 | speed (runtime only, same weights) | before | after |
 |---|---:|---:|
@@ -34,29 +71,41 @@ across tests matters more than any single difference.
 | overall, speculative n-gram + 0.6B draft (8k) | 6.97 tok/s | **13.8 tok/s** |
 | file rewrites, n-gram speculation | 6.8 tok/s | **31.5 tok/s** |
 
-![Speculative decoding](paper/figures/fig5_speculative.svg)
-![Flash attention patch](paper/figures/fig4_fa_patch.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="paper/figures/gh-dark/fig15_composite.svg">
+  <img alt="Held-out composite of every candidate base" src="paper/figures/gh-light/fig15_composite.svg">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="paper/figures/gh-dark/fig5_speculative.svg">
+  <img alt="Speculative decoding by workload" src="paper/figures/gh-light/fig5_speculative.svg">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="paper/figures/gh-dark/fig4_fa_patch.svg">
+  <img alt="Flash attention patch" src="paper/figures/gh-light/fig4_fa_patch.svg">
+</picture>
 
 ## Status
 
-- **Phase 1** (analysis, verified copies, baseline): complete.
-- **Phase 2** (weight interventions): complete. Result: E16.
-- **Phase 3** (speed, agentic evaluation, permissive donor, interpretability): in progress.
-  - E17 uses the MIT-licensed DeepSeek-R1-0528-Qwen3-8B donor: slightly better than the original, slightly worse
-    than E16.
-  - Stronger Apache-2.0 bases (Qwen3.5-9B, Qwen3.6-35B-A3B) are being evaluated on the same held-out composite.
+- **Phases 1–3:** complete. Results: E16 (personal use), E17 (distributable), and the change of base to
+  Qwen3.6-35B-A3B (133/152 on the held-out composite, +73 % on the original 8B).
+- **Phase 4:** being finalised. E18 reaches the agentic target on DEV; the held-out suite and the 32k speed run are
+  in progress.
 
 ## Licences of the models
 
 - **E16 is not distributed.** It contains weights derived from Nemotron-Cascade-8B, released under the NVIDIA Open
   Model License, which includes a termination clause tied to safety guardrails. `analysis/donors/E16_REPRODUCE.md`
   explains how to rebuild it from the public checkpoints for your own use.
-- Every other variant (E5–E15, E17: 20 GGUF files with their build manifests and sha256) is on Hugging Face:
+- Every other variant (E5–E15, E17: 20 GGUF files with their build manifests and sha256, plus E17 under its final
+  name `qwen3-QWSE-E17-8b-uncensored`) is on Hugging Face:
   [huggingface.co/Gabbotampo/qwse-variants](https://huggingface.co/Gabbotampo/qwse-variants). Third-party models are referenced by repository and revision in [NOTICE.md](NOTICE.md).
 
 ## Layout
 
-- `paper/` — the paper (PDF, Markdown source, figures, build script).
+- `paper/` — the paper (PDF, Markdown source, figures, build script; `figures/gh-light` and `gh-dark` are the
+  README variants in GitHub's colours).
 - `scripts/` — model builders (`make_e13_donor.py`, `quant_from_f16.py`, `convert_dflash_numpy.py`) and the run
   queues of every experiment.
 - `weight_editor/` — GGUF reading and writing, streaming from Hugging Face safetensors, a restricted `.pt` reader
