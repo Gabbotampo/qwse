@@ -12,13 +12,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 CODE = [  # (tag, label, kind)
-    ("rr1r_q36_35b", "Base", "base"), ("t1_sweabl050", "SWE-abl λ 0.5", "variant"),
+    ("rr1r_q36_35b", "Base", "base"), ("t1_sweabl050", "E18: SWE-abl λ 0.5", "variant"),
     ("t1_sweablmid", "SWE-abl L12–27", "variant"), ("t1_opusabl", "Opus distill", "donor"),
     ("t1_occamy", "occamy-1.0", "donor"), ("t1_antiloop", "AntiLoop", "donor"), ("t1_kat", "KAT-Coder", "donor"),
     ("t1_ornith", "Ornith-1.5", "donor"), ("t1_bigbang", "BigBang-v1", "donor"), ("t1_apex", "Apex-35B", "donor"),
 ]
 AGENT = [
-    ("rr1r_q36_35b", "Base", "base"), ("t1_swe", "Logics-SWE", "donor"), ("t1_sweabl050", "SWE-abl λ 0.5", "variant"),
+    ("rr1r_q36_35b", "Base", "base"), ("t1_swe", "Logics-SWE", "donor"), ("t1_sweabl050", "E18: SWE-abl λ 0.5", "variant"),
     ("t1_sweablmid", "SWE-abl L12–27", "variant"), ("t1_sweabl060", "SWE-abl λ 0.6", "variant"),
     ("t1_sweabl", "SWE-abl λ 1.0", "variant"), ("t1_l100", "T1a AgentWorld", "variant"),
     ("t1_expo150", "SWE-expo ×1.5", "variant"),

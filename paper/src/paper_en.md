@@ -839,7 +839,7 @@ re-quantised to the same types with the donor's importance matrix; every other t
 | base | 11/24 | 0 | 11/24 | 6.1 tok/s |
 | Logics-SWE, not abliterated (donor) | 14/24 | 3 | — | — |
 | SWE-abl λ = 1.0 | 9/24 | — | — | — |
-| **SWE-abl λ = 0.5** | **15/24 (+36 %)** | 1 | **11/24** | [SPEED] |
+| **SWE-abl λ = 0.5 (E18)** | **15/24 (+36 %)** | 1 | **11/24** | [SPEED] |
 | SWE-abl λ = 0.6 | 13/24 | 0 | — | 5.5 tok/s |
 | SWE-abl λ = 1.0, layers 12–27 only | 14/24 (+27 %) | 0 | 9/24 | 5.4 tok/s |
 | SWE-expo (delta extrapolated × 1.5) | 8/24 (87 invalid tool calls) | 0 | — | — |
@@ -909,7 +909,7 @@ tokenizers (for example Inkling-2-Mini: width 2304, 128 experts of width 1152, a
 
 [HELD-OUT]
 
-| row | minimum | SWE-abl λ = 0.5 | |
+| row | minimum | E18, SWE-abl λ = 0.5 | |
 |---|---|---|---|
 | agentic, DEV | 14 (owner) / 15 (stretch) | **15/24, +36 %** | met, both |
 | agentic, held-out | ≥ 18/24 | [HELD-OUT-SCORE] | [HELD-OUT-VERDICT] |
@@ -941,6 +941,17 @@ were introduced with the 35B base, when the earlier suites no longer had headroo
 design: a donor was measured only on the suite it was a candidate for.
 
 ![Every model measured in QWSE, on every suite.](build/figs/fig21_all_models.pdf){width=100%}
+
+**Final models.** The finished models of the project carry its name, `<base family>-QWSE-<experiment>-<size>`;
+experiment labels (E16, SWE-abl λ 0.5, …) stay in the text where the construction matters.
+
+| name | construction | status |
+|---|---|---|
+| `qwen3-QWSE-E16-8b` | E16: Qwen3-8B abliterated, interpolated towards Nemotron, λ 0.15 | personal use only (NVIDIA licence) |
+| `qwen3-QWSE-E17-8b` | E17: Qwen3-8B abliterated, interpolated towards DeepSeek-R1-0528-Qwen3-8B, λ 0.15 | distributable (Apache-2.0 + MIT), on Hugging Face |
+| `qwen3.6-QWSE-E18-35b-a3b` | E18: Logics-SWE-Qwen3.6-35B-A3B with half of huihui's abliteration projection (SWE-abl λ 0.5) | Phase 4 finalist [E18-STATUS] |
+
+Table: The finished models and their names.
 
 Read row by row, the table tells the project's story:
 
