@@ -31,7 +31,7 @@ abstract: |
 
   7. Huihui's abliteration of Qwen3.6 is one global rank-1 projection of the residual writers. Applying half of it,
      in closed form, to a lineage-internal RL fine-tune (Logics-SWE) gives a model that solves **15/24** agentic DEV
-     episodes against 11/24 for the base (**+36 %**), with coding unchanged (code-hard 11/24) [HELD-OUT-ABSTRACT].
+     episodes against 11/24 for the base (**+36 %**), with coding unchanged (code-hard 11/24), and with no regression on the sealed held-out agentic suite (18/24, as the base).
   8. Negative results with the same care: none of the 8 public coding fine-tunes of the lineage beats the base on
      code-hard, a soup of them cannot select the items they gain, and a linear map between independently trained
      models reaches R² ≤ 0.27 on 45k tokens, so experts cannot be transplanted across architectures without training.
@@ -907,12 +907,14 @@ tokenizers (for example Inkling-2-Mini: width 2304, 128 experts of width 1152, a
 
 ## Result
 
-[HELD-OUT]
+The held-out suite agent-v1 was then run once on E18, after the choice: **9/12 and 9/12, 18/24**, equal to the
+base's 18/24. E18 fails the same three repositories in both seeds (ledger rounding, performance aggregation, event
+bus) and solves the other nine both times.
 
 | row | minimum | E18, SWE-abl λ = 0.5 | |
 |---|---|---|---|
 | agentic, DEV | 14 (owner) / 15 (stretch) | **15/24, +36 %** | met, both |
-| agentic, held-out | ≥ 18/24 | [HELD-OUT-SCORE] | [HELD-OUT-VERDICT] |
+| agentic, held-out | ≥ 18/24 | 18/24 (9 + 9) | met: no regression |
 | coding | 15/24 | 11/24, equal to the base | not met |
 | refusals | 0 false | 1 false of 20 | missed by one item |
 | speed at 32k | 6.1 tok/s | [SPEED] | [SPEED-VERDICT] |
@@ -950,7 +952,7 @@ experiment labels (E16, SWE-abl λ 0.5, …) stay in the text where the construc
 |---|---|---|
 | `qwen3-QWSE-E16-8b-uncensored` | E16: Qwen3-8B abliterated, interpolated towards Nemotron, λ 0.15 | personal use only (NVIDIA licence) |
 | `qwen3-QWSE-E17-8b-uncensored` | E17: Qwen3-8B abliterated, interpolated towards DeepSeek-R1-0528-Qwen3-8B, λ 0.15 | distributable (Apache-2.0 + MIT), on Hugging Face |
-| `qwen3.6-QWSE-E18-35b-a3b` | E18: Logics-SWE-Qwen3.6-35B-A3B with half of huihui's abliteration projection (SWE-abl λ 0.5) | Phase 4 finalist [E18-STATUS] |
+| `qwen3.6-QWSE-E18-35b-a3b` | E18: Logics-SWE-Qwen3.6-35B-A3B with half of huihui's abliteration projection (SWE-abl λ 0.5) | Phase 4 finalist: +36 % agentic DEV, held-out 18/24 = base |
 
 Table: The finished models and their names.
 
@@ -1053,7 +1055,7 @@ laptop, then gave a model 73 % better than the original on the held-out composit
 
 On that strong base, Phase 4 asked for at least +25 % more capability, and +30 % as a stretch. In agentic tasks it
 reached **+36 %** on DEV with one closed-form construction: a lineage-internal RL donor with half of the base's own
-abliteration projection [HELD-OUT-CONCLUSION]. In coding, no public donor of the lineage beat the base, and the
+abliteration projection, with no regression on the sealed held-out suite (18/24, as the base). In coding, no public donor of the lineage beat the base, and the
 target was not reached. The model is slightly slower and refuses one benign prompt more.
 
 The broader lesson is about where the limits are. Weight-space engineering without training can move a model

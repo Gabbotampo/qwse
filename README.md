@@ -20,7 +20,7 @@ are on Hugging Face: **[huggingface.co/Gabbotampo/qwse-variants](https://hugging
 |---|---|---|
 | `qwen3-QWSE-E16-8b-uncensored` | Qwen3-8B abliterated + 0.15 × (Nemotron-Cascade-8B − Qwen3-8B), abliteration re-applied | not distributed (NVIDIA licence) |
 | `qwen3-QWSE-E17-8b-uncensored` | the same with DeepSeek-R1-0528-Qwen3-8B (MIT) as donor, λ 0.15 | on Hugging Face |
-| `qwen3.6-QWSE-E18-35b-a3b` | Logics-SWE-Qwen3.6-35B-A3B with half of huihui's abliteration projection | Phase 4 finalist, held-out validation running |
+| `qwen3.6-QWSE-E18-35b-a3b` | Logics-SWE-Qwen3.6-35B-A3B with half of huihui's abliteration projection | Phase 4 finalist: agentic DEV +36 %, held-out 18/24 = base |
 
 ## Every model, every suite
 
@@ -33,6 +33,7 @@ are on Hugging Face: **[huggingface.co/Gabbotampo/qwse-variants](https://hugging
 
 - **Agentic (DEV, 24 episodes with hidden tests):** E18 solves **15/24** against 11/24 for the base: **+36 %**,
   above both the minimum (+25 %) and the stretch target (+30 %).
+- **Agentic (held-out, 24 sealed episodes):** 18/24 (9 + 9), equal to the base: no regression.
 - **Coding (code-hard, 24 items):** E18 equals the base (11/24). None of the 8 public coding fine-tunes of the
   Qwen3.6 lineage beats the base.
 - **Cross-architecture transplant** (Qwen3-Coder-Next experts into Qwen3.6): a closed-form linear map reaches only
@@ -90,8 +91,8 @@ are on Hugging Face: **[huggingface.co/Gabbotampo/qwse-variants](https://hugging
 
 - **Phases 1–3:** complete. Results: E16 (personal use), E17 (distributable), and the change of base to
   Qwen3.6-35B-A3B (133/152 on the held-out composite, +73 % on the original 8B).
-- **Phase 4:** being finalised. E18 reaches the agentic target on DEV; the held-out suite and the 32k speed run are
-  in progress.
+- **Phase 4:** being finalised. E18 reaches the agentic target on DEV with no regression on the held-out suite; the
+  32k speed run is in progress.
 
 ## Licences of the models
 

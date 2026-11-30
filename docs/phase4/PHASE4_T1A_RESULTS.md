@@ -498,3 +498,17 @@ and `--no-repack`.
   re-rounding, 2e-4–1e-3). Partial downloads kept on QWSE_DATA.
 - **k10** (the base with `expert_used_count` 8 → 10, header only): code-hard **11.0/24**, equal to the base. Ten
   active experts per token instead of eight do not change code-hard; closed, the JNS can be deleted.
+
+## 18. Held-out agent-v1 on SWE-abl λ 0.5 = E18 (2026-11-29) [V]
+
+`results/t1_sweabl050_agent_v1/seed{1,2}/summary.json`, point "thr", run once after the DEV choice.
+
+| | seed 1 | seed 2 | total |
+|---|---:|---:|---:|
+| base (Phase 3 composite run) | 8/12 | 10/12 | 18/24 |
+| **E18 = SWE-abl λ 0.5** | 9/12 | 9/12 | **18/24** |
+
+- Row "agentic held-out ≥ 18/24 (no regression)": **met**.
+- Same three failures in both seeds: `py_ledger_rounding`, `py_perf_aggregate`, `js_event_bus`; the other nine solved
+  both times. Wall time 4291 s and 4196 s.
+- Final name: `qwen3.6-QWSE-E18-35b-a3b`.

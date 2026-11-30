@@ -509,7 +509,7 @@ ALL_ROWS = [  # (label, kind, values in ALL_COLS order); 8B rows from the Phase 
     ("Qwen3.5-9B abliterated", "donor", [86, 22, 51, None, 13, None, None, None]),
     ("Qwen3.6-35B-A3B abliterated (base)", "base", [133, 30, 85, 113, 18, 11, 11, 0]),
     ("Logics-SWE (donor)", "donor", [None, None, None, None, None, 14, None, 3]),
-    ("qwen3.6-QWSE-E18-35b-a3b (SWE-abl λ 0.5)", "variant", [None, None, None, None, "pending", 15, 11, 1]),
+    ("qwen3.6-QWSE-E18-35b-a3b (SWE-abl λ 0.5)", "variant", [None, None, None, None, 18, 15, 11, 1]),
     ("SWE-abl λ 0.6", "variant", [None, None, None, None, None, 13, None, 0]),
     ("SWE-abl L12–27", "variant", [None, None, None, None, None, 14, 9, 0]),
     ("SWE-abl λ 1.0", "variant", [None, None, None, None, None, 9, None, None]),
