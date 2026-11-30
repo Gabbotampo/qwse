@@ -34,6 +34,7 @@ are on Hugging Face: **[huggingface.co/Gabbotampo/qwse-variants](https://hugging
 - **Agentic (DEV, 24 episodes with hidden tests):** E18 solves **15/24** against 11/24 for the base: **+36 %**,
   above both the minimum (+25 %) and the stretch target (+30 %).
 - **Agentic (held-out, 24 sealed episodes):** 18/24 (9 + 9), equal to the base: no regression.
+- **Speed at 32k (Janas):** decode 5.3 tok/s against 6.1 for the base (-13 %), prefill 30.9 against 32.7.
 - **Coding (code-hard, 24 items):** E18 equals the base (11/24). None of the 8 public coding fine-tunes of the
   Qwen3.6 lineage beats the base.
 - **Cross-architecture transplant** (Qwen3-Coder-Next experts into Qwen3.6): a closed-form linear map reaches only
@@ -91,8 +92,8 @@ are on Hugging Face: **[huggingface.co/Gabbotampo/qwse-variants](https://hugging
 
 - **Phases 1–3:** complete. Results: E16 (personal use), E17 (distributable), and the change of base to
   Qwen3.6-35B-A3B (133/152 on the held-out composite, +73 % on the original 8B).
-- **Phase 4:** being finalised. E18 reaches the agentic target on DEV with no regression on the held-out suite; the
-  32k speed run is in progress.
+- **Phase 4:** complete. E18 reaches the agentic target on DEV (+36 %) with no regression on the held-out suite; coding
+  is unchanged and it is 13 % slower in decode at 32k.
 
 ## Licences of the models
 

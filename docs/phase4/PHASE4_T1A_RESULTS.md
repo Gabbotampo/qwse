@@ -512,3 +512,23 @@ and `--no-repack`.
 - Same three failures in both seeds: `py_ledger_rounding`, `py_perf_aggregate`, `js_event_bus`; the other nine solved
   both times. Wall time 4291 s and 4196 s.
 - Final name: `qwen3.6-QWSE-E18-35b-a3b`.
+
+## 19. Speed at 32k on E18 (2026-11-29/30) [V]
+
+janas-bench, rr1 command, boost off, point "thr"; records `…/2026-11-29_t1_sweabl050_speed_30720_qthr-*`, 5.9 h.
+
+| model | decode | prefill | expert cache hit |
+|---|---:|---:|---:|
+| base | 6.1 tok/s | 32.7 tok/s | 85.8 % |
+| **E18 = SWE-abl λ 0.5** | **5.3 tok/s** | 30.9 tok/s | 84.9 % |
+| SWE-abl λ 0.6 | 5.5 tok/s | 31.2 tok/s | 84.9 % |
+| SWE-abl L12–27 | 5.4 tok/s | 30.5 tok/s | 84.8 % |
+
+- Row "speed ≥ base": **not met**, decode −13 %.
+- A GPU command-submission error was logged once during the cache warm-up (20:51). In every speed run, the base's
+  included, janas-bench reports "passes shared with the CPU, it failed on the card", and the "+ GPU" rows equal the
+  CPU rows, so the runs are comparable.
+
+**Phase 4 final rows for E18:** agentic DEV 15/24 (+36 %, met at +25 % and +30 %); agentic held-out 18/24 (met, no
+regression); coding 11/24 (+30 % not met; no regression); false refusals 1/20 (missed by one); speed 5.3 tok/s
+(−13 %, not met).

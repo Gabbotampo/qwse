@@ -496,7 +496,7 @@ XARCH = {  # analysis/phase4/xarch/big_gate_qwen36_codernext.json: R^2 of the st
     "36:43": [0.01, 0.05, 0.09, 0.13, 0.19],
 }
 SPEED32K = [  # janas-bench 30720, boost off, point "thr" (PHASE4_T1A_RESULTS §12-13): decode, prefill tok/s
-    ("Base", "base", 6.1, 32.7), ("E18: SWE-abl λ 0.5", "variant", None, None),
+    ("Base", "base", 6.1, 32.7), ("E18: SWE-abl λ 0.5", "variant", 5.3, 30.9),
     ("SWE-abl λ 0.6", "variant", 5.5, 31.2), ("SWE-abl L12–27", "variant", 5.4, 30.5),
 ]
 # Every model measured in the project, every suite. None = not measured on that suite; "pending" = being measured.
@@ -644,7 +644,7 @@ def fig_xarch():
 def fig_speed32k():
     rows = [(n, k, d) for n, k, d, _ in SPEED32K]
     return hbars_kind("Phase 4 — decode speed at 32k context (Janas, boost off)",
-                      "tokens/s, same engine, cache and command. The SWE family is ~10 % slower than the base",
+                      "tokens/s, same engine, cache and command. The SWE family is 10–13 % slower than the base",
                       rows, 7, ref=(6.1, "base 6.1"), label_w=200)
 
 

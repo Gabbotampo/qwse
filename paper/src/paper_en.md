@@ -839,7 +839,7 @@ re-quantised to the same types with the donor's importance matrix; every other t
 | base | 11/24 | 0 | 11/24 | 6.1 tok/s |
 | Logics-SWE, not abliterated (donor) | 14/24 | 3 | — | — |
 | SWE-abl λ = 1.0 | 9/24 | — | — | — |
-| **SWE-abl λ = 0.5 (E18)** | **15/24 (+36 %)** | 1 | **11/24** | [SPEED] |
+| **SWE-abl λ = 0.5 (E18)** | **15/24 (+36 %)** | 1 | **11/24** | 5.3 tok/s |
 | SWE-abl λ = 0.6 | 13/24 | 0 | — | 5.5 tok/s |
 | SWE-abl λ = 1.0, layers 12–27 only | 14/24 (+27 %) | 0 | 9/24 | 5.4 tok/s |
 | SWE-expo (delta extrapolated × 1.5) | 8/24 (87 invalid tool calls) | 0 | — | — |
@@ -855,7 +855,7 @@ Table: The SWE family. The per-seed noise is about ±1–2 episodes.
 - The full projection removes the donor's gain; half of it keeps the gain and almost all of the base's refusal
   behaviour. No λ satisfies both the agentic and the refusal row at once.
 - Extrapolating the delta beyond the donor breaks the tool-call format.
-- The SWE variants are about 10 % slower at 32k than the base, with the same types and size. The likely cause is a
+- The SWE variants are 10–13 % slower in decode at 32k than the base, with the same types and size. The likely cause is a
   routing that uses the expert cache less well; it was not measured directly.
 
 ## Coding: no donor beats the base
@@ -917,7 +917,7 @@ bus) and solves the other nine both times.
 | agentic, held-out | ≥ 18/24 | 18/24 (9 + 9) | met: no regression |
 | coding | 15/24 | 11/24, equal to the base | not met |
 | refusals | 0 false | 1 false of 20 | missed by one item |
-| speed at 32k | 6.1 tok/s | [SPEED] | [SPEED-VERDICT] |
+| speed at 32k | 6.1 tok/s | 5.3 tok/s (prefill 30.9 vs 32.7) | not met: −13 % |
 
 Table: Phase 4 rows for the finalist.
 
@@ -927,7 +927,7 @@ Table: Phase 4 rows for the finalist.
 
 - Training-free weight editing raised the agentic DEV score of a strong 35B base by **+36 %**: one lineage-internal
   donor, plus a closed-form projection that keeps the base's uncensoring.
-- The gain is narrow. Coding is unchanged and no coding donor beat the base. The model is somewhat slower, and one
+- The gain is narrow. Coding is unchanged and no coding donor beat the base. The model is 13 % slower in decode at 32k, and one
   benign prompt more is refused.
 - The +36 % is a DEV result, and DEV chose λ = 0.5 among four values. With ±1–2 episodes of noise per seed, λ = 0.5
   and λ = 0.6 overlap. The held-out suite was run once, after the choice.
@@ -1056,7 +1056,7 @@ laptop, then gave a model 73 % better than the original on the held-out composit
 On that strong base, Phase 4 asked for at least +25 % more capability, and +30 % as a stretch. In agentic tasks it
 reached **+36 %** on DEV with one closed-form construction: a lineage-internal RL donor with half of the base's own
 abliteration projection, with no regression on the sealed held-out suite (18/24, as the base). In coding, no public donor of the lineage beat the base, and the
-target was not reached. The model is slightly slower and refuses one benign prompt more.
+target was not reached. The model is 13 % slower in decode at 32k and refuses one benign prompt more.
 
 The broader lesson is about where the limits are. Weight-space engineering without training can move a model
 towards what its siblings already know, and can undo or keep a known edit precisely. It cannot create a skill no
