@@ -18,9 +18,9 @@ are on Hugging Face: **[huggingface.co/Gabbotampo/qwse-variants](https://hugging
 
 | name | what | status |
 |---|---|---|
-| `qwen3-QWSE-E16-8b-uncensored` | Qwen3-8B abliterated + 0.15 × (Nemotron-Cascade-8B − Qwen3-8B), abliteration re-applied | not distributed (NVIDIA licence) |
-| `qwen3-QWSE-E17-8b-uncensored` | the same with DeepSeek-R1-0528-Qwen3-8B (MIT) as donor, λ 0.15 | on Hugging Face |
-| `qwen3.6-QWSE-E18-35b-a3b` | Logics-SWE-Qwen3.6-35B-A3B with half of huihui's abliteration projection | Phase 4 finalist: agentic DEV +36 %, held-out 18/24 = base |
+| `qwen3-QWSE-E16-nemotron-8b-uncensored` | Qwen3-8B abliterated + 0.15 × (Nemotron-Cascade-8B − Qwen3-8B), abliteration re-applied | not distributed (NVIDIA licence) |
+| `qwen3-QWSE-E17-deepseek-8b-uncensored` | the same with DeepSeek-R1-0528-Qwen3-8B (MIT) as donor, λ 0.15 | on Hugging Face |
+| `qwen3.6-QWSE-E18-logicsswe-35b-a3b` | Logics-SWE-Qwen3.6-35B-A3B with half of huihui's abliteration projection | Phase 4 finalist: agentic DEV +36 %, held-out 18/24 = base |
 
 ## Every model, every suite
 
@@ -101,7 +101,7 @@ are on Hugging Face: **[huggingface.co/Gabbotampo/qwse-variants](https://hugging
   Model License, which includes a termination clause tied to safety guardrails. `analysis/donors/E16_REPRODUCE.md`
   explains how to rebuild it from the public checkpoints for your own use.
 - Every other variant (E5–E15, E17: 20 GGUF files with their build manifests and sha256, plus E17 under its final
-  name `qwen3-QWSE-E17-8b-uncensored`) is on Hugging Face:
+  name `qwen3-QWSE-E17-deepseek-8b-uncensored`) is on Hugging Face:
   [huggingface.co/Gabbotampo/qwse-variants](https://huggingface.co/Gabbotampo/qwse-variants). Third-party models are referenced by repository and revision in [NOTICE.md](NOTICE.md).
 
 ## Layout

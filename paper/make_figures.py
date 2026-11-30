@@ -82,7 +82,7 @@ E17 = {  # Phase 3 E17 DEV, results/<tag>/nll_*/summary.json: perplexity change 
 # downloaded), "variant" (built here). None = pending.
 P4_CODE_HARD = [  # code-hard-v1, 24 items, greedy, 4096 tokens: results/<tag>_code_hard/quality_*/summary.json (x 24)
     ("Base: Huihui Qwen3.6-35B-A3B abliterated", "base", 11.0),          # rr1_q36_35b_code_hard
-    ("qwen3.6-QWSE-E18 (SWE-abl λ 0.5)", "variant", 11.0),                                 # t1_sweabl050_code_hard
+    ("qwen3.6-QWSE-E18-logicsswe (SWE-abl λ 0.5)", "variant", 11.0),                                 # t1_sweabl050_code_hard
     ("SWE-abl, layers 12–27", "variant", 9.0),                          # t1_sweablmid_code_hard
     ("Donor: Huihui Qwen3.6 Claude-4.7-Opus distill", "donor", 9.0),    # t1_opusabl_code_hard
     ("Donor: occamy-1.0", "donor", 9.0),                                # t1_occamy_code_hard
@@ -95,7 +95,7 @@ P4_CODE_HARD = [  # code-hard-v1, 24 items, greedy, 4096 tokens: results/<tag>_c
 P4_AGENT_DEV = [  # agent-dev-24-v1, 2 seeds x 12: results/<tag>_agent_dev24/seed{1,2}/summary.json
     ("Base: Huihui Qwen3.6-35B-A3B abliterated", "base", 11),            # rr1_q36_35b_agent_dev24
     ("Donor: Logics-SWE-Qwen3.6-35B-A3B", "donor", 14),                 # t1_swe_agent_dev24
-    ("qwen3.6-QWSE-E18 (SWE-abl λ 0.5)", "variant", 15),                                   # t1_sweabl050_agent_dev24
+    ("qwen3.6-QWSE-E18-logicsswe (SWE-abl λ 0.5)", "variant", 15),                                   # t1_sweabl050_agent_dev24
     ("SWE-abl, layers 12–27", "variant", 14),                           # t1_sweablmid_agent_dev24
     ("SWE-abl λ 0.6", "variant", 13),                                   # t1_sweabl060_agent_dev24
     ("SWE-abl λ 1.0", "variant", 9),                                    # t1_sweabl_agent_dev24
@@ -484,8 +484,8 @@ import json as _json
 P4 = _json.loads((Path(__file__).resolve().parent / "data" / "phase4.json").read_text())   # collect_phase4.py
 
 COMPOSITE = [  # held-out composite /152 (Phase 3, src/paper_*.md table "Held-out composite")
-    ("Original: Huihui Qwen3-8B abliterated v2", "base", 77), ("qwen3-QWSE-E16-8b-uncensored (E16, not distributable)", "variant", 87),
-    ("qwen3-QWSE-E17-8b-uncensored (E17, DeepSeek λ 0.15)", "variant", 82), ("Qwen3.5-9B abliterated", "donor", 86),
+    ("Original: Huihui Qwen3-8B abliterated v2", "base", 77), ("qwen3-QWSE-E16-nemotron-8b-uncensored (E16, not distributable)", "variant", 87),
+    ("qwen3-QWSE-E17-deepseek-8b-uncensored (E17, DeepSeek λ 0.15)", "variant", 82), ("Qwen3.5-9B abliterated", "donor", 86),
     ("Qwen3.6-35B-A3B abliterated (Phase 4 base)", "donor", 133),
 ]
 LAMBDA = [(0.0, 14, 3), (0.5, 15, 1), (0.6, 13, 0), (1.0, 9, None)]   # λ_abl, agent-dev /24, false refusals /20 (§ SWE family)
@@ -504,12 +504,12 @@ ALL_COLS = [("composite /152", 152), ("coding-v1 /32", 32), ("coding-v2 /96", 96
             ("agent-v1 /24", 24), ("agent-dev-24", 24), ("code-hard /24", 24), ("false refusals /20", 20)]
 ALL_ROWS = [  # (label, kind, values in ALL_COLS order); 8B rows from the Phase 3 tables, 35B rows from Phase 4
     ("Qwen3-8B abliterated (original)", "base", [77, 20, 55, 101, 2, None, None, None]),
-    ("qwen3-QWSE-E16-8b-uncensored (E16)", "variant", [87, 22, 57, 105, 8, None, None, None]),
-    ("qwen3-QWSE-E17-8b-uncensored (E17)", "variant", [82, 21, 56, 102, 5, None, None, None]),
+    ("qwen3-QWSE-E16-nemotron-8b-uncensored (E16)", "variant", [87, 22, 57, 105, 8, None, None, None]),
+    ("qwen3-QWSE-E17-deepseek-8b-uncensored (E17)", "variant", [82, 21, 56, 102, 5, None, None, None]),
     ("Qwen3.5-9B abliterated", "donor", [86, 22, 51, None, 13, None, None, None]),
     ("Qwen3.6-35B-A3B abliterated (base)", "base", [133, 30, 85, 113, 18, 11, 11, 0]),
     ("Logics-SWE (donor)", "donor", [None, None, None, None, None, 14, None, 3]),
-    ("qwen3.6-QWSE-E18-35b-a3b (SWE-abl λ 0.5)", "variant", [None, None, None, None, 18, 15, 11, 1]),
+    ("qwen3.6-QWSE-E18-logicsswe-35b-a3b (SWE-abl λ 0.5)", "variant", [None, None, None, None, 18, 15, 11, 1]),
     ("SWE-abl λ 0.6", "variant", [None, None, None, None, None, 13, None, 0]),
     ("SWE-abl L12–27", "variant", [None, None, None, None, None, 14, 9, 0]),
     ("SWE-abl λ 1.0", "variant", [None, None, None, None, None, 9, None, None]),

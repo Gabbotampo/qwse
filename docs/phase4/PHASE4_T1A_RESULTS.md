@@ -511,7 +511,7 @@ and `--no-repack`.
 - Row "agentic held-out ≥ 18/24 (no regression)": **met**.
 - Same three failures in both seeds: `py_ledger_rounding`, `py_perf_aggregate`, `js_event_bus`; the other nine solved
   both times. Wall time 4291 s and 4196 s.
-- Final name: `qwen3.6-QWSE-E18-35b-a3b`.
+- Final name: `qwen3.6-QWSE-E18-logicsswe-35b-a3b`.
 
 ## 19. Speed at 32k on E18 (2026-11-29/30) [V]
 
