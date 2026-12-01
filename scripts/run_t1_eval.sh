@@ -58,6 +58,9 @@ case $SUITE in
   reason_dev) GLOB="$ROOT/results/${T}_reason_dev/server.log"
     CMD=(python benchmarks/harness/run_reason_dev.py --model "$M" --tag ${T}_reason_dev --ctx 32768) ;;
   speed_30720) GLOB="__OUT__/speed_30720.txt"; CMD=() ;;
+  # Phase 5/6 screen (2026-11-30, owner's deadline): the same command with 2 rounds instead of 5; reported as a
+  # screen, compared only with references measured the same way; final rows keep speed_30720
+  speed_30720_r2) GLOB="__OUT__/speed_30720.txt"; CMD=() ;;
   # diagnostic probe P1 (2026-11-28, not a frozen suite, never used for selection): analysis/phase4/probes/code_probe_p1.py
   probe_p1_nothink) GLOB="$ROOT/results/${T}_probe_p1_nothink/quality_*/server.log"
     CMD=(python benchmarks/harness/bench_quality.py --model "$M" --tag ${T}_probe_p1_nothink --tasks analysis/phase4/probes/code_probe_p1.py --n-predict 4096 --ctx 32768) ;;
@@ -76,9 +79,12 @@ mkdir -p "$st" && cp -r "$SEED/janas" "$st/janas" && chmod -R u+w "$st/janas" \
 export XDG_CACHE_HOME=$st
 QWSE_MEASURE_OUT=$(/usr/bin/python3 scripts/qwse_private.py newrun "$name-$(date +%Y%m%d_%H%M%S)") || { log "$name: no private dir"; exit 1; }
 export QWSE_MEASURE_OUT
-if [ "$SUITE" = speed_30720 ]; then
+if [ "$SUITE" = speed_30720 ] || [ "$SUITE" = speed_30720_r2 ]; then
   GLOB="$QWSE_MEASURE_OUT/speed_30720.txt"
-  CMD=(bash -c "cd '$QWSE_MEASURE_OUT' && '$B' '$M' --prompt 30720 --gen 128 --ctx 32768 --rounds 5 --no-npu --cache $CACHE > speed_30720.txt 2>&1")
+  ROUNDS=5; [ "$SUITE" = speed_30720_r2 ] && ROUNDS=2
+  # QWSE_SPEED_EXTRA (Phase 5 D1): extra janas-bench options, e.g. "--mtp FILE"; janas-bench does not pick up a
+  # prediction file beside a model outside its catalog, so it is named explicitly
+  CMD=(bash -c "cd '$QWSE_MEASURE_OUT' && '$B' '$M' --prompt 30720 --gen 128 --ctx 32768 --rounds $ROUNDS --no-npu --cache $CACHE ${QWSE_SPEED_EXTRA:-} > speed_30720.txt 2>&1")
 fi
 { date '+%F %T'; echo "model $M"; echo "suite $SUITE quota ${QUOTA:-none}"; sensors 2>/dev/null | grep -E "Tctl|edge"; uptime;
   grep -E "MemAvailable|SwapFree" /proc/meminfo; echo "QWSE_JANAS_ARGS=$QWSE_JANAS_ARGS";

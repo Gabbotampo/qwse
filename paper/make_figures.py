@@ -480,6 +480,7 @@ def fig_p4_agent():
 
 # ----------------------------------------------------------------------------------------------- Phase 4, more figures
 import json as _json
+from decimal import ROUND_HALF_UP as _HALF_UP, Decimal as _Dec
 
 P4 = _json.loads((Path(__file__).resolve().parent / "data" / "phase4.json").read_text())   # collect_phase4.py
 
@@ -693,6 +694,49 @@ def fig_all_models():
     return svg(W, h, body, "all models", "every model and suite")
 
 
+_P5F = Path(__file__).resolve().parent / "data" / "phase5.json"   # collect_phase5.py
+P5 = _json.loads(_P5F.read_text()) if _P5F.is_file() else {"speed": [], "lost": {}}
+
+
+def fig_p5_speed():
+    rows = []
+    for r in P5["speed"]:
+        tag = " (2-round screen)" if r["rounds"] == 2 else ""
+        if r.get("mtp_greedy"):   # with a prediction block: the chat reply with drafts, greedy (same tokens)
+            rows.append((f"{r['label']}, drafts kept{tag}", r["kind"], r["mtp_greedy"]))
+        else:
+            rows.append((f"{r['label']}{tag}", r["kind"], r["decode"]))
+    if not rows:
+        rows = [("Base", "base", 6.1), ("E18", "variant", 5.3)]
+    return hbars_kind("Phases 5–6 — decode speed at 32k context (Janas, boost off)",
+                      "tokens/s, same engine, cache and prompt; fewer experts, a borrowed MTP block, lower expert precision",
+                      rows, 12, ref=(6.1, "base 6.1"), label_w=330,
+                      note="Screens use 2 rounds instead of 5. With an MTP block: janas-bench's chat reply with drafts (greedy), same tokens as without.")
+
+
+def fig_p5_lost():
+    cols = ["code", "tools", "it", "en", "zh"]
+    pal = S + [INK2]
+    W, top, rowh, label_w = 900, 92, 34, 120
+    body = [text(24, 30, "Phase 5 — routing mass that falls on removed experts", 16, INK, weight=600),
+            text(24, 50, "mean share per corpus, on E18's own routing (calibration corpora, not DEV or held-out)", 12, INK2)]
+    sel = P5["lost"] or {}
+    body += legend(24, 74, [(c, pal[i]) for i, c in enumerate(cols)])
+    vmax = max([max(v.values()) for v in sel.values()] + [0.01]) * 1.15
+    span = W - label_w - 140
+    for i, (name, v) in enumerate(sorted(sel.items())):
+        y = top + i * (rowh * len(cols) / 2 + 18)
+        body.append(text(24 + label_w - 8, y + 30, name, 12, INK, "end", 600))
+        for j, c in enumerate(cols):
+            yy = y + j * rowh / 2
+            bw = span * v[c] / vmax
+            body.append(hbar(24 + label_w, yy, bw, rowh / 2 - 3, pal[j]))
+            pct = _Dec(str(v[c])) * 100   # round half up, as in the paper's table
+            body.append(text(30 + label_w + bw, yy + 12, f"{pct.quantize(_Dec('0.1'), rounding=_HALF_UP)} %", 11, INK2))
+    h = top + max(1, len(sel)) * (rowh * len(cols) / 2 + 18) + 20
+    return svg(W, h, body, "phase 5 lost share", "routing mass lost per corpus")
+
+
 def main() -> None:
     figs = (("fig1_phase2_quality", fig_quality), ("fig2_pruning_tradeoff", fig_pruning),
                      ("fig3_batch_cost", fig_batch), ("fig4_fa_patch", fig_fa), ("fig5_speculative", fig_spec),
@@ -702,7 +746,7 @@ def main() -> None:
                      ("fig13_p4_code_hard", fig_p4_code_hard), ("fig14_p4_agent_dev", fig_p4_agent),
                      ("fig15_composite", fig_composite), ("fig16_p4_items", fig_p4_items), ("fig17_p4_episodes", fig_p4_episodes),
                      ("fig18_p4_lambda", fig_lambda), ("fig19_xarch", fig_xarch), ("fig20_p4_speed", fig_speed32k),
-                     ("fig21_all_models", fig_all_models))
+                     ("fig21_all_models", fig_all_models), ("fig22_p5_speed", fig_p5_speed), ("fig23_p5_lost", fig_p5_lost))
     for theme, out in (("gh-light", OUT / "gh-light"), ("gh-dark", OUT / "gh-dark"), ("paper", OUT)):
         set_theme(theme)
         out.mkdir(parents=True, exist_ok=True)

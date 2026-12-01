@@ -58,8 +58,8 @@ def capture(gguf: Path, out: Path) -> None:
                 txt = out / f"_{name}_{f}_{n}.txt"
                 txt.write_text(ch)
                 moe = out / f"_{name}_{f}_{n}.moe"
-                cmd = [str(moe_capture.TOOL), "-m", str(gguf), "-ngl", "0", "-dev", "none", "-c", "32768",
-                       "-b", "512", "-ub", "512", "-t", "8", "-f", str(txt), "-o", str(moe)]
+                cmd = [str(moe_capture.TOOL), "-m", str(gguf), "-ngl", "0", "-dev", "none", "--no-repack", "-c", "32768",
+                       "-b", "2048", "-ub", "2048", "-t", "8", "-f", str(txt), "-o", str(moe)]
                 r = subprocess.run(cmd, env=env, capture_output=True, text=True)
                 if r.returncode != 0:
                     raise SystemExit(f"capture failed on {txt.name}: {r.stderr[-800:]}")

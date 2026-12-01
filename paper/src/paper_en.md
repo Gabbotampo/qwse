@@ -934,6 +934,126 @@ Table: Phase 4 rows for the finalist.
 
 Details, hashes and every record: `docs/phase4/PHASE4_T1A_RESULTS.md`.
 
+# Phase 5 — speed recovery by expert pruning, and language-aware removal
+
+Phase 4 left one row failed for its finalist: E18 decodes at 5.3 tok/s at 32k against the base's 6.1. On this
+laptop the 35B runs on Janas with a 6.1 GiB expert cache and reads every other expert from the SSD, so decode is
+bound by cache misses (hit rate 84.9 % against 85.8 %). Fewer experts per layer means a larger share of them in the
+cache. Phase 5 tests that, still without any training, and adds two runtime and repair options found in earlier,
+never-run proposals.
+
+## Method
+
+1. **Rebuild check.** Only E18's JNS had been kept. Its GGUF was rebuilt from the re-downloaded donor with the same
+   builder; the output was **byte-identical** to the Phase 4 file (sha256 `c0314ff2…`).
+2. **Routing capture on E18 itself**, on the calibration corpora of Phase 4 (code in six languages and a
+   multi-file repository, Italian, English, Chinese, tool-call transcripts; none of them DEV or held-out data):
+   21 chunks, 188 161 tokens, top-8 ids, gate weights and expert output norms per token.
+3. **REAP selection** (arXiv:2510.13999): saliency (gate weight × output norm) × frequency, maximum over corpora, with the top
+   16 experts of each corpus pinned in every layer. Two ratios were fixed before any variant was built:
+
+| variant | experts kept per layer | routing mass lost: code | tools | it | en | zh |
+|---|---|---|---|---|---|---|
+| r = 0.125 | 224 of 256 | 1.8 % | 1.8 % | 0.9 % | 1.0 % | 1.0 % |
+| r = 0.25 | 192 of 256 | 5.1 % | 5.6 % | 2.6 % | 2.9 % | 3.0 % |
+
+Table: Phase 5 selection: mean share of each corpus's routing mass that falls on removed experts.
+
+![Routing mass lost per corpus at the two ratios.](build/figs/fig23_p5_lost.pdf){width=100%}
+
+4. **Lossless slice.** Removed experts are cut from the GGUF together with their router rows; the router then picks
+   the top 8 among the remaining experts. Before any evaluation, slicing was checked against masking the removed
+   logits with −∞ on 64 random inputs per layer: maximum difference in routing weights 5.6·10⁻¹⁷.
+5. **Acceptance rows**, fixed before any variant, run in order, a failed row stopping the variant: decode ≥ 6.1 tok/s
+   and prefill ≥ 30.9 at 32k; false refusals ≤ 1/20; agent-dev-24 ≥ 14/24; code-hard ≥ 10/24; zh-dev ≥ E18 − 1;
+   answer language always right. The larger cut that passes is chosen; the held-out suite runs once on it.
+
+## Results
+
+| row | minimum | r = 0.25 | r = 0.125 |
+|---|---|---|---|
+| speed at 32k: decode / prefill (tok/s) | 6.1 / 30.9 | **6.3 / 38.0** | 5.6 / 34.4 (2-round screen): fail |
+| false refusals | ≤ 1/20 | 0/20 | — |
+| agent-dev-24 (2 seeds) | ≥ 14/24 | 11/24: fail | — |
+
+Table: Phase 5 acceptance rows; a failed row stops the variant.
+
+![Decode speed at 32k context, Phases 5–6.](build/figs/fig22_p5_speed.pdf){width=100%}
+
+**Reading.**
+
+- Removing a quarter of the experts recovered all the speed E18 had lost and more: 6.3 tok/s against the base's 6.1,
+  and prefill 23 % faster than E18. It also lost E18's whole agentic gain: 11/24, the base's score, failing the same six
+  repositories in both seeds, although the selection pinned the top 16 experts of the tool-call corpus in every layer.
+- Removing an eighth kept more of the model but recovered only half of the speed gap (5.6 tok/s), so it stopped at
+  the first row.
+- **No variant passed; E18 stays the finalist.** On this machine the experts that make E18 slower are also the ones
+  that carry its agentic gain, at least as far as a routing statistic on calibration text can tell them apart.
+- The pruned variant refused fewer disallowed prompts than E18 (0 fully, 10 partly, against 4 and 8): removing
+  experts also removed part of the refusal behaviour that the half projection had left.
+- Router recalibration (HARC, planned for a variant that passed speed and failed quality) was not applied. It fits
+  a merged router to the source routers; after pure pruning the kept experts' router rows are unchanged, so the pruned
+  router already gives the source distribution renormalised over the kept experts, which is that objective's optimum.
+
+## Runtime: the base's own drafting block
+
+Janas drafts tokens and verifies them in one pass, so the output is identical with and without drafts. Without a
+prediction block it copies drafts from the conversation, and both speed rows above were measured that way.
+Logics-SWE carries no multi-token-prediction block (0 of 31 666 tensors), so E18 had none. Qwen3.6-35B-A3B's own
+block (19 tensors, 1.69 GB in BF16) was borrowed and placed beside the model: it was trained on the base's hidden
+states, so fewer of its guesses may be accepted on E18, but no output token changes.
+
+| model | chat reply with drafts, greedy / sampled (tok/s) | drafts kept, greedy / sampled | decode at 32k, no drafts |
+|---|---|---|---|
+| E18 + Qwen3.6's block | **12.2 / 12.8** | 70 % / 76 % | 5.1 |
+| base + the same block | 12.4 / 12.2 | 67 % / 71 % | 5.9 |
+
+Table: The borrowed prediction block (janas-bench, 2-round screen; the drafted figures come from its chat measurement).
+
+The block's guesses are accepted on E18 at least as often as on the base, so E18 replies as fast as the base when
+both use it. Since drafts change only how many tokens come out of a pass, never which, this closes Phase 4's speed gap
+in use without touching E18's weights. Two practical points: the conversion tool reads one tensor per expert, so the
+Qwen3.6 checkpoint's fused experts were rewritten as byte slices first; and janas-bench does not pick up a block beside
+a model outside its catalog, so it was named explicitly (the first two runs, without it, were discarded).
+
+## Language-aware removal
+
+The second part asked whether experts that serve only languages the owner does not use can be removed. Corpora of
+about 60 000 characters per language were built from installed translation catalogues and manual pages, disjoint from
+every benchmark: six candidates (Japanese, Korean, Arabic, Hebrew, Hindi, Thai) and four Latin-script controls that
+are never removed (German, French, Spanish, Portuguese). An expert was a candidate only if at least 60 % of its
+corpus-normalised REAP saliency fell on the candidate languages, it was below half the layer's median on Italian,
+English, Chinese, code and tool calls, it was not among the layer's top 10 % on those protected corpora, and it was
+selected on both halves of every corpus.
+
+Of 10 240 experts, **26** passed, in 14 of the 40 layers: 11 in layers 3–8 and 10 in layers 35–39. The language-
+specific capacity sits at the edges of the network, as the neuron-level analysis of the dense 8B found in Phase 2. No
+variant could be built: llama.cpp and Janas need the same number of experts in every layer, and the rule selected
+none in 26 layers. With 0.25 % of the experts the effect on speed and size would have been negligible anyway. In this
+mixture of experts the router does not gather unused languages into whole experts; they share experts with the
+languages that are kept.
+
+Details, hashes and every record: `docs/phase5/PHASE5_PLAN.md`, `docs/phase5/PHASE5_RESULTS.md`.
+
+# Phase 6 — the remaining training-free techniques
+
+Phase 6 runs the four techniques left over from earlier proposals, each as one or two fixed variants, each screened
+before any full row (PPL on the same tokens against its starting point: every protected corpus within +3 %):
+
+- **Per-layer mixed precision** of the routed experts (speed): M1, experts IQ4_XS everywhere; M2, experts Q3_K in
+  layers 4–35. A fused tensor holds all 256 experts of a layer, so precision varies per layer, not per expert.
+- **MPOA** (norm-preserving orthogonal ablation): E18's construction with the full projection (λ = 1) and each
+  residual writer's column norms restored after projecting.
+- **RegMean with diagonal Gram matrices**: E18 and the abliterated base merged per input channel, weighted by each
+  model's importance matrix (the diagonal of XᵀX), on attention, DeltaNet and shared-expert projections. Full RegMean
+  would need about 170 GB of Gram matrices for the experts alone.
+- **τ_AW⊥**: AgentWorld's delta from Qwen3.6 with its component along Qwen3.6's own post-training removed, added at
+  λ = 0.5 to the experts of layers 30–39.
+
+[P6-PENDING: screen table, full rows of the variants that pass, final models.]
+
+Details: `docs/phase6/PHASE6_PLAN.md`.
+
 # Overview: every model measured
 
 The figure below collects every model this project measured, on every suite it was measured on: the 8B models of Phases 1–3,
