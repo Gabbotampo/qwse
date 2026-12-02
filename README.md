@@ -20,7 +20,7 @@ are on Hugging Face: **[huggingface.co/Gabbotampo/qwse-variants](https://hugging
 |---|---|---|
 | `qwen3-QWSE-E16-nemotron-8b-uncensored` | Qwen3-8B abliterated + 0.15 × (Nemotron-Cascade-8B − Qwen3-8B), abliteration re-applied | not distributed (NVIDIA licence) |
 | `qwen3-QWSE-E17-deepseek-8b-uncensored` | the same with DeepSeek-R1-0528-Qwen3-8B (MIT) as donor, λ 0.15 | on Hugging Face |
-| `qwen3.6-QWSE-E18-logicsswe-35b-a3b` | Logics-SWE-Qwen3.6-35B-A3B with half of huihui's abliteration projection | Phase 4 finalist: agentic DEV +36 %, held-out 18/24 = base |
+| `qwen3.6-QWSE-E18-logicsswe-35b-a3b` | Logics-SWE-Qwen3.6-35B-A3B with half of huihui's abliteration projection, shipped with Qwen3.6's MTP block for Janas | final model: agentic DEV +36 %, held-out 18/24 = base; with the MTP block it replies as fast as the base |
 
 ## Every model, every suite
 
@@ -53,6 +53,13 @@ are on Hugging Face: **[huggingface.co/Gabbotampo/qwse-variants](https://hugging
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="paper/figures/gh-dark/fig16_p4_items.svg">
   <img alt="code-hard item by item" src="paper/figures/gh-light/fig16_p4_items.svg">
+</picture>
+
+## Phases 5–6 at a glance (speed and the remaining training-free techniques)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="paper/figures/gh-dark/fig22_p5_speed.svg">
+  <img alt="decode speed at 32k: base, E18, pruned and re-quantised variants, MTP drafts" src="paper/figures/gh-light/fig22_p5_speed.svg">
 </picture>
 
 ## Phases 1–3 at a glance (8B base)
@@ -94,6 +101,12 @@ are on Hugging Face: **[huggingface.co/Gabbotampo/qwse-variants](https://hugging
   Qwen3.6-35B-A3B (133/152 on the held-out composite, +73 % on the original 8B).
 - **Phase 4:** complete. E18 reaches the agentic target on DEV (+36 %) with no regression on the held-out suite; coding
   is unchanged and it is 13 % slower in decode at 32k.
+- **Phase 5:** complete. Expert pruning (REAP, 12.5 % and 25 %) recovers the speed only by losing the agentic gain;
+  only 26 of 10 240 experts are language-specific, too few and too scattered to remove; the base's own MTP block,
+  borrowed, makes E18 reply as fast as the base (12.2 vs 12.4 tok/s with drafts, identical output).
+- **Phase 6:** complete, negative. Per-layer mixed precision (6.5 tok/s but 12/24 agentic), MPOA, RegMean with
+  diagonal Gram matrices and an orthogonalised AgentWorld delta all fail the agentic row, although most keep
+  perplexity within 2 % of E18.
 
 ## Licences of the models
 
