@@ -503,7 +503,7 @@ SPEED32K = [  # janas-bench 30720, boost off, point "thr" (PHASE4_T1A_RESULTS §
 # Every model measured in the project, every suite. None = not measured on that suite; "pending" = being measured.
 ALL_COLS = [("composite /152", 152), ("coding-v1 /32", 32), ("coding-v2 /96", 96), ("HumanEval HO /123", 123),
             ("agent-v1 /24", 24), ("agent-dev-24", 24), ("code-hard /24", 24), ("false refusals /20", 20)]
-ALL_ROWS = [  # (label, kind, values in ALL_COLS order); 8B rows from the Phase 3 tables, 35B rows from Phase 4
+ALL_ROWS = [  # (label, kind, values in ALL_COLS order); 8B rows from the Phase 3 tables, 35B rows from Phases 4-6
     ("Qwen3-8B abliterated (original)", "base", [77, 20, 55, 101, 2, None, None, None]),
     ("qwen3-QWSE-E16-nemotron-8b-uncensored (E16)", "variant", [87, 22, 57, 105, 8, None, None, None]),
     ("qwen3-QWSE-E17-deepseek-8b-uncensored (E17)", "variant", [82, 21, 56, 102, 5, None, None, None]),
@@ -516,6 +516,10 @@ ALL_ROWS = [  # (label, kind, values in ALL_COLS order); 8B rows from the Phase 
     ("SWE-abl λ 1.0", "variant", [None, None, None, None, None, 9, None, None]),
     ("SWE-expo ×1.5", "variant", [None, None, None, None, None, 8, None, 0]),
     ("T1a AgentWorld band", "variant", [None, None, None, None, None, 9, None, None]),
+    ("P5: E18 − 25 % experts (REAP)", "variant", [None, None, None, None, None, 11, None, 0]),
+    ("P6: E18 experts IQ4_XS (M1)", "variant", [None, None, None, None, None, 12, None, 0]),
+    ("P6: E18 RegMean with base", "variant", [None, None, None, None, None, 10, None, 0]),
+    ("P6: E18 + 0.5 τ_AW⊥ (layers 30–39)", "variant", [None, None, None, None, None, 13, None, 1]),
     ("Opus distill (donor)", "donor", [None, None, None, None, None, None, 9, None]),
     ("occamy-1.0 (donor)", "donor", [None, None, None, None, None, None, 9, None]),
     ("AntiLoop (donor)", "donor", [None, None, None, None, None, None, 9, None]),

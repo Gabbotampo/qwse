@@ -1,9 +1,9 @@
 ---
 title: "QWSE: Improving Local Coding Models on a Laptop Through Weight-Space Engineering and Runtime Optimisation, Without Training"
-subtitle: "A step-by-step account of four phases of experiments"
+subtitle: "A step-by-step account of six phases of experiments"
 author: "Gabbotampo and Claude (Claude Opus 5.5, Anthropic)"
 lang: en-GB
-date: "Working paper — version of 29 November 2026 (Phases 1–3 complete, Phase 4 being finalised)"
+date: "Working paper — version of 2 December 2026 (Phases 1–6 complete)"
 abstract: |
   We study how far a quantised 8-billion-parameter coding model can be improved on a consumer laptop with no
   discrete GPU — an AMD Ryzen 7 4800H with an integrated Radeon Vega (7 compute units) and 16 GB of shared
@@ -35,6 +35,15 @@ abstract: |
   8. Negative results with the same care: none of the 8 public coding fine-tunes of the lineage beats the base on
      code-hard, a soup of them cannot select the items they gain, and a linear map between independently trained
      models reaches R² ≤ 0.27 on 45k tokens, so experts cannot be transplanted across architectures without training.
+
+  Phases 5 and 6 tried to recover the finalist's speed and to add the remaining training-free techniques:
+
+  9. Borrowing the base model's own multi-token-prediction block makes the finalist reply as fast as the base
+     (12.2 vs 12.4 tok/s with drafts, identical output); expert pruning (REAP, 12.5–25 %), per-layer re-quantisation
+     of the experts, RegMean, MPOA and an orthogonalised AgentWorld delta all failed the agentic row although most
+     kept perplexity within 2 %.
+  10. Only 26 of 10 240 experts are specific to languages the owner does not use; language capacity is shared, not
+      isolated in whole experts.
 
   Sample sizes are small, and we state where differences are not statistically significant.
 
@@ -1050,7 +1059,39 @@ before any full row (PPL on the same tokens against its starting point: every pr
 - **τ_AW⊥**: AgentWorld's delta from Qwen3.6 with its component along Qwen3.6's own post-training removed, added at
   λ = 0.5 to the experts of layers 30–39.
 
-[P6-PENDING: screen table, full rows of the variants that pass, final models.]
+| variant | PPL vs E18: it / en / zh / code | other screen | screen |
+|---|---|---|---|
+| M1, experts IQ4_XS (18.8 GB) | +0.8 / +0.3 / +0.3 / +1.7 % | decode **6.5** tok/s, prefill 34.9, cache 87 % | pass |
+| M2, experts Q3_K in layers 4–35 (16.9 GB) | +2.2 / +1.4 / +0.4 / **+5.5 %** | — | fail |
+| MPOA, λ = 1, norms restored | +3.4 / +3.3 / **+5.9** / +3.1 % | — | fail |
+| RegMean-diag with the abliterated base | **−1.4 / −0.1 / −0.6** / +1.1 % | — | pass |
+| τ_AW⊥, λ = 0.5, layers 30–39 | 0.0 / −0.5 / −0.6 / −0.4 % | — | pass |
+
+Table: Phase 6 screens (PPL on the same 3 × 1024 tokens per corpus; pass: every corpus within +3 %).
+
+M1 recovered the speed without removing any expert (6.5 tok/s against E18's 5.3: smaller experts, more of them in
+the cache) and kept the refusal behaviour (0/20 false refusals), but scored **12/24** on agent-dev-24: re-quantising
+the experts cost part of the agentic gain although PPL moved by less than 2 %. As with pruning in Phase 5, the
+agentic suite is far more sensitive than perplexity.
+
+| row | minimum | M1 | RegMean | τ_AW⊥ |
+|---|---|---|---|---|
+| false refusals | ≤ 1/20 | 0/20 | 0/20 | 1/20 |
+| agent-dev-24 (2 seeds) | ≥ 14/24 | 12/24: fail | 10/24: fail | 13/24: fail |
+
+Table: Phase 6 full rows; a failed row stops the variant.
+
+**Reading.**
+
+- No Phase 6 variant passed, so there was no held-out run and no combination; E18 with the borrowed prediction block
+  stays the final model.
+- RegMean scored below the base (10/24) although its perplexity improved on three corpora of four: merging the
+  attention, DeltaNet and shared-expert projections with the abliterated base undoes Logics-SWE's gain, so part of
+  that gain lives outside the routed experts.
+- τ_AW⊥ missed by one item (13/24) with perplexity unchanged.
+- Across Phases 5 and 6, every edit that kept perplexity within 2 % of E18 still lost 2–5 items of the agentic suite.
+  Perplexity on text does not predict multi-step agentic work, which here is spread over experts and shared
+  projections and is fragile to small changes.
 
 Details: `docs/phase6/PHASE6_PLAN.md`.
 
@@ -1182,13 +1223,19 @@ The broader lesson is about where the limits are. Weight-space engineering witho
 towards what its siblings already know, and can undo or keep a known edit precisely. It cannot create a skill no
 relative has, and it cannot move knowledge between models that do not share a pre-training.
 
-**Next steps:**
+Phases 5 and 6 then tried every remaining training-free route to make that finalist faster or better: expert
+pruning, language-aware removal, per-layer re-quantisation, RegMean, MPOA and an orthogonalised AgentWorld delta.
+Each edit that changed the weights lost part of the agentic gain, even when perplexity moved by less than 2 %; the
+agentic skill is spread over experts and shared projections and is fragile to small changes. The one change that
+helped left the weights alone: the base's own prediction block, borrowed, makes the finalist reply as fast as the
+base, with identical output.
 
-1. publication of the Phase 4 finalist with its build manifest, if the held-out row holds;
-2. language-aware expert pruning on the finalist, to recover speed;
-3. a fresh coding donor of the lineage, if one appears, screened with the same code-hard protocol.
+**Final model:** `qwen3.6-QWSE-E18-logicsswe-35b-a3b` (GGUF and JNS) with Qwen3.6's MTP block for Janas: +36 % on
+agentic DEV, held-out equal to the base, coding equal to the base, one benign refusal in 20, and the base's speed in use
+with drafts.
 
-This paper is updated as those results arrive.
+**Next steps:** a fresh coding donor of the lineage, if one appears, screened with the same code-hard protocol; and a
+small-GPU split_k change for llama.cpp's Vulkan flash attention, offered upstream as a separate pull request.
 
 # Appendix: reproduction
 
