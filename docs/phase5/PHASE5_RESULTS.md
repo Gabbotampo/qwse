@@ -109,7 +109,7 @@ trade-off on this machine: a quarter of the experts out recovers the speed (6.3 
 
 ## 4. Part C — local package [V]
 
-`$QWSE_DATA/release/qwen3.6-QWSE-E18-logicsswe-35b-a3b/` (2026-12-01 19:46): GGUF
+built 2026-12-01 19:46; since 2026-12-02 on the main SSD with one copy per file: JNS and MTP block in Janas's model folder (E18 runs best in Janas, so the PC keeps only those), GGUF only on the T7 archive, documents and `FILES.md` in `release/qwen3.6-QWSE-E18-logicsswe-35b-a3b/`: GGUF
 `c0314ff2…` (= Phase 4), JNS `1d9626ca…` (= Phase 4), MTP block `6b162e72…`, README (card), MANIFEST.json (build record,
 builder sha256, repository revision), SHA256SUMS. Not uploaded: the release is after Phase 6 (owner).
 

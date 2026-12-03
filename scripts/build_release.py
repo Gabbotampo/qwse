@@ -3,7 +3,7 @@
   python scripts/build_release.py --name qwen3.6-QWSE-E18-logicsswe-35b-a3b \
       --gguf $QWSE_DATA/phase5/e18/model.gguf --jns ~/.local/share/janas/models/qwen3.6-QWSE-E18-35b-a3b.jns \
       --card docs/phase5/E18_MODEL_CARD.md --build-json $QWSE_DATA/phase5/e18/model.gguf.build.json \
-      --out $QWSE_DATA/release
+      --out release
 
 Writes <out>/<name>/: README.md (the card), MANIFEST.json (files with size and sha256, build record, builder sha256,
 git revision of this repository), SHA256SUMS, and the model files as hard links when on the same file system, else

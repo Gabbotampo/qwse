@@ -1123,6 +1123,13 @@ Read row by row, the table tells the project's story:
 - the change of base moved it by 56 points (77 → 133), more than everything else combined;
 - in the 35B era the donors either matched the base on one suite and lost elsewhere, or lost everywhere; the one
   closed-form combination that kept the base's behaviour and added a donor's skill is SWE-abl λ 0.5.
+- the last row is an external model, not a QWSE edit: Inkling-2-Mini (a looped 128-expert MoE, UD-IQ3_XXS with its
+  uncensoring LoRA), run on the frozen code-hard and agent-dev-24 suites through a chat-template adapter
+  (`analysis/inkling/`) that converts the harnesses' ChatML prompts and tool protocol to Inkling's own template, with
+  reasoning off as for the Qwen models. It scored 22/24 on agent-dev-24 (11 + 11), the best agentic result measured
+  here (E18: 15/24), and 10/24 on code-hard (base and E18: 11). It runs on the CPU only on this laptop and took about
+  14 minutes per agentic task, about twice E18 under Janas (7.4); its architecture and tokenizer are too far
+  from Qwen3.6 for any weight-space transfer (see the cross-architecture section).
 
 # Comparison with published results
 

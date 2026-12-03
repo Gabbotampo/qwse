@@ -527,7 +527,7 @@ ALL_ROWS = [  # (label, kind, values in ALL_COLS order); 8B rows from the Phase 
     ("Ornith-1.5 (donor)", "donor", [None, None, None, None, None, None, 6, None]),
     ("BigBang-v1 (donor)", "donor", [None, None, None, None, None, None, 6, None]),
     ("Apex-35B (donor)", "donor", [None, None, None, None, None, None, 3, None]),
-    ("Inkling-2-Mini uncensored (external)", "external", [None, None, None, None, None, "pending", "pending", None]),
+    ("Inkling-2-Mini uncensored (external)", "external", [None, None, None, None, None, 22, 10, None]),
 ]
 
 

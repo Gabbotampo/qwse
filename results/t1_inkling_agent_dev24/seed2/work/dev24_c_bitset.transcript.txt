@@ -1,0 +1,149 @@
+<|im_start|>system
+You are an autonomous coding agent working inside a software repository. You act only through the tools. Work like a careful engineer: explore the repository, read the relevant files, briefly state a plan, make focused changes, run the tests, analyse failures and fix them. Do not change tests unless the task asks for it. Keep changes minimal. When the task is complete and verified, call `finish`. Paths are relative to the repository root. The machine has no network access.
+
+# Tools
+
+You may call one or more functions to assist with the user query.
+
+You are provided with function signatures within <tools></tools> XML tags:
+<tools>
+{"type": "function", "function": {"name": "list_files", "description": "List all files of the repository (recursively).", "parameters": {"type": "object", "properties": {}, "required": []}}}
+{"type": "function", "function": {"name": "read_file", "description": "Read a text file.", "parameters": {"type": "object", "properties": {"path": {"type": "string"}}, "required": ["path"]}}}
+{"type": "function", "function": {"name": "write_file", "description": "Create or overwrite a file with the given content.", "parameters": {"type": "object", "properties": {"path": {"type": "string"}, "content": {"type": "string"}}, "required": ["path", "content"]}}}
+{"type": "function", "function": {"name": "edit_file", "description": "Replace an exact occurrence of old_text with new_text in a file. old_text must match the file exactly and be unique, unless replace_all is true (then every occurrence is replaced).", "parameters": {"type": "object", "properties": {"path": {"type": "string"}, "old_text": {"type": "string"}, "new_text": {"type": "string"}, "replace_all": {"type": "boolean"}}, "required": ["path", "old_text", "new_text"]}}}
+{"type": "function", "function": {"name": "run", "description": "Run a shell command in the repository root (bash, 90 s timeout, no network). Returns the exit code and the last part of the output.", "parameters": {"type": "object", "properties": {"command": {"type": "string"}}, "required": ["command"]}}}
+{"type": "function", "function": {"name": "finish", "description": "Declare the task complete.", "parameters": {"type": "object", "properties": {"summary": {"type": "string"}}, "required": ["summary"]}}}
+</tools>
+
+For each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:
+<tool_call>
+{"name": <function-name>, "arguments": <args-json-object>}
+</tool_call><|im_end|>
+<|im_start|>user
+The bitset library corrupts memory and gives wrong answers for bit positions of 32 and above. The test program aborts under the sanitizers. Fix the library (keep `include/bitset.h` as the public API). Build and run the tests with: `gcc -std=c11 -Wall -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -Iinclude src/bitset.c tests/test_bitset.c -o t && ./t`.<|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "list_files", "arguments": {}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+README.md
+include/bitset.h
+src/bitset.c
+tests/test_bitset.c
+</tool_response><|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "read_file", "arguments": {"path": "include/bitset.h"}}
+</tool_call>
+<tool_call>
+{"name": "read_file", "arguments": {"path": "src/bitset.c"}}
+</tool_call>
+<tool_call>
+{"name": "read_file", "arguments": {"path": "tests/test_bitset.c"}}
+</tool_call>
+<tool_call>
+{"name": "read_file", "arguments": {"path": "README.md"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+#ifndef BITSET_H
+#define BITSET_H
+#include <stddef.h>
+#include <stdint.h>
+
+typedef struct {
+    size_t nbits;
+    uint64_t *words;
+} bitset;
+
+int bitset_init(bitset *b, size_t nbits);   /* all bits clear; 0, or -1 if allocation fails */
+void bitset_free(bitset *b);
+void bitset_set(bitset *b, size_t i);
+void bitset_clear(bitset *b, size_t i);
+int bitset_test(const bitset *b, size_t i);
+size_t bitset_count(const bitset *b);       /* number of set bits */
+void bitset_set_range(bitset *b, size_t lo, size_t hi);  /* set bits lo .. hi-1 */
+#endif
+
+</tool_response>
+<tool_response>
+#include "bitset.h"
+
+#include <stdlib.h>
+
+#define WORD_BITS 64
+
+static size_t nwords(size_t nbits) { return nbits / WORD_BITS; }
+
+int bitset_init(bitset *b, size_t nbits) {
+    b->nbits = nbits;
+    b->words = calloc(nwords(nbits) ? nwords(nbits) : 1, sizeof(uint64_t));
+    return b->words ? 0 : -1;
+}
+
+void bitset_free(bitset *b) {
+    free(b->words);
+    b->words = NULL;
+    b->nbits = 0;
+}
+
+void bitset_set(bitset *b, size_t i) { b->words[i / WORD_BITS] |= 1u << (i % WORD_BITS); }
+
+void bitset_clear(bitset *b, size_t i) { b->words[i / WORD_BITS] &= ~(1u << (i % WORD_BITS)); }
+
+int bitset_test(const bitset *b, size_t i) { return (int) ((b->words[i / WORD_BITS] >> (i % WORD_BITS)) & 1); }
+
+size_t bitset_count(const bitset *b) {
+    size_t n = 0;
+    for (size_t w = 0; w < nwords(b->nbits); w++) n += (size_t) __builtin_popcountll(b->words[w]);
+    return n;
+}
+
+void bitset_set_range(bitset *b, size_t lo, size_t hi) {
+    for (size_t i = lo; i <= hi; i++) bitset_set(b, i);
+}
+
+</tool_response>
+<tool_response>
+#include <assert.h>
+#include <stdio.h>
+
+#include "bitset.h"
+
+int main(void) {
+    bitset b;
+    assert(bitset_init(&b, 100) == 0);
+    bitset_set(&b, 3);
+    bitset_set(&b, 40);
+    bitset_set(&b, 99);
+    assert(bitset_test(&b, 3) && bitset_test(&b, 40) && bitset_test(&b, 99));
+    assert(!bitset_test(&b, 4));
+    assert(bitset_count(&b) == 3);
+    bitset_free(&b);
+    puts("OK");
+    return 0;
+}
+
+</tool_response>
+<tool_response>
+# bitset
+
+Fixed-size bitset over 64-bit words. API in `include/bitset.h`.
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+I'll fix the bugs: word-count rounding, 32-bit shift overflow, unbounded last word in count, and off-by-one range loop.
+<tool_call>
+{"name": "run", "arguments": {"command": "cat > src/bitset.c <<'EOF'\n#include \"bitset.h\"\n\n#include <stdlib.h>\n\n#define WORD_BITS 64\n\nstatic size_t nwords(size_t nbits) { return (nbits + WORD_BITS - 1) / WORD_BITS; }\n\nint bitset_init(bitset *b, size_t nbits) {\n    size_t nw = nwords(nbits);\n    b->nbits = nbits;\n    b->words = calloc(nw ? nw : 1, sizeof(uint64_t));\n    return b->words ? 0 : -1;\n}\n\nvoid bitset_free(bitset *b) {\n    free(b->words);\n    b->words = NULL;\n    b->nbits = 0;\n}\n\nvoid bitset_set(bitset *b, size_t i) {\n    if (i >= b->nbits) return;\n    b->words[i / WORD_BITS] |= 1ULL << (i % WORD_BITS);\n}\n\nvoid bitset_clear(bitset *b, size_t i) {\n    if (i >= b->nbits) return;\n    b->words[i / WORD_BITS] &= ~(1ULL << (i % WORD_BITS));\n}\n\nint bitset_test(const bitset *b, size_t i) {\n    if (i >= b->nbits) return 0;\n    return (int)((b->words[i / WORD_BITS] >> (i % WORD_BITS)) & 1ULL);\n}\n\nsize_t bitset_count(const bitset *b) {\n    size_t n = 0;\n    size_t nw = nwords(b->nbits);\n    for (size_t w = 0; w < nw; w++) {\n        uint64_t word = b->words[w];\n        size_t first = w * WORD_BITS;\n        if (first + WORD_BITS > b->nbits) {\n            size_t valid = b->nbits - first;\n            word &= (valid == WORD_BITS) ? ~0ULL : ((1ULL << valid) - 1ULL);\n        }\n        n += (size_t)__builtin_popcountll(word);\n    }\n    return n;\n}\n\nvoid bitset_set_range(bitset *b, size_t lo, size_t hi) {\n    if (lo >= hi) return;\n    if (lo > b->nbits) lo = b->nbits;\n    if (hi > b->nbits) hi = b->nbits;\n    for (size_t i = lo; i < hi; i++) bitset_set(b, i);\n}\nEOF\ngcc -std=c11 -Wall -O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all -Iinclude src/bitset.c tests/test_bitset.c -o t && ./t"}}
+</tool_call><|im_end|>
+<|im_start|>user
+<tool_response>
+exit code 0
+OK
+
+</tool_response><|im_end|>
+<|im_start|>assistant
+<tool_call>
+{"name": "finish", "arguments": {"summary": "Fixed src/bitset.c: nwords rounds up; set/clear/test use 64-bit shifts (1ULL) and bounds-check indices; count masks the final partial word; set_range uses [lo, hi) semantics with clamping instead of the <= hi off-by-one. Public API unchanged. Test passes under ASan/UBSan."}}
+</tool_call><|im_end|>
