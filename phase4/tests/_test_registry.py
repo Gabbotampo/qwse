@@ -5,7 +5,7 @@ touches, whether it carries the in-module gate (exactly the modules with a restr
 category list for every test. A module whose sha256 changes is refused until it is reviewed again; the
 registry, the policy and every gated module must also match FROZEN_test-safety-v3.sha256.
 Parsed with ast.literal_eval by _qwse_test_policy.py; never imported. Edit only after a static review."""
-REGISTRY = {'meta': {'manifest': '../../FROZEN_test-safety-v3.sha256', 'protocol': 2, 'registry_version': 3},
+REGISTRY = {'meta': {'manifest': '../../FROZEN_test-safety-v4.sha256', 'protocol': 2, 'registry_version': 3},
  'modules': {'test.py': {'gate': False,
                          'import': 'safe',
                          'notes': 'policy guard: installs the fail-closed guard, checks it is active, that the tree '
@@ -18,8 +18,8 @@ REGISTRY = {'meta': {'manifest': '../../FROZEN_test-safety-v3.sha256', 'protocol
                                            'import': 'safe',
                                            'notes': 'public summary sanitiser on synthetic raw summaries; runs '
                                                     'project scripts (python3) on temp files and an artificial HOME; '
-                                                    'reads FROZEN_phase4-plan; socket.gethostname only (no network)',
-                                           'sha256': 'ddf8ab96f593b5a66efcae9e244b4a855eb1de4ba980bd548306d77dced69dbe',
+                                                    'reads FROZEN_export-v2 (else FROZEN_phase4-plan); socket.gethostname only (no network)',
+                                           'sha256': '1828e43b005ef7eb1beed15e0863b86b61053e324b2a66af56b18784973b038c',
                                            'tests': {'Cli.test_interrupted_no_space_and_denied_writes': ['safe_synthetic'],
                                                      'Cli.test_out_must_be_under_results_sanitized': ['safe_synthetic'],
                                                      'Cli.test_private_report_goes_through_private_records': ['safe_synthetic'],
@@ -172,7 +172,7 @@ REGISTRY = {'meta': {'manifest': '../../FROZEN_test-safety-v3.sha256', 'protocol
                                                   'test_real_inventory_is_authorised hashes the real harness '
                                                   'inventory, which includes the agent-v1 held-out task files '
                                                   '(benchmarks/agent/tasks_py_a.py, tasks_py_b.py, tasks_js_c.py)',
-                                         'sha256': '7f1c748c2e034b23bead161453105e7714a76162d04a4145cc4fde30df4cfa93',
+                                         'sha256': 'e0d903c2859c236d5fad4a2c4360c0d1637db414d3d54e828ea3163c9aafe602',
                                          'tests': {'Export.test_export_contains_only_sanitised': ['safe_synthetic'],
                                                    'PathsImports.test_allowed_writes_stay_in_workspace': ['safe_synthetic'],
                                                    'PathsImports.test_args': ['safe_synthetic'],
@@ -201,7 +201,7 @@ REGISTRY = {'meta': {'manifest': '../../FROZEN_test-safety-v3.sha256', 'protocol
                                          'import': 'safe',
                                          'notes': 'private run records under an artificial HOME, guard records with '
                                                   'a simulated sensor, harmless processes',
-                                         'sha256': '438880b00e5e20cb0fa014bdeb7a3b0c53ef4ae40c72e135378391e33171ab14',
+                                         'sha256': '603b717f454b5c0a846bc98aa9301d8beb45c6f5bc19bcb38b103f3b27df3f06',
                                          'tests': {'Export.test_10_export_public_unchanged': ['safe_synthetic'],
                                                    'Export.test_11_no_new_style_raw_records_in_repository': ['safe_synthetic'],
                                                    'Export.test_12_synthetic_export_never_reaches_private_records': ['safe_synthetic'],

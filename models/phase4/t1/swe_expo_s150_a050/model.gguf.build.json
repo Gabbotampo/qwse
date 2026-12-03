@@ -1,0 +1,3184 @@
+{
+ "variant": "SWE-expo",
+ "scale": 1.5,
+ "abl": 0.5,
+ "layers": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31,
+  32,
+  33,
+  34,
+  35,
+  36,
+  37,
+  38,
+  39
+ ],
+ "donor_gguf_sha256": "461b9bdd3028d51f62a927634279b0dad00538784ed6e1576f9bb8d1c0cf2db8",
+ "swe_revision": "8a8ae508b9143423fa4cbf88982d69f01e11111e",
+ "q36_revision": "345d467b117d1fd5eda9b879a5988de9ae5f47a7",
+ "imatrix_sha256": "010347c0e67e91b363f7ff5a933c42e86d130cf257a4dc072a969917ae8543dc",
+ "direction_sha256": "92e5eae5abec96d7cb7ea536e6991871fe08adb3f73891c3078e70f6812ead14",
+ "quantiser_lib_sha256": "a704c674340db5355825f663ce8a8ee502cd9e50c735b2db69836619fd636403",
+ "tensors_rewritten": 360,
+ "unchanged_tensors_byte_identical": true,
+ "output_bytes": 21166759424,
+ "output_sha256": "d985f81e9a6339a3f8aa15f72699150ef5f36282aa38a87e07b09dd15f6a0b6b",
+ "bytes_read": {
+  "swe": 65393757632,
+  "q36": 65389494568
+ },
+ "seconds": 19935,
+ "tensors": [
+  {
+   "tensor": "blk.0.ssm_out.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9968439991405031,
+   "rel_change": 0.013684698785861241,
+   "retention": 0.9978807695524675,
+   "sha256": "3481d807309fe5e0005083f20cb84be4b4b2ffcd0f9352fc931edd3b7cc89cf5"
+  },
+  {
+   "tensor": "blk.0.ffn_down_shexp.weight",
+   "type": "Q6_K",
+   "cos_swe_vs_donor": 0.9998030390313746,
+   "rel_change": 0.01591601073843284,
+   "retention": 0.9987442349512495,
+   "sha256": "c57a1af07412e6580d26cd576e6a84c5afc57eddebf4cbe5861c38e7db73bd09"
+  },
+  {
+   "tensor": "blk.0.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9968192068773892,
+   "rel_change": 0.0012524404574884578,
+   "retention": 1.021702141196477,
+   "sha256": "f4e21fe25bbf4f84c8a8075859da8dbeaa3e12d2f4fa3400b6e3fd327d5cb80b"
+  },
+  {
+   "tensor": "blk.0.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.996962175674834,
+   "rel_change": 0.0014671722245484557,
+   "retention": 0.9423575878596874,
+   "sha256": "f802a910bab8c39091fdd9af9cfe6faab25661a8b13c1355303f4caf9039ff34"
+  },
+  {
+   "tensor": "blk.0.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0000000000000002,
+   "rel_change": 0.000614151817872551,
+   "retention": 1.0,
+   "sha256": "3d9addbfe48d12de1e35c6f91f38e3216129ebcb38849a9b038bdb6b64a17fcb"
+  },
+  {
+   "tensor": "blk.0.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0000000000000002,
+   "rel_change": 0.0023930144227572612,
+   "retention": 1.0,
+   "sha256": "585b4150bc278a206457eb0a96d31ab70bbac9588a063fb217c0f63bd3865046"
+  },
+  {
+   "tensor": "blk.0.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9954868293331767,
+   "retention_sampled": [
+    0.9650424778040568,
+    1.021615484031323
+   ],
+   "sha256": "411fa7643c21d5db5e37d3e87f1c7a570083bbe2e32d898f57277d9088ad3139"
+  },
+  {
+   "tensor": "blk.0.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.996853742586551,
+   "retention_sampled": [
+    0.9797667751900122,
+    1.031329531613197
+   ],
+   "sha256": "ecaca022ef85aa0daf1a4731754f4bc31aa28020b4d598110bdc28ba9e232f0a"
+  },
+  {
+   "tensor": "blk.0.ffn_down_exps.weight",
+   "type": "Q6_K",
+   "min_cos_swe_vs_donor": 0.9998241301479802,
+   "retention_sampled": [
+    0.998516387209482,
+    1.0032776813968403
+   ],
+   "sha256": "599a471b7a515cc988c3c0e0e1dab8e181da869b1b8a1cc2e28c5f0ec2bb3763"
+  },
+  {
+   "tensor": "blk.1.ssm_out.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.997087966823894,
+   "rel_change": 0.015732972722524333,
+   "retention": 0.9971987527517365,
+   "sha256": "9bbcc5e6ce25be2e7dd35fe8fba53c5cad573863753feb21a747891bbac76cde"
+  },
+  {
+   "tensor": "blk.1.ffn_down_shexp.weight",
+   "type": "Q6_K",
+   "cos_swe_vs_donor": 0.9997965933613637,
+   "rel_change": 0.012857653443745119,
+   "retention": 0.9984607890086156,
+   "sha256": "94c93775099a84199b5d92ef653e41afaccdc083464f1e0cf127f50f9b475afd"
+  },
+  {
+   "tensor": "blk.1.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9969346643064806,
+   "rel_change": 0.0013585291250812995,
+   "retention": 1.0174623890943844,
+   "sha256": "584c49ebfdb3a8255bb7b1a8f3d7f7aa4e72f3fecf9710ee15ab21a5d61de550"
+  },
+  {
+   "tensor": "blk.1.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9970824831265643,
+   "rel_change": 0.0014250950036115493,
+   "retention": 1.020227159915446,
+   "sha256": "ced61cddb95d1cdf34ed306d3a4f0e0e0605b4e259ddbffe3ce74fe889e10efa"
+  },
+  {
+   "tensor": "blk.1.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.0005708508315460012,
+   "retention": 1.0,
+   "sha256": "227894dc8a0cec2b7cde93eb631c4bde361252046db779698c0067f4231aefba"
+  },
+  {
+   "tensor": "blk.1.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 0.9999999999999999,
+   "rel_change": 0.0021601208912029345,
+   "retention": 1.0,
+   "sha256": "fbc732089f1bec4e1d8936c80fd2f1f35c3ebca456f3603e34e5feb02411fca0"
+  },
+  {
+   "tensor": "blk.1.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9972058744064072,
+   "retention_sampled": [
+    0.9488473879097218,
+    1.0390656887135619
+   ],
+   "sha256": "14b6e95f92769ed1091e18ad1d587c6845a5975de56aac5793d84ebda6afb13a"
+  },
+  {
+   "tensor": "blk.1.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9972053197197851,
+   "retention_sampled": [
+    0.9876652504823765,
+    1.0220036049747183
+   ],
+   "sha256": "3a1a743d250a7dee812d38bf784270312deb8eff63d6f09c3d45029e32b427a9"
+  },
+  {
+   "tensor": "blk.1.ffn_down_exps.weight",
+   "type": "Q6_K",
+   "min_cos_swe_vs_donor": 0.9998151602521858,
+   "retention_sampled": [
+    0.9947567599095749,
+    1.0060169070981
+   ],
+   "sha256": "94360e520c17f79563d87c314d4c36e0bd4dde04e396fcf92d09ce7468d85339"
+  },
+  {
+   "tensor": "blk.2.ssm_out.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9970392287700022,
+   "rel_change": 0.01564805633169667,
+   "retention": 0.9966507567757141,
+   "sha256": "82ed74a09d8592cdf56f9c0e4da3b4a940dadffec858eec6197186778c8cd99c"
+  },
+  {
+   "tensor": "blk.2.ffn_down_shexp.weight",
+   "type": "Q6_K",
+   "cos_swe_vs_donor": 0.9997911229311107,
+   "rel_change": 0.014744191642678057,
+   "retention": 0.9965696873241529,
+   "sha256": "b12a2385d8a92b68db6e717f8de55cb1a3727299b1a810e6d17692e5dd6a524e"
+  },
+  {
+   "tensor": "blk.2.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.996967742418633,
+   "rel_change": 0.0014129338238070336,
+   "retention": 0.9778861359057,
+   "sha256": "bfc4b12e193c6d33894ff1b7754080d6abab0284e4aa65ffea1c0d106718e170"
+  },
+  {
+   "tensor": "blk.2.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9970329536258679,
+   "rel_change": 0.0014293124806636938,
+   "retention": 0.9988593525701415,
+   "sha256": "d319170b213be19bbde5eec98b9cc1eac2fa0cf7ddc82fbfbe5645ab97d56c70"
+  },
+  {
+   "tensor": "blk.2.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0000000000000002,
+   "rel_change": 0.0004931674266868278,
+   "retention": 1.0,
+   "sha256": "b218855e89030ae266959c0c3986cb58583cc743194d6f640f8501fefb91f666"
+  },
+  {
+   "tensor": "blk.2.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.0022341331137868386,
+   "retention": 1.0,
+   "sha256": "3e12de69ee30f20fa3614298f1c0979fc94d74de9ac3a4110a6c40d36e165d9f"
+  },
+  {
+   "tensor": "blk.2.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9972976288273685,
+   "retention_sampled": [
+    0.9424080014974792,
+    1.0602730845941655
+   ],
+   "sha256": "aec1cfe5813477003bc8ae9f174cf1e835e75a44c966326dd52168e4e1a884c2"
+  },
+  {
+   "tensor": "blk.2.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9972935289023949,
+   "retention_sampled": [
+    0.9490171556716744,
+    1.0460765431095624
+   ],
+   "sha256": "7fad73d29361d237ac3443a284c12ff9b38541641d2a2f7dba3264bd4748e8e5"
+  },
+  {
+   "tensor": "blk.2.ffn_down_exps.weight",
+   "type": "Q6_K",
+   "min_cos_swe_vs_donor": 0.9998339320983063,
+   "retention_sampled": [
+    0.9953713851984333,
+    1.0023927273746829
+   ],
+   "sha256": "0eebcb01c09b5879c8568f35f84749bc57cab33c4a019496247a024dac13f364"
+  },
+  {
+   "tensor": "blk.3.attn_output.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9969692214566859,
+   "rel_change": 0.01428871789527591,
+   "retention": 0.9951944753722587,
+   "sha256": "853f49195f9ca191c5c2f47ff9b7d987f2c28c594942e273b18b1b1071ab3e96"
+  },
+  {
+   "tensor": "blk.3.ffn_down_shexp.weight",
+   "type": "Q6_K",
+   "cos_swe_vs_donor": 0.999803975672349,
+   "rel_change": 0.014679965279318084,
+   "retention": 0.9976820299916955,
+   "sha256": "df0192364c54c2fc148e997cc0587148a19859c925f8a26b38a434210440ed93"
+  },
+  {
+   "tensor": "blk.3.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9969162286838046,
+   "rel_change": 0.001458927998989905,
+   "retention": 1.0445910894781072,
+   "sha256": "f64b57a5b33524cfc9268379fe5a19cb5b1c255384e94f1476bbdb9cfb9b9768"
+  },
+  {
+   "tensor": "blk.3.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9970247594650945,
+   "rel_change": 0.001407293139742619,
+   "retention": 0.9898476079503005,
+   "sha256": "129d3b51c3c594deafc2027a736c9c6cab3fb0b4a7e231bc2f877489a09f014c"
+  },
+  {
+   "tensor": "blk.3.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0000000000000002,
+   "rel_change": 0.0005603745563507902,
+   "retention": 1.0,
+   "sha256": "a810414048c9dad4f4851db9f09b3756ec8ba159d3b550f865989b83ceedde7f"
+  },
+  {
+   "tensor": "blk.3.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.002303324275821125,
+   "retention": 1.0,
+   "sha256": "96f16ad39f42ce50596d4282a021f00ed249a9334dd721fdf92861878690293a"
+  },
+  {
+   "tensor": "blk.3.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9968708622179019,
+   "retention_sampled": [
+    0.9804751655527596,
+    1.0375799247458157
+   ],
+   "sha256": "9b7798bebd337ea40d6ef86bf9125ac363fa29a88474d4bdd4212f02c517aafe"
+  },
+  {
+   "tensor": "blk.3.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9968689982927397,
+   "retention_sampled": [
+    0.9612358782224033,
+    1.0525438732987356
+   ],
+   "sha256": "a2cf0e456814fc994b133c349e8570bbeba3b420cc4501f9163148122868d683"
+  },
+  {
+   "tensor": "blk.3.ffn_down_exps.weight",
+   "type": "Q6_K",
+   "min_cos_swe_vs_donor": 0.9998085769448761,
+   "retention_sampled": [
+    0.9968075170422861,
+    1.00082137944597
+   ],
+   "sha256": "22e6e17f640d3e916c70a3a8d91375618ca5055e429532a0fcdb6a87af9c3f38"
+  },
+  {
+   "tensor": "blk.4.ssm_out.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9971024340595388,
+   "rel_change": 0.014290178042252138,
+   "retention": 0.9973519110619005,
+   "sha256": "3a7f0348809bffbc82843f44149a07ca247be3b4309d038075eb57e8362bb8c5"
+  },
+  {
+   "tensor": "blk.4.ffn_down_shexp.weight",
+   "type": "Q6_K",
+   "cos_swe_vs_donor": 0.9998172949107248,
+   "rel_change": 0.013266359637968083,
+   "retention": 0.9993394830694551,
+   "sha256": "68dae60788eb5cf5fa39bd18864d67f53d8f69069d82f2fa62b989ac9f199b42"
+  },
+  {
+   "tensor": "blk.4.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9970987035005978,
+   "rel_change": 0.0014733796199111746,
+   "retention": 0.9856785474152664,
+   "sha256": "222a08529fcb91a3405d4a98dd9f00742b7ff28fe354e7130b4bc78e3d911b78"
+  },
+  {
+   "tensor": "blk.4.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9971328247412148,
+   "rel_change": 0.00139889559642598,
+   "retention": 1.0037802564214293,
+   "sha256": "f6efcb8c9b8bad36176f9b8c1132c2d16bcd0e4e6ca75f89d073ad55be5fc2b6"
+  },
+  {
+   "tensor": "blk.4.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 0.9999999999999998,
+   "rel_change": 0.0006042326716258615,
+   "retention": 1.0,
+   "sha256": "9303a905796177e418a76f1cd864435510480916fa41d9a41d5dcf067e636aa2"
+  },
+  {
+   "tensor": "blk.4.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 0.9999999999999999,
+   "rel_change": 0.001911217466172817,
+   "retention": 1.0,
+   "sha256": "34c7a62840e75e99889c264f0ef5ecd3ba01eba592680f58dbb795becfbb7211"
+  },
+  {
+   "tensor": "blk.4.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9967993937529982,
+   "retention_sampled": [
+    0.9181091222281955,
+    1.0410964676543295
+   ],
+   "sha256": "0de8cb04997f337da7dd8958210ed4416eecb6a936f9df462197c2d2df2c4c31"
+  },
+  {
+   "tensor": "blk.4.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9972080833169684,
+   "retention_sampled": [
+    0.9559603055665868,
+    1.036234825405544
+   ],
+   "sha256": "64d5e320388c8cafe8a7bc51ce950674af9eb5a0e0bedb36d119204ed55b95e2"
+  },
+  {
+   "tensor": "blk.4.ffn_down_exps.weight",
+   "type": "Q6_K",
+   "min_cos_swe_vs_donor": 0.9998232932036322,
+   "retention_sampled": [
+    0.9958554336557129,
+    1.0003576630802742
+   ],
+   "sha256": "ec8ef4b97c7d9b25b658b4f5ea8526bce847487830d7cccbdfe3124702042fe6"
+  },
+  {
+   "tensor": "blk.5.ssm_out.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9971407226674744,
+   "rel_change": 0.014211827981391485,
+   "retention": 0.9913952903963479,
+   "sha256": "7ff8790373e2b0b34a9c971fae30320c5e9645730f3579fad1aaaee338962b1b"
+  },
+  {
+   "tensor": "blk.5.ffn_down_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9969525609468901,
+   "rel_change": 0.01804855825472802,
+   "retention": 0.9935336020885664,
+   "sha256": "e0dd9b06a30554a6af3f4458537d88a75b8c13bbb406dc3bf2e4b38adac96579"
+  },
+  {
+   "tensor": "blk.5.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9969697358259841,
+   "rel_change": 0.001520802647722089,
+   "retention": 0.9968026851018099,
+   "sha256": "6e4bf9f5261fda2aa7b83fa9b87176cbc12d3e20036609401faceaeb3ce0e0c2"
+  },
+  {
+   "tensor": "blk.5.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9970301079822504,
+   "rel_change": 0.0013682521846726237,
+   "retention": 1.0049804605830086,
+   "sha256": "388b4162b0f9ff8592679ae14997f5cc50ec4b28cd9784bc33fd88672b25dc75"
+  },
+  {
+   "tensor": "blk.5.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.0006189201277817513,
+   "retention": 1.0,
+   "sha256": "77ad3e8343046fea5d69fcf948e25b3051abb5e9c83376a28445af3e475d16c7"
+  },
+  {
+   "tensor": "blk.5.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 0.9999999999999999,
+   "rel_change": 0.0022994130385217046,
+   "retention": 1.0,
+   "sha256": "cb95427a5f3e955f5f116ba766ba134b32424422b64860c023015f0863c2f18d"
+  },
+  {
+   "tensor": "blk.5.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9967937431548813,
+   "retention_sampled": [
+    0.9778426625227407,
+    1.1182193295913905
+   ],
+   "sha256": "463ddca4d32ebc687af1ceb10106e63b7495c0d63d7a6d2aa34a8115c91d0171"
+  },
+  {
+   "tensor": "blk.5.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9972243128345637,
+   "retention_sampled": [
+    0.9465428399078599,
+    1.0251970272704312
+   ],
+   "sha256": "64bb3b67e01e112db9aaa4291eeaff20d081f11537c87c9a60c9eb86dd106bdf"
+  },
+  {
+   "tensor": "blk.5.ffn_down_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9969860328713819,
+   "retention_sampled": [
+    0.9888055575052701,
+    1.0027334574759363
+   ],
+   "sha256": "010ba901521888a257965455d4dd8e2afdb0b51606f2fc14cf723ea3f4c61072"
+  },
+  {
+   "tensor": "blk.6.ssm_out.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9971530861302359,
+   "rel_change": 0.014375921112286336,
+   "retention": 0.9958412718576163,
+   "sha256": "1df453c0a1b1ed6427e467709d682d68fc6b25497d590d83c8ba5977430ed4e7"
+  },
+  {
+   "tensor": "blk.6.ffn_down_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9969715944311318,
+   "rel_change": 0.019581555220472252,
+   "retention": 0.9916523578625575,
+   "sha256": "f73b8fc8a2befbee824aa26a6ad165126a237547b6ca69b00264f5e46eaa6ae7"
+  },
+  {
+   "tensor": "blk.6.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9970598901780298,
+   "rel_change": 0.0016085681111199332,
+   "retention": 0.9455296725908384,
+   "sha256": "20d137e47011eef0b8ecc097ddb674f64bf0e8881717362ef523d0f5a60c7ddf"
+  },
+  {
+   "tensor": "blk.6.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9970366956918121,
+   "rel_change": 0.001371380052364024,
+   "retention": 0.9837336191384691,
+   "sha256": "735590aadebe57484b5ce5cbf84229697c3d3414165c5eb2bd909696d42219fb"
+  },
+  {
+   "tensor": "blk.6.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 0.9999999999999999,
+   "rel_change": 0.0006616207746795161,
+   "retention": 1.0,
+   "sha256": "3fcb5acef7b0e9fb72705fa9fad1c6c9ac8d8905eba5d26633c4b9287da2777c"
+  },
+  {
+   "tensor": "blk.6.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0000000000000002,
+   "rel_change": 0.0023624650596442273,
+   "retention": 1.0,
+   "sha256": "7e4de404ef84fe80a26583ceaaaa48b2a2e7f6785574329bca2d82564308e81d"
+  },
+  {
+   "tensor": "blk.6.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9968761273417378,
+   "retention_sampled": [
+    0.9531787833602908,
+    1.0211521062601436
+   ],
+   "sha256": "e430177abb3c88f469a65b374a081ab66149bc7bcbefa655e4736324a7be184a"
+  },
+  {
+   "tensor": "blk.6.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9971969374936539,
+   "retention_sampled": [
+    0.9558958332652342,
+    1.0029809509469079
+   ],
+   "sha256": "0b4b76c9ad81efc4a2df5d7aa8a9a8a99b2213bca39459b1ee4157fd7e3c8c09"
+  },
+  {
+   "tensor": "blk.6.ffn_down_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9971353753899622,
+   "retention_sampled": [
+    0.984694552126739,
+    1.0088610026693734
+   ],
+   "sha256": "3e43e6c9577436f8762bc790e81774c040e674d470a18ce869158a4657b0b729"
+  },
+  {
+   "tensor": "blk.7.attn_output.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9970848485589856,
+   "rel_change": 0.014304257257398319,
+   "retention": 0.9925437596980892,
+   "sha256": "83f685c5cb97fb27aeaf7dcaa7ebe20ede512f9160d1fce4d50469fbe0f7f19a"
+  },
+  {
+   "tensor": "blk.7.ffn_down_shexp.weight",
+   "type": "Q6_K",
+   "cos_swe_vs_donor": 0.9998117733270218,
+   "rel_change": 0.018164951375579365,
+   "retention": 0.9976690333990863,
+   "sha256": "3fd0df2dc6b90691bd29605dc2e6c19ea7bf7a0918f648f8267ebb7ca4663e5c"
+  },
+  {
+   "tensor": "blk.7.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9970024140577901,
+   "rel_change": 0.0016213994922079883,
+   "retention": 0.9667671598272444,
+   "sha256": "3ae938c4c2c81ff45ebc739b0c07932657ccec5940725fb9be131ef38e471d1e"
+  },
+  {
+   "tensor": "blk.7.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9970139976155258,
+   "rel_change": 0.0013614594733295739,
+   "retention": 0.9919187799675656,
+   "sha256": "50caf93851df1099770b46ca239f9b74675ad4fc474080b85361b9a7344bf4de"
+  },
+  {
+   "tensor": "blk.7.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.0007145759966887587,
+   "retention": 1.0,
+   "sha256": "bc25599c213ed3d4a531319c3fde274b6bd9ea774341bcb90ab2e4df5937de8d"
+  },
+  {
+   "tensor": "blk.7.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.0024208543829586236,
+   "retention": 1.0,
+   "sha256": "7f032c4913033fce406e2dc5cb2fd0f898c294d30d505ed9261c738a391947e1"
+  },
+  {
+   "tensor": "blk.7.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9967679237634063,
+   "retention_sampled": [
+    0.9809893278065082,
+    1.0366162159063286
+   ],
+   "sha256": "14b2e1e079d4503c4215076be08f3486ebd7b961b77271798e29a338ab982934"
+  },
+  {
+   "tensor": "blk.7.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9968513897506619,
+   "retention_sampled": [
+    0.9820969388469939,
+    1.0233140023990264
+   ],
+   "sha256": "d1c9e459d1f5aaa79ae4ac5a5cb88b76496b9bfdd9c9459a6aedaf37d24e2354"
+  },
+  {
+   "tensor": "blk.7.ffn_down_exps.weight",
+   "type": "Q6_K",
+   "min_cos_swe_vs_donor": 0.9998231310840815,
+   "retention_sampled": [
+    0.9978592382400102,
+    1.0042370382529926
+   ],
+   "sha256": "a3df0be3ab0ce4b282f1ac93a702464e2b4d9185549aa2d2c2f8b60d65adb774"
+  },
+  {
+   "tensor": "blk.8.ssm_out.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9970785102927442,
+   "rel_change": 0.015655698037080047,
+   "retention": 0.997548234799612,
+   "sha256": "9f4421694c67236a1f7609be295ba7a4e6cc7711cb6df7d5eccdd6afb112a0a9"
+  },
+  {
+   "tensor": "blk.8.ffn_down_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9969018463621134,
+   "rel_change": 0.015075060412046629,
+   "retention": 0.9976244201352311,
+   "sha256": "ca59ced585145730a8d58c0703cf2834396a8121305ab99b856677181b738518"
+  },
+  {
+   "tensor": "blk.8.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9968863467888671,
+   "rel_change": 0.0015583326767758495,
+   "retention": 1.0182272781504145,
+   "sha256": "eae1b856a877303f4f2036fc28f19eb0a713b33b5a0780e988d7da488f340b84"
+  },
+  {
+   "tensor": "blk.8.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9969563695151339,
+   "rel_change": 0.001372337237508827,
+   "retention": 0.9855915613608744,
+   "sha256": "401dcb2c4f1c9a6ac2586f28aae5cb338d119a2e7fc6dcde54c16f8b28bad3e4"
+  },
+  {
+   "tensor": "blk.8.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0000000000000002,
+   "rel_change": 0.000772702001215312,
+   "retention": 1.0,
+   "sha256": "0a19de67e11f28019f0f76ccc972fdfc48ad5131bd5e3c8dc36414cb5b8a7fd5"
+  },
+  {
+   "tensor": "blk.8.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0000000000000002,
+   "rel_change": 0.0025315851593890183,
+   "retention": 1.0,
+   "sha256": "14eeeeff67be820f423af19a10dcf738bd7f360995c278fd4f5d9157a569228c"
+  },
+  {
+   "tensor": "blk.8.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.99676424332433,
+   "retention_sampled": [
+    0.9587743483418042,
+    1.0390438455739623
+   ],
+   "sha256": "3f893a5a6acddb89daa561edcd815704846b29665620ec55c7377493902f5b2a"
+  },
+  {
+   "tensor": "blk.8.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9967588039744877,
+   "retention_sampled": [
+    0.963392433000387,
+    1.0200174724265991
+   ],
+   "sha256": "77dc911fc296b1b73d33e81ead488008a3749f64fc5a4dee0677e7102fbcb496"
+  },
+  {
+   "tensor": "blk.8.ffn_down_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9969827354746228,
+   "retention_sampled": [
+    0.9850860405159391,
+    1.016665443063354
+   ],
+   "sha256": "c194eb06ccd1fcfbe051ace00412b57737c11e28c0e8bd8e6cd7768c14c17854"
+  },
+  {
+   "tensor": "blk.9.ssm_out.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9970839304388712,
+   "rel_change": 0.014813424283247098,
+   "retention": 0.991458073176338,
+   "sha256": "aae5474cfdd36f207c86f75c12d36e44b99f0d6a2e3bcf045b9afbacee9fa557"
+  },
+  {
+   "tensor": "blk.9.ffn_down_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.996729619490138,
+   "rel_change": 0.017479344845640187,
+   "retention": 1.0011346552088245,
+   "sha256": "725e7cfe8901903a42b973a891aba73cf6117d7284312cb3026b28c0ad5bcb54"
+  },
+  {
+   "tensor": "blk.9.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.996697571775133,
+   "rel_change": 0.001523852998244379,
+   "retention": 0.9885118521775061,
+   "sha256": "036566ccc9a454bfbebe1ae480a468a41bdbabed6a14cd07fb9e93596e7b44e5"
+  },
+  {
+   "tensor": "blk.9.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9969056155637975,
+   "rel_change": 0.00139834407826114,
+   "retention": 1.0258177413099498,
+   "sha256": "e72cfbab22dd8ae1ee2bc5457e5f324f0f7011eecc8e90b3de08b359806613e9"
+  },
+  {
+   "tensor": "blk.9.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.0007934432721505845,
+   "retention": 1.0,
+   "sha256": "60e69956e8b22cc69fe21e28ff20b2b112477926ef15a77b9e649e28940b40ae"
+  },
+  {
+   "tensor": "blk.9.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0000000000000002,
+   "rel_change": 0.003002506929505459,
+   "retention": 1.0,
+   "sha256": "768a93735ecd892787bf94b9103dbb55c62254bc4e8306374e0f8f122a21aa87"
+  },
+  {
+   "tensor": "blk.9.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9971935102113805,
+   "retention_sampled": [
+    0.966553623565919,
+    1.0676986071785661
+   ],
+   "sha256": "a150702f1e54680c6c68e24d21a221a17f26fe8688f5c1a58cb8d78ab9a9437c"
+  },
+  {
+   "tensor": "blk.9.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9964977853473902,
+   "retention_sampled": [
+    0.9492621653036367,
+    1.0273010891912457
+   ],
+   "sha256": "db1bcbc2cce6e14f02c088aed635c06afbbb46a2b136f3e4a0b128be1745e950"
+  },
+  {
+   "tensor": "blk.9.ffn_down_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9970483421614948,
+   "retention_sampled": [
+    0.9824491920411175,
+    1.007322274928084
+   ],
+   "sha256": "0cbc1a394948fc1ae6edabc5d9716489cb9fa307d185b447ab8b5626f3a86310"
+  },
+  {
+   "tensor": "blk.10.ssm_out.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9970144550180023,
+   "rel_change": 0.014822417234803808,
+   "retention": 0.9893247258050508,
+   "sha256": "1cef4a0a98d69a8c9bce8946182d60dd52d32858418250b53164956abe222d83"
+  },
+  {
+   "tensor": "blk.10.ffn_down_shexp.weight",
+   "type": "Q6_K",
+   "cos_swe_vs_donor": 0.9997937857623921,
+   "rel_change": 0.016299396688548535,
+   "retention": 0.9968893714638937,
+   "sha256": "dfe9c06794a94fc0d913cc92378d0de538ea794a394faca5c9c4c067b034e999"
+  },
+  {
+   "tensor": "blk.10.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9967082413222894,
+   "rel_change": 0.001694068204769445,
+   "retention": 0.985035624905612,
+   "sha256": "e3d5250ce7ab730216db6d5328c7202165773e53486e2035a2bc39416e2bc28c"
+  },
+  {
+   "tensor": "blk.10.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9968593043897296,
+   "rel_change": 0.0013721889539316022,
+   "retention": 1.012562976662856,
+   "sha256": "b654682f05b04eb33453d132f0b5057a50f2d75b4bfc8b04ad16db0df3a33eda"
+  },
+  {
+   "tensor": "blk.10.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.0007150910734373427,
+   "retention": 1.0,
+   "sha256": "f3b583d6dd189c87ecb4e4bcfdc375c9ebc0e821f957d0837543bbbb47046310"
+  },
+  {
+   "tensor": "blk.10.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.0033070840488337353,
+   "retention": 1.0,
+   "sha256": "75a73482dd7ab6c405cd4a5babb13efd1c96217d8e1ce09a02baee413e9fbb01"
+  },
+  {
+   "tensor": "blk.10.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9971420485812913,
+   "retention_sampled": [
+    0.9500631498406928,
+    1.0330645326734036
+   ],
+   "sha256": "18b1051684dfee3f04c2590300edc06e3fa08e4f0df6ff2fec01ac5182c8ad02"
+  },
+  {
+   "tensor": "blk.10.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9969173562013496,
+   "retention_sampled": [
+    0.949067798696198,
+    1.0482114593856398
+   ],
+   "sha256": "27153e204243e66abcd590f6c6e484056f5d854daf0f2e8d44dc0ec509d12c1a"
+  },
+  {
+   "tensor": "blk.10.ffn_down_exps.weight",
+   "type": "Q6_K",
+   "min_cos_swe_vs_donor": 0.9998285292739256,
+   "retention_sampled": [
+    0.9959876138518523,
+    1.0019579397314713
+   ],
+   "sha256": "8a529200d0dc7c5957d213be210642dc9aa2d8df7c4ab52b2aed58d37380f415"
+  },
+  {
+   "tensor": "blk.11.attn_output.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9970412631546391,
+   "rel_change": 0.012167310442088497,
+   "retention": 0.9972175271450636,
+   "sha256": "7c9d07004c9b983646b56f8cc3f7f8e555131a66407b9570f7bbfc91f5dbb53d"
+  },
+  {
+   "tensor": "blk.11.ffn_down_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9970215239519229,
+   "rel_change": 0.013649406591958417,
+   "retention": 1.014104931783533,
+   "sha256": "c8adc770f6fe4f467dc51fde7a98e9e7c357e6c3d4d10d40b9320031d55cce2d"
+  },
+  {
+   "tensor": "blk.11.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9969529327768195,
+   "rel_change": 0.0018065366503607159,
+   "retention": 1.0253189305478778,
+   "sha256": "9d534583a186f33aee20d00b41cc703126dcf2720b97f60ff8c00754d78a58c8"
+  },
+  {
+   "tensor": "blk.11.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9969457699582799,
+   "rel_change": 0.0013604025669803873,
+   "retention": 1.0033786881006863,
+   "sha256": "cf58a50a5b6efa778c3d27e1f44dd7d5de676b4180128d0bef9580cf2134fe74"
+  },
+  {
+   "tensor": "blk.11.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 0.9999999999999999,
+   "rel_change": 0.00072626859710806,
+   "retention": 1.0000000000008205,
+   "sha256": "0684954b848e2a48a9619bbe9456fe29e2d3247fdc99a12d847bcedb8819c457"
+  },
+  {
+   "tensor": "blk.11.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.0030636201647421795,
+   "retention": 1.0,
+   "sha256": "52778fbc8a3779ef3893e3a06140efb80904dfd7e8c2fb7141fde5584f746911"
+  },
+  {
+   "tensor": "blk.11.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9970386733950517,
+   "retention_sampled": [
+    0.9559109411047955,
+    1.03366344364384
+   ],
+   "sha256": "89711e10b606c89a2b6f5f382aa970caa844ab24a359b756f6e41aa4f1e0fbc2"
+  },
+  {
+   "tensor": "blk.11.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9972528200726439,
+   "retention_sampled": [
+    0.9407974253546957,
+    1.0384513063336676
+   ],
+   "sha256": "ff6902d7a26bc0df771381913e8b39edf4b6d1c82f0e338de4d8d10fc44e0e42"
+  },
+  {
+   "tensor": "blk.11.ffn_down_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9963974198828642,
+   "retention_sampled": [
+    0.9743967016597047,
+    0.9994560564078542
+   ],
+   "sha256": "48ea1d6e30fd3efc8b8df3ec619b46d5156f7895f6b0f5202ae32d49f41e20e0"
+  },
+  {
+   "tensor": "blk.12.ssm_out.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.997125546923595,
+   "rel_change": 0.01447001744843429,
+   "retention": 0.9991655564137919,
+   "sha256": "b93cbe1f28ef091a5c150880f2db5ae0cbd819a38223a1cb2b4a82077f859c14"
+  },
+  {
+   "tensor": "blk.12.ffn_down_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9969620542527166,
+   "rel_change": 0.017213253103553004,
+   "retention": 1.005361521435441,
+   "sha256": "e10eda0123e8d4c7f6b4b3475fbeaa4b5a31e14a2b9493a399f3e31c93d0b4aa"
+  },
+  {
+   "tensor": "blk.12.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9969290742383036,
+   "rel_change": 0.0016794922785014614,
+   "retention": 1.0206627818181293,
+   "sha256": "3847e209fc4e094ec0c00f5c193586380c91362bb0371c8d9d94cbaa9f4ea513"
+  },
+  {
+   "tensor": "blk.12.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9969582592973051,
+   "rel_change": 0.0013308831342706028,
+   "retention": 0.9937349801978905,
+   "sha256": "19cb0a8c5a6d4b9bf6ec9882a9791a87b696959f0c5429413b52aaa80c91a28f"
+  },
+  {
+   "tensor": "blk.12.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.0007502271129150883,
+   "retention": 1.0,
+   "sha256": "52cd0bfa51bdf8089bdbe20c61c2cd0979129cb736cdd6d7f19ee58d9c0a0e2e"
+  },
+  {
+   "tensor": "blk.12.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 0.9999999999999999,
+   "rel_change": 0.0027389924460481693,
+   "retention": 1.0,
+   "sha256": "658ea5c67d351efa1047d6f93ea2e3eec4f4d335ee55759a55aee34d03a76ff1"
+  },
+  {
+   "tensor": "blk.12.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9968733802103105,
+   "retention_sampled": [
+    0.9540575219949777,
+    1.0136291395134016
+   ],
+   "sha256": "a4ab78964896d23d40b231e35d80f2cd6e39be9ea569ebca7ccd752ab95a8ef0"
+  },
+  {
+   "tensor": "blk.12.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9968268985706922,
+   "retention_sampled": [
+    0.9583531313953895,
+    1.0231897511614791
+   ],
+   "sha256": "1235b10dbfb69effc54deae46d91ae78b8a5faadeed33658b24f647a0160f8cc"
+  },
+  {
+   "tensor": "blk.12.ffn_down_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9970818850198939,
+   "retention_sampled": [
+    0.9817173098116494,
+    0.9995410716054346
+   ],
+   "sha256": "b8248faf3eab16c1af6dfab0a66798200706618ff780786c30ae219084190cee"
+  },
+  {
+   "tensor": "blk.13.ssm_out.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9971349012588638,
+   "rel_change": 0.014734830077629902,
+   "retention": 1.0020576892598885,
+   "sha256": "8c1a86eb8fd968604c6e8054bfa105bc535fa802b477527195066ac0bab76e91"
+  },
+  {
+   "tensor": "blk.13.ffn_down_shexp.weight",
+   "type": "Q6_K",
+   "cos_swe_vs_donor": 0.9998064782908961,
+   "rel_change": 0.01589958744114971,
+   "retention": 0.9972497575675777,
+   "sha256": "f3863a59c642a33e2faeba6a27606fe72278c1545035d1d0c262f6f8720d845c"
+  },
+  {
+   "tensor": "blk.13.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.996819265872825,
+   "rel_change": 0.00169201202861195,
+   "retention": 1.0002002584655663,
+   "sha256": "4c5dddfffe4be2d3f08204fe1f1cf4d08f7404bd5d3c692d1086865037ba4f7a"
+  },
+  {
+   "tensor": "blk.13.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.996877967589332,
+   "rel_change": 0.0013252364392896494,
+   "retention": 1.0121001464766815,
+   "sha256": "35162a2eab85d4d30dbd72b07b46aea08661ed2d20ae544a14c663626af595d9"
+  },
+  {
+   "tensor": "blk.13.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.0008002691871346383,
+   "retention": 1.0,
+   "sha256": "7a68034448c748bd7f43a1c5965a7f0629549e811d11c050bb705927e639618f"
+  },
+  {
+   "tensor": "blk.13.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.0027484137726909515,
+   "retention": 1.0,
+   "sha256": "741125f0b94b2a843fd891ef20f77246fa11db06e0f8d6f63caed9ed9beae62b"
+  },
+  {
+   "tensor": "blk.13.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9967582816160268,
+   "retention_sampled": [
+    0.9645562471214539,
+    1.007777451935986
+   ],
+   "sha256": "1bff08dfca7113085564a93cf2407b61979615bf88880275647f9e368b77e557"
+  },
+  {
+   "tensor": "blk.13.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9971977526265393,
+   "retention_sampled": [
+    0.9334216959813834,
+    1.0574785485036289
+   ],
+   "sha256": "cef5138fadec3ea6af3dfe9ab884ed33b9ab0af51dcb45b4a6a4cf6f9dec0e1d"
+  },
+  {
+   "tensor": "blk.13.ffn_down_exps.weight",
+   "type": "Q6_K",
+   "min_cos_swe_vs_donor": 0.9998180005842446,
+   "retention_sampled": [
+    0.9942591690343763,
+    1.0008249070923143
+   ],
+   "sha256": "cc424abb283ddd380ee02732d37c13bfe98f62743a25640f6d62ca75326cc4ba"
+  },
+  {
+   "tensor": "blk.14.ssm_out.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9971110606796965,
+   "rel_change": 0.014789719802635635,
+   "retention": 0.99651463159265,
+   "sha256": "426a25c8e833a93d634c35dfdd9d3febd10ef4b73e0d252c991849cfc74112a1"
+  },
+  {
+   "tensor": "blk.14.ffn_down_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9969253306486945,
+   "rel_change": 0.02056936224966916,
+   "retention": 0.989916199833688,
+   "sha256": "036e86111e325dde6102ecbe4f567e9747199fbad5932b83d1998a1dbd9c5a95"
+  },
+  {
+   "tensor": "blk.14.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9967551508030774,
+   "rel_change": 0.0018432218165105047,
+   "retention": 0.9779761589185704,
+   "sha256": "85933ea096d42c25f1774bae0ec1b945954be03180a5381a0c1d9d52e14a0a70"
+  },
+  {
+   "tensor": "blk.14.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9968028478281731,
+   "rel_change": 0.0013331351819616786,
+   "retention": 1.0122780309461088,
+   "sha256": "f3df67bb445a68815f52209be4c6309d9fe4f371208a1f573860433d0724b74d"
+  },
+  {
+   "tensor": "blk.14.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0000000000000002,
+   "rel_change": 0.0007864609028466939,
+   "retention": 1.0,
+   "sha256": "782fb34d4acdb4ebff1f3f1a52600ec051493cde6ee8965a6eedf60db142e32e"
+  },
+  {
+   "tensor": "blk.14.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 0.9999999999999999,
+   "rel_change": 0.0030932749251059224,
+   "retention": 1.0,
+   "sha256": "0adb598dc9e177a1413ea2dab1d1b412333627069ab57e8016769d106b19595b"
+  },
+  {
+   "tensor": "blk.14.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9968764051854192,
+   "retention_sampled": [
+    0.9793772115111932,
+    1.0421824904230486
+   ],
+   "sha256": "b14cce2af10fb1b1eb081210c16d99a4ad9cc33cec5097e481aa0a583dda3a47"
+  },
+  {
+   "tensor": "blk.14.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9972584605693829,
+   "retention_sampled": [
+    0.9516207020434868,
+    1.0541798374562066
+   ],
+   "sha256": "e7fce4a7cb53f94d6b9f31eb5486a5f03142c3f95f8475a40b67d2fcd96ad2c4"
+  },
+  {
+   "tensor": "blk.14.ffn_down_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9970346341037248,
+   "retention_sampled": [
+    0.9835127893179371,
+    1.0054381739001537
+   ],
+   "sha256": "57650ea7b8af1d9d09586d49a4f202a007be4c41f60c8f0a16313fa1ab4ed38c"
+  },
+  {
+   "tensor": "blk.15.attn_output.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9971352909582466,
+   "rel_change": 0.013936723355483904,
+   "retention": 1.0028616335390128,
+   "sha256": "41341d5b9cc9b160dbe1efd0a9d94c1ec6ee6b05f8ab3ed00c23f4c066da84ef"
+  },
+  {
+   "tensor": "blk.15.ffn_down_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9970341005091958,
+   "rel_change": 0.01768825573448085,
+   "retention": 1.001899490097663,
+   "sha256": "72ebdddde235edeb84d59c8c7e98883d39f8d0fe84ea40eb07398b111049d688"
+  },
+  {
+   "tensor": "blk.15.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9968018509277632,
+   "rel_change": 0.0017618729954420645,
+   "retention": 1.0175261100324478,
+   "sha256": "ffa0e13f071b8a78c7791491826d2ae324ea6a6f1e5524e50223bf9f8c600045"
+  },
+  {
+   "tensor": "blk.15.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9968884899842927,
+   "rel_change": 0.001306307367637845,
+   "retention": 0.999450379494322,
+   "sha256": "4ea2fb27f79a94577820fa1dd1e9657c0254e066d9dc0b84ff576f50f3891325"
+  },
+  {
+   "tensor": "blk.15.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.0008148177965757838,
+   "retention": 1.0,
+   "sha256": "b2e964a53f6c95e13d7b99a23327ec6411a3f3598ae1b16d6e0ad56586f7e163"
+  },
+  {
+   "tensor": "blk.15.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0000000000000002,
+   "rel_change": 0.002645838625815286,
+   "retention": 1.0,
+   "sha256": "45cbefac76e942abffd9f47e01eccaf555e5f277d1466c1826ee42fcf2cb4211"
+  },
+  {
+   "tensor": "blk.15.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9967742955767537,
+   "retention_sampled": [
+    0.9362274413174081,
+    1.0210448471753586
+   ],
+   "sha256": "c6cb90f4780ea5937220f64a4cc853e000b3d0835d3b4ff57e9a23fd35938bab"
+  },
+  {
+   "tensor": "blk.15.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9971507525944935,
+   "retention_sampled": [
+    0.9677687029029733,
+    1.0226726329954758
+   ],
+   "sha256": "ede589b5c473cfc1ca814cdc1c16d483faf1100a18329c06645c7cf391de6a99"
+  },
+  {
+   "tensor": "blk.15.ffn_down_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9972143139358302,
+   "retention_sampled": [
+    0.9911089192508432,
+    1.011074557346101
+   ],
+   "sha256": "3d511a13e699734ab692d02a84f97b1a456913353a61c7ec5dd0c6b09be1b2d4"
+  },
+  {
+   "tensor": "blk.16.ssm_out.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9971973623593983,
+   "rel_change": 0.016094618281936247,
+   "retention": 0.9960292083252664,
+   "sha256": "1f5d594321896c5177c8d776b828244e0e696d1b2c3c96c7666cc6bd56b22a21"
+  },
+  {
+   "tensor": "blk.16.ffn_down_shexp.weight",
+   "type": "Q6_K",
+   "cos_swe_vs_donor": 0.9998069738012444,
+   "rel_change": 0.019423881664042915,
+   "retention": 0.9960685719397473,
+   "sha256": "a32678aa0de0241f0037c54ec17dde169e243f6af25c4872f36cc6a75cc826bb"
+  },
+  {
+   "tensor": "blk.16.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9968368756163278,
+   "rel_change": 0.0017654498055646463,
+   "retention": 1.0153519875218573,
+   "sha256": "745eaf557ca410385be2a653522c6c5444ac7e687f52f96ecf4a71b8295ccccf"
+  },
+  {
+   "tensor": "blk.16.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9968593440787221,
+   "rel_change": 0.0012829838027497858,
+   "retention": 0.9929135786551309,
+   "sha256": "169263286b1fc5620b7b4218aada40c2987a74760c454ce1698854ecdf58a411"
+  },
+  {
+   "tensor": "blk.16.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 0.9999999999999998,
+   "rel_change": 0.0008076983651781977,
+   "retention": 1.0,
+   "sha256": "e39cbaa077ccf62f3c6189cfe8a9036a52e52f55230ca9e42ae839d6c15b5512"
+  },
+  {
+   "tensor": "blk.16.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.0026485600461534113,
+   "retention": 1.0,
+   "sha256": "e191fb95829c8371a4f86455176a03a7ccbbb8b0b1409c5f13f7c6b974479ba6"
+  },
+  {
+   "tensor": "blk.16.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9971036535886525,
+   "retention_sampled": [
+    0.9623633297419019,
+    1.0435299468770112
+   ],
+   "sha256": "b26c3da85633adba165dc53b00ccd88d3089656c8016d23c57ab22d388c36727"
+  },
+  {
+   "tensor": "blk.16.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9969889326221668,
+   "retention_sampled": [
+    0.9693566244496421,
+    1.0238604878714492
+   ],
+   "sha256": "b3352df0b7b8c0a9a5464ebcc93452007e85a32f4e9032b663fc8fc9d6173f25"
+  },
+  {
+   "tensor": "blk.16.ffn_down_exps.weight",
+   "type": "Q6_K",
+   "min_cos_swe_vs_donor": 0.9998288500390325,
+   "retention_sampled": [
+    0.9964988195118973,
+    1.0029019041897795
+   ],
+   "sha256": "5fa8fcc67629c1d46368906962784c2f53683eae10e2c3d5bbcf369938bdcd4e"
+  },
+  {
+   "tensor": "blk.17.ssm_out.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.997186067609901,
+   "rel_change": 0.016549602812372076,
+   "retention": 0.9950962814478299,
+   "sha256": "97e76bec05ac56c3be68e51ae932df2c3530ed43a58ec1346e08aae0b07e5f46"
+  },
+  {
+   "tensor": "blk.17.ffn_down_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9970553126668875,
+   "rel_change": 0.01701103599314419,
+   "retention": 0.994759320234623,
+   "sha256": "dfc5d02219b4e390274ff6fb23fd506fa423c02a93fb9317472041ff6e0838d7"
+  },
+  {
+   "tensor": "blk.17.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9968063372436275,
+   "rel_change": 0.0016649792553585807,
+   "retention": 1.003275606654472,
+   "sha256": "7485245ba15c93051d32dc10e6fea0265de71201d2f4a6dc0d6cb613a3a9d4b6"
+  },
+  {
+   "tensor": "blk.17.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9968392766120466,
+   "rel_change": 0.0012631099562363868,
+   "retention": 1.018991979120054,
+   "sha256": "3a79d4f123196526d61c792cfc239b9bab5cef113669ddfd5a4fa396acefc966"
+  },
+  {
+   "tensor": "blk.17.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.0008275347212324677,
+   "retention": 1.0,
+   "sha256": "ed9a94e3fb138afe3f3ad16eb98d902556604f97b2e0e7ec5c9c68607fd69f15"
+  },
+  {
+   "tensor": "blk.17.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.0023370397206074543,
+   "retention": 1.0,
+   "sha256": "bb0ac6e5c2ec93360d96543eac6e5782b18ec41c678795dfa532e9f00c6ff261"
+  },
+  {
+   "tensor": "blk.17.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9967550534119335,
+   "retention_sampled": [
+    0.9616049007197194,
+    1.0233412021982071
+   ],
+   "sha256": "4d97d5e0b51ba0d8e0a8a7b36031d3a55cf8c3083cce388885de0d047176d410"
+  },
+  {
+   "tensor": "blk.17.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9972312067896415,
+   "retention_sampled": [
+    0.9382907619690676,
+    1.0465553578068558
+   ],
+   "sha256": "720dc2edf933e90114c25836819436dbec8fa84c60b235768c7dc7f8f4babdd5"
+  },
+  {
+   "tensor": "blk.17.ffn_down_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9971516719534148,
+   "retention_sampled": [
+    0.9924072721882617,
+    1.004867088270873
+   ],
+   "sha256": "02a5d349aa1f03f7015632b4f1b799e54a68c3b1acc88b4ef897637b4e54178c"
+  },
+  {
+   "tensor": "blk.18.ssm_out.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9971131858038124,
+   "rel_change": 0.01668513986504514,
+   "retention": 0.9951686101325974,
+   "sha256": "9184e0da904411f74dbc66672a54464b33c4915e05f9724d4eb9b4904aa9002d"
+  },
+  {
+   "tensor": "blk.18.ffn_down_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9969629910093072,
+   "rel_change": 0.020202246132446876,
+   "retention": 1.0027338717487517,
+   "sha256": "b060926974d2124fece4ae599155ea4c4256479e81e4c2938d42ba1cad46a991"
+  },
+  {
+   "tensor": "blk.18.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9967341759802104,
+   "rel_change": 0.0015615486020386696,
+   "retention": 0.9541074611919296,
+   "sha256": "138033413200dfbd458e5e58f0176b7a7d91573eb70db036d68b761e5adf10f3"
+  },
+  {
+   "tensor": "blk.18.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9968264023149147,
+   "rel_change": 0.0012407691337288933,
+   "retention": 1.017256612587184,
+   "sha256": "bec68fa31fdc962efd020556bc283936a2d1a01bdef3eb2f6f59e5320532e5ae"
+  },
+  {
+   "tensor": "blk.18.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0000000000000002,
+   "rel_change": 0.0008772112074634336,
+   "retention": 1.0,
+   "sha256": "0ffd80321b9e0c139a62300840de706931cbeb4c6e8d907256533115f29e5c08"
+  },
+  {
+   "tensor": "blk.18.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.0025068220772352643,
+   "retention": 1.0,
+   "sha256": "27a002d54dbef09164b2ad483b2d308a8b1987de5a84316543745f6a078bae41"
+  },
+  {
+   "tensor": "blk.18.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9967768663873686,
+   "retention_sampled": [
+    0.9702768856535298,
+    1.0265639820017902
+   ],
+   "sha256": "e966c3a3cc4729ff08070d7f48459ecba3fe725b1f8f5a9e07c985740707b808"
+  },
+  {
+   "tensor": "blk.18.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9972732922128456,
+   "retention_sampled": [
+    0.9331833886528433,
+    1.0170177219709073
+   ],
+   "sha256": "04c91f777b7a150ed9047199981709f41e7b030a37a5cc2315f656f6e24f948e"
+  },
+  {
+   "tensor": "blk.18.ffn_down_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9971258748693024,
+   "retention_sampled": [
+    0.9951386671486216,
+    1.0092382496392918
+   ],
+   "sha256": "48197040feaf4b6f233d8dc386711d3f34b9f9078b90a31a60328204e908b386"
+  },
+  {
+   "tensor": "blk.19.attn_output.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9971053308663771,
+   "rel_change": 0.012749262146187558,
+   "retention": 0.9935221884331,
+   "sha256": "cbb1634c22f3444ed54da6455deb752584fa078c6cd6d88517e52213f09f85ea"
+  },
+  {
+   "tensor": "blk.19.ffn_down_shexp.weight",
+   "type": "Q6_K",
+   "cos_swe_vs_donor": 0.9997963722265539,
+   "rel_change": 0.015705904103073317,
+   "retention": 0.9996409055866511,
+   "sha256": "468c508de58b8fcd284ac61666712449527d3b7aaf785e6abb738f4145f3b853"
+  },
+  {
+   "tensor": "blk.19.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9966978696554397,
+   "rel_change": 0.0016229037370081348,
+   "retention": 0.9896595287001337,
+   "sha256": "7c0d085f6b961e7622b209cd871d32f6482736637f377916eae9c2a9c0ef85bc"
+  },
+  {
+   "tensor": "blk.19.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9968862024780518,
+   "rel_change": 0.0012595458944376363,
+   "retention": 0.9555477463702565,
+   "sha256": "4e0ed5c15fd123abd4235dd42751cbcc4d9cf1b68dd78f2b3103011c0ddc52f3"
+  },
+  {
+   "tensor": "blk.19.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.0009196338448138228,
+   "retention": 1.0,
+   "sha256": "d0d55c6104e64a16397e19d4b10a25cd120d5a0e8ef05bfa0cc1aa1c60609c14"
+  },
+  {
+   "tensor": "blk.19.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 0.9999999999999999,
+   "rel_change": 0.002662876162282246,
+   "retention": 1.0,
+   "sha256": "5f5b03b59ffbdd3bb516884c90267bca23fb5f413245b68fed38b79801940dc4"
+  },
+  {
+   "tensor": "blk.19.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.996838808262265,
+   "retention_sampled": [
+    0.9506594934507537,
+    1.0169367505559275
+   ],
+   "sha256": "a8e03e43e321917de231fa3728d0cc7d4da21659b0933833091d6653135763e5"
+  },
+  {
+   "tensor": "blk.19.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9970984837207088,
+   "retention_sampled": [
+    0.9339475655483496,
+    1.0179785607532021
+   ],
+   "sha256": "5c809042e092e9ecd064919f1862da26c2b24bc533d4ea62e019aaf7a5eca42b"
+  },
+  {
+   "tensor": "blk.19.ffn_down_exps.weight",
+   "type": "Q6_K",
+   "min_cos_swe_vs_donor": 0.9998289888050684,
+   "retention_sampled": [
+    0.9969617999408681,
+    1.0031274390583567
+   ],
+   "sha256": "47ec5ae87cedf6f076f977baac771eb54513d5664f62cdd565b1145fda1e49f5"
+  },
+  {
+   "tensor": "blk.20.ssm_out.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9970431194213053,
+   "rel_change": 0.016002174717690578,
+   "retention": 0.999364355181882,
+   "sha256": "92e56684ecb923609f17e0e5755855f198a688dee8968b1f0ffd3cde0893a732"
+  },
+  {
+   "tensor": "blk.20.ffn_down_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9969579237134811,
+   "rel_change": 0.016477500058560756,
+   "retention": 0.9989591099137214,
+   "sha256": "c96ebeeaf871220f567184188a2ec316c42d661b45d37301fbaf935ccd1bed86"
+  },
+  {
+   "tensor": "blk.20.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9966681745283841,
+   "rel_change": 0.001739542685188043,
+   "retention": 0.9898239244642205,
+   "sha256": "901972faf5573664fbd2237d70919e5aef691cd7c80d2cfcd7e3f04887e908db"
+  },
+  {
+   "tensor": "blk.20.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9968600051654417,
+   "rel_change": 0.0013124068853986454,
+   "retention": 1.051047205667777,
+   "sha256": "48a5e33e5c20e0a36581d8509e6b9fbedb0ea90a2ed315118f15b184ae42f824"
+  },
+  {
+   "tensor": "blk.20.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.0009227430984626299,
+   "retention": 1.0,
+   "sha256": "57dff1e733725f8b7ea2197c247aa155ca120b8dca1b98563f5b58fd24db4b70"
+  },
+  {
+   "tensor": "blk.20.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 0.9999999999999998,
+   "rel_change": 0.002798568106160687,
+   "retention": 1.0,
+   "sha256": "785b13ed253b045f8172749758d7e3d6d251e57867888ba3916291151d7d1439"
+  },
+  {
+   "tensor": "blk.20.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.996771397176224,
+   "retention_sampled": [
+    0.9626565551324529,
+    1.0601310872338483
+   ],
+   "sha256": "ece2384ea9f25ad469291fc67af38bc79adb3df1558268ca54c852ccdd07afef"
+  },
+  {
+   "tensor": "blk.20.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9970543360269396,
+   "retention_sampled": [
+    0.9396363662438246,
+    1.0585981663254151
+   ],
+   "sha256": "6094173e4e90f4fddc1984ade2fe46af0781be28707144b5ffd6a4efe9649b0a"
+  },
+  {
+   "tensor": "blk.20.ffn_down_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.996949479255424,
+   "retention_sampled": [
+    0.980170674938098,
+    1.009312626019315
+   ],
+   "sha256": "fae385a8c82206099090dfd7511f84ee6141963df166cef7a7a1b99ecb724a10"
+  },
+  {
+   "tensor": "blk.21.ssm_out.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9970896594498591,
+   "rel_change": 0.014013267416834802,
+   "retention": 0.9951940863011653,
+   "sha256": "520e4207b99450176986f917938b9720b78612f3ce01f6165f5233098a6625a9"
+  },
+  {
+   "tensor": "blk.21.ffn_down_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9967925422182837,
+   "rel_change": 0.02003672075663422,
+   "retention": 0.9890677367841217,
+   "sha256": "4345cdfb1a5c2336c8ddb34aca0757233b20bc3138ef059aeb8913227b2ec0c2"
+  },
+  {
+   "tensor": "blk.21.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9965156518766403,
+   "rel_change": 0.0017299167624366973,
+   "retention": 1.0273808146479164,
+   "sha256": "86eae161955d0720fd97eefe59c35a81ca5c2f2bddceedf17a9abaeb57cb826b"
+  },
+  {
+   "tensor": "blk.21.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9968034013348286,
+   "rel_change": 0.0013040064833795438,
+   "retention": 0.9891556118382331,
+   "sha256": "33c5c6a1062688763d0a28785773c3ecc6aac364b482d8c92e5c88d8896d06f8"
+  },
+  {
+   "tensor": "blk.21.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.000896315140324523,
+   "retention": 1.0,
+   "sha256": "5b45c7e7a05020bad870dbdb09786d619a13d28fda596390af9a1f38d1fa50ee"
+  },
+  {
+   "tensor": "blk.21.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.00315126200178017,
+   "retention": 1.0,
+   "sha256": "4ad625dec4b3091a710fc0e21d6fefeb432b6f20bd3db4416632e60504e5958a"
+  },
+  {
+   "tensor": "blk.21.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9969380167229149,
+   "retention_sampled": [
+    0.9701453437820321,
+    1.0366352339389058
+   ],
+   "sha256": "b092ccf59728cf1c63e51a5c5015673df9a2ec984e9ce567ac4db794ff1fc1a6"
+  },
+  {
+   "tensor": "blk.21.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9970182377810043,
+   "retention_sampled": [
+    0.9538365484478152,
+    1.0943487531072187
+   ],
+   "sha256": "02e25879cab92a159949d386639196c0586a1bf858002a63f735eeedd7891e27"
+  },
+  {
+   "tensor": "blk.21.ffn_down_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9970431812961357,
+   "retention_sampled": [
+    0.9862916729539036,
+    1.007719588091192
+   ],
+   "sha256": "b5750b299437485937bfccf994156a7ae146ea57702a35594149bea2a6fedbb7"
+  },
+  {
+   "tensor": "blk.22.ssm_out.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9969480672830521,
+   "rel_change": 0.013315047824777144,
+   "retention": 0.997357584655711,
+   "sha256": "a77f1759c28a44a18ad3f19a9341f61256599df7c128742a89c19302a7c3ded1"
+  },
+  {
+   "tensor": "blk.22.ffn_down_shexp.weight",
+   "type": "Q6_K",
+   "cos_swe_vs_donor": 0.9997705121323641,
+   "rel_change": 0.0182237387917449,
+   "retention": 0.9977525157861351,
+   "sha256": "94f2dd199ee7fc5e7334fbffe0df783874dc9792d4c45d23b7d0314eab9792e6"
+  },
+  {
+   "tensor": "blk.22.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9966027223395956,
+   "rel_change": 0.0017947745387868331,
+   "retention": 0.9792284718410227,
+   "sha256": "65365854c3c6d4cfa1815e232c0569c2952fed28f8c1d47eccbd4ab707237eda"
+  },
+  {
+   "tensor": "blk.22.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9967445797997055,
+   "rel_change": 0.001279739760918342,
+   "retention": 1.0265240426744096,
+   "sha256": "f6d8a2763948960f75c2723b593af8162b7c3cc926c98ece24a2978af768cdd8"
+  },
+  {
+   "tensor": "blk.22.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.0008066645614390179,
+   "retention": 1.0,
+   "sha256": "e2f564192c40dc0eb190355b9d2575fb74eff71385aeec2b0e176605fee5d91a"
+  },
+  {
+   "tensor": "blk.22.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0000000000000002,
+   "rel_change": 0.0033249589088338426,
+   "retention": 1.0,
+   "sha256": "69cdc7e42e54d0651cd7f985e1491df7c0c7f684bf6e8811bdfe03c9e1c990c7"
+  },
+  {
+   "tensor": "blk.22.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9969751175717159,
+   "retention_sampled": [
+    0.9855855453244647,
+    1.0657568532438195
+   ],
+   "sha256": "db9e9602a71ffb42b197408758ccc10a90a0b02e429296946672d199dc8d0485"
+  },
+  {
+   "tensor": "blk.22.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9972097813489273,
+   "retention_sampled": [
+    0.9263090789249203,
+    1.0442373685889288
+   ],
+   "sha256": "563a28b4bc55a0e43f533988e91c37bc65af044b94869431e5a15e1f6375387c"
+  },
+  {
+   "tensor": "blk.22.ffn_down_exps.weight",
+   "type": "Q6_K",
+   "min_cos_swe_vs_donor": 0.9998152582969912,
+   "retention_sampled": [
+    0.9954772835212768,
+    1.0064880989720941
+   ],
+   "sha256": "39a60fd6073e300e569f0380130a4efc3e9bd0d65b9e12d8e4407eb04f5032da"
+  },
+  {
+   "tensor": "blk.23.attn_output.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9969850505151397,
+   "rel_change": 0.012376913092307783,
+   "retention": 0.9967290569775503,
+   "sha256": "26e4c1c9fbdc79e9307f48216a8c268485315d9c4391b90deedc1bd369a83a54"
+  },
+  {
+   "tensor": "blk.23.ffn_down_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9970359181472099,
+   "rel_change": 0.014113385025268885,
+   "retention": 0.9876775424744998,
+   "sha256": "06364fb8db6b9b65355b464ebce9eaf3f64b7abf18aba0b5286d3c8c9d04119b"
+  },
+  {
+   "tensor": "blk.23.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9968655597398228,
+   "rel_change": 0.00196265539085253,
+   "retention": 1.0185680909555204,
+   "sha256": "765234a36484ad0dc113c91030c75b5e9490ec55578d673d913637d858eab30e"
+  },
+  {
+   "tensor": "blk.23.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9968040889613026,
+   "rel_change": 0.0012738570843037372,
+   "retention": 0.9967968279963106,
+   "sha256": "a689ec62c40cc7c6508e3ea5165e35f3dbfd27b8663adca771e706736b4a254e"
+  },
+  {
+   "tensor": "blk.23.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.0008299771023472954,
+   "retention": 1.0,
+   "sha256": "4fd33768923d6ec224de863955a4d4b5edc6f2237a3492bd97d9e2ff794fbea2"
+  },
+  {
+   "tensor": "blk.23.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0000000000000002,
+   "rel_change": 0.003341207058183038,
+   "retention": 1.0,
+   "sha256": "dcb97a76831b8776d021cf5f15628774c10340baae713b4214fa112d70b16bc6"
+  },
+  {
+   "tensor": "blk.23.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9971549891493902,
+   "retention_sampled": [
+    0.9777278302009932,
+    1.0251509882373537
+   ],
+   "sha256": "312af97c6ea3cf383fc48b563da32f7c39bf7e561b125cfd762ecc10c203d1c1"
+  },
+  {
+   "tensor": "blk.23.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9971389483399906,
+   "retention_sampled": [
+    0.920431787227495,
+    1.024300201611421
+   ],
+   "sha256": "9d5a2b2ed090aaea2f5a4bd86ef060fbdee6c17b44a6a662395207baed14afd1"
+  },
+  {
+   "tensor": "blk.23.ffn_down_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9962454831936248,
+   "retention_sampled": [
+    0.9896075516574888,
+    1.0039541401640983
+   ],
+   "sha256": "891577025daea2c116080dca0c696fbc0c8e822253a5bbfbe2029c835e331065"
+  },
+  {
+   "tensor": "blk.24.ssm_out.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9971000870533377,
+   "rel_change": 0.013855150501785417,
+   "retention": 0.9952877083166413,
+   "sha256": "7a29cfacae876a4b11ba5ec9b242423d2277894c142142eac6e2a26cf9703d49"
+  },
+  {
+   "tensor": "blk.24.ffn_down_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9970932833772258,
+   "rel_change": 0.019593011541480403,
+   "retention": 0.9880193591055009,
+   "sha256": "3e0efb26d99ec4c1a3dde024d41e2519d53da5a45bf3f4766279a1c2798e013e"
+  },
+  {
+   "tensor": "blk.24.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9967792501601193,
+   "rel_change": 0.0017328505640018903,
+   "retention": 0.9905423127444611,
+   "sha256": "3a14b195355918cebd6cffbafd7714ac4d1cc0a808131190a82392aa29c796d4"
+  },
+  {
+   "tensor": "blk.24.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9968372879741294,
+   "rel_change": 0.001231497937560587,
+   "retention": 1.01352505353073,
+   "sha256": "96e10f28b5d500e707dd9bdfd6550161b9bd3a9204f11fa85998a98422d1c9d2"
+  },
+  {
+   "tensor": "blk.24.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0000000000000002,
+   "rel_change": 0.0008325063646943566,
+   "retention": 1.0,
+   "sha256": "a5b986ba1a5109bd57972d20becd0397406e32b10dfdc5a7501692e1ca53bb18"
+  },
+  {
+   "tensor": "blk.24.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.0029705696775791817,
+   "retention": 1.0,
+   "sha256": "053e0bdb9b16027451e431bea608075b91204893d186cec35c07a528e8a194c2"
+  },
+  {
+   "tensor": "blk.24.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9970171402112844,
+   "retention_sampled": [
+    0.9575314902724656,
+    1.0533952190849152
+   ],
+   "sha256": "c9bf22ff989869455235c191cb627dcd3db3239bf5f8530f5949505a432c4f7f"
+  },
+  {
+   "tensor": "blk.24.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9969108659493809,
+   "retention_sampled": [
+    0.9169425430082809,
+    1.038653847205935
+   ],
+   "sha256": "902816393da2750b215b8197145bf4a9b468e91a6d846195222bb1de916d29c1"
+  },
+  {
+   "tensor": "blk.24.ffn_down_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9971923877112158,
+   "retention_sampled": [
+    0.9954891830310728,
+    1.013536009950457
+   ],
+   "sha256": "77a612d93588d39d86467720ea35b2ccf9a475e554fb6f46b44405eba60d827a"
+  },
+  {
+   "tensor": "blk.25.ssm_out.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9971438714878363,
+   "rel_change": 0.014829098018887137,
+   "retention": 1.0019791252106798,
+   "sha256": "b5629d869aade31faa45a34a0f3a4d647f02cd2a93eb5e52304ee4df81f463ac"
+  },
+  {
+   "tensor": "blk.25.ffn_down_shexp.weight",
+   "type": "Q6_K",
+   "cos_swe_vs_donor": 0.9998017778668137,
+   "rel_change": 0.01540876791456221,
+   "retention": 0.9975835814461943,
+   "sha256": "00111266e711937c0b1a97afd1ce2ffb68690b3f9450def611f7094723a6d145"
+  },
+  {
+   "tensor": "blk.25.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9966914639854096,
+   "rel_change": 0.0017117868583526642,
+   "retention": 1.0082908383334865,
+   "sha256": "612931ac0291bc5bd76ed05464fa8e28698211a2998984f0cff05d4c593dab9a"
+  },
+  {
+   "tensor": "blk.25.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9967548956789204,
+   "rel_change": 0.001228673438755041,
+   "retention": 0.9967463439353558,
+   "sha256": "0ef9262ce165b4c95d585eb19cc7640ad5ee4c48712238e88b6c139b67f96e5b"
+  },
+  {
+   "tensor": "blk.25.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0000000000000002,
+   "rel_change": 0.0008909940533272838,
+   "retention": 1.0,
+   "sha256": "ba28eb158c47745d0595d7da00f6f5ac3a5093dd434051e0d5ed9f3a08880b5e"
+  },
+  {
+   "tensor": "blk.25.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.0037287019305788324,
+   "retention": 1.0,
+   "sha256": "3f204792b6e85c6bc22d07e6dddba87dbad96232c451969daa6ce53aaf910136"
+  },
+  {
+   "tensor": "blk.25.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9969467577224613,
+   "retention_sampled": [
+    0.9696648991491467,
+    1.0501519636995396
+   ],
+   "sha256": "b9ecad9dc6194c63bda1612dc8cbdabc8d3e7da78ceb39a20aa8c648db5f413d"
+  },
+  {
+   "tensor": "blk.25.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.997176481343786,
+   "retention_sampled": [
+    0.9859335791188782,
+    1.0459477676890623
+   ],
+   "sha256": "cbbfed2886e2a8ff34547b02b57b66a1775ccacf04b931cc02a25b6e9d88c109"
+  },
+  {
+   "tensor": "blk.25.ffn_down_exps.weight",
+   "type": "Q6_K",
+   "min_cos_swe_vs_donor": 0.9998244195950436,
+   "retention_sampled": [
+    0.9980216969917968,
+    1.0013866471221329
+   ],
+   "sha256": "45c6d887bc328d92982d54026efa1aa4235cf7912e589d80de728f3404a86037"
+  },
+  {
+   "tensor": "blk.26.ssm_out.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9970955813681973,
+   "rel_change": 0.014637331203545746,
+   "retention": 0.994699727132851,
+   "sha256": "d0428ad37aa030ff98d7c4b1197ca93a25947dc7fa10aaccea5c37108cabc348"
+  },
+  {
+   "tensor": "blk.26.ffn_down_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9968241779551339,
+   "rel_change": 0.018727633515830212,
+   "retention": 0.9945651401572375,
+   "sha256": "e2282063da9ae3d983bdc768abb397eb81b64d144c11c1bc739d3f69842b8390"
+  },
+  {
+   "tensor": "blk.26.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9967224597782626,
+   "rel_change": 0.0018199242966670018,
+   "retention": 1.0257888066051506,
+   "sha256": "2718ef17e0cd0921980b07c4e2defabfda688e57aabae77680487752c8100002"
+  },
+  {
+   "tensor": "blk.26.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9967361074382062,
+   "rel_change": 0.0012272782183715381,
+   "retention": 0.9864364218500783,
+   "sha256": "541f71b1f8d3e7bacc20c302900b128686024d877a3e999b10e4d010f927e0b7"
+  },
+  {
+   "tensor": "blk.26.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.0008774396005808651,
+   "retention": 1.0,
+   "sha256": "5b6fa5f7776d3cc7ba76dcf3fe0b3899c786b6c388992e769e5417a81ef88247"
+  },
+  {
+   "tensor": "blk.26.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.002877093847629988,
+   "retention": 1.0,
+   "sha256": "b8cc19f18d6cc92c565e614574c395629e3c049771f808dfc89842c66ece3567"
+  },
+  {
+   "tensor": "blk.26.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9971077372253762,
+   "retention_sampled": [
+    0.9328678894539566,
+    1.0620295930180057
+   ],
+   "sha256": "cbb0007d9f76af5a205c4d4f90af632e25b7bb554cbfd91171eddde8c12e1994"
+  },
+  {
+   "tensor": "blk.26.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9972016316881592,
+   "retention_sampled": [
+    0.9659082936768688,
+    1.0581475905541373
+   ],
+   "sha256": "f140f2b1d83bb67c8e77e251279b93bc3de4bbdb7d0a4d68b82c4dd70ed1c945"
+  },
+  {
+   "tensor": "blk.26.ffn_down_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9971530082968618,
+   "retention_sampled": [
+    0.9909435999236802,
+    1.0140855805138704
+   ],
+   "sha256": "8f7c251264636494f882a80d9ac13f444608f556fb8ac3b1ddebd9d635f6ee50"
+  },
+  {
+   "tensor": "blk.27.attn_output.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9971274711133797,
+   "rel_change": 0.01329872418559819,
+   "retention": 0.9947783939873939,
+   "sha256": "926e8429a7b71019ba24823e7ee90fce98700802268874b9b516203d0acce3de"
+  },
+  {
+   "tensor": "blk.27.ffn_down_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9968838241221245,
+   "rel_change": 0.015499133106769198,
+   "retention": 0.9887197289807916,
+   "sha256": "f0d8cc477ff4de8cfcc71cba21a7f9fae6b70bae2c81e13642ecab8abc2a0d1e"
+  },
+  {
+   "tensor": "blk.27.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9967334732077774,
+   "rel_change": 0.001606746291765072,
+   "retention": 1.028680023325908,
+   "sha256": "359413a23cd163f6cebe3a74702d5ed9e09b0e18442256718cf4d13bd7ad681c"
+  },
+  {
+   "tensor": "blk.27.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9968378970436343,
+   "rel_change": 0.0012149711635831215,
+   "retention": 0.9930601947013981,
+   "sha256": "14fc4679d7efa1ccac9ad0e923dc5fe26fd385b46b7e8f9a9a49c754306de556"
+  },
+  {
+   "tensor": "blk.27.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0000000000000002,
+   "rel_change": 0.0009316118003302272,
+   "retention": 1.0000000000000935,
+   "sha256": "e6f6caae24266fa85d3b259f09c2ae4cbfd1972ce31aebef9eddf5af0e354d4e"
+  },
+  {
+   "tensor": "blk.27.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.0026806075502479854,
+   "retention": 1.0,
+   "sha256": "5d58250d6a0285adafcf0b48599ff2208127263d63f3bc771f08199c4058ee51"
+  },
+  {
+   "tensor": "blk.27.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9969379686617594,
+   "retention_sampled": [
+    0.9390891442412934,
+    1.0546372685711682
+   ],
+   "sha256": "84d736ec21f5a952a2cc19e8b11d47906ac4ee4b3980c240b9160cb87b2aca53"
+  },
+  {
+   "tensor": "blk.27.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9969258937608974,
+   "retention_sampled": [
+    0.9550459980985678,
+    1.0702472006514414
+   ],
+   "sha256": "5f838c462b02ca4c00f6ed5ee4526859c2d11b12b579fac40ec106b90f9cbd2e"
+  },
+  {
+   "tensor": "blk.27.ffn_down_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9971277709029984,
+   "retention_sampled": [
+    0.9869419263759229,
+    1.0024898141438514
+   ],
+   "sha256": "30a6a8b2ad1df2f2b2a5d29e7f16c250b6c936fa30b768f01139315da6ed112a"
+  },
+  {
+   "tensor": "blk.28.ssm_out.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9971157611505089,
+   "rel_change": 0.015016216050046957,
+   "retention": 0.9921603619399345,
+   "sha256": "6ca9f0182d65ce9ef3fd3af4619a6917545274aaf0f4d198a7c4be2c54ba14e5"
+  },
+  {
+   "tensor": "blk.28.ffn_down_shexp.weight",
+   "type": "Q6_K",
+   "cos_swe_vs_donor": 0.9997880878116329,
+   "rel_change": 0.018431664595841113,
+   "retention": 0.9983322808380625,
+   "sha256": "bb7780404baf5923cf2db338e462cdb5dd09af46d9489ce5990fd2ccfd2ae56e"
+  },
+  {
+   "tensor": "blk.28.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9966724806692338,
+   "rel_change": 0.001598077288346718,
+   "retention": 1.006935131580994,
+   "sha256": "31b4729dde621f28f0392b9bcca09c05ae4cd9886e9c6062aed9b33bd0c40ca1"
+  },
+  {
+   "tensor": "blk.28.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9968017600660554,
+   "rel_change": 0.0011990399096769783,
+   "retention": 1.0414294485716162,
+   "sha256": "a9ea37a8dbb310b2eece64dbb603bd8df2d303a55bcb5bf77708eae80900ce0f"
+  },
+  {
+   "tensor": "blk.28.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.0009549820894487446,
+   "retention": 1.0,
+   "sha256": "4665a2a5180a0ba10e0dafe876f4525486e6c2a171d7988e2a28df631e6eadfe"
+  },
+  {
+   "tensor": "blk.28.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.003126146381951149,
+   "retention": 1.0,
+   "sha256": "02ba88f5e82c3dc37fe398aaa8f7209b9c4f8828876b20af96cbbec7aa8f42d5"
+  },
+  {
+   "tensor": "blk.28.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9969872596891279,
+   "retention_sampled": [
+    0.9576369188207603,
+    1.0239423290717455
+   ],
+   "sha256": "57884e046b6b921be3ea650764fbf8e96869d693d4a05363cdcb3252a7bd0f90"
+  },
+  {
+   "tensor": "blk.28.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9970431720128617,
+   "retention_sampled": [
+    0.934258427758651,
+    1.0582812334569722
+   ],
+   "sha256": "404ab1f30f61feb12e0217dc6644aafe9dddd932f51066eea865c4c2ceffdf82"
+  },
+  {
+   "tensor": "blk.28.ffn_down_exps.weight",
+   "type": "Q6_K",
+   "min_cos_swe_vs_donor": 0.9998188070774163,
+   "retention_sampled": [
+    0.9957572301822917,
+    1.0030655608518348
+   ],
+   "sha256": "377a34f08b2924899b97cd0c793d3eef60df0b81e8a0743b0f37b3a1943aad08"
+  },
+  {
+   "tensor": "blk.29.ssm_out.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9970866053889229,
+   "rel_change": 0.01429918623160297,
+   "retention": 0.9963688191994615,
+   "sha256": "ac6e0273f9b1550cb8074967cf4cf6504fcf7dc415ee135fb35a933a3328442b"
+  },
+  {
+   "tensor": "blk.29.ffn_down_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9967262115638401,
+   "rel_change": 0.013860892274845835,
+   "retention": 0.9960956528133282,
+   "sha256": "ecf12b5f16b0efb81f73abe60b12d31e98e96b7adcef9db112626372c7d4d4de"
+  },
+  {
+   "tensor": "blk.29.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9966593296214453,
+   "rel_change": 0.0015623258496176228,
+   "retention": 0.9929058790306764,
+   "sha256": "6b935f3afc61e2fb96998b8333985dc1a0ddcd4347845ef8826f7643237ef0ea"
+  },
+  {
+   "tensor": "blk.29.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9967794936920129,
+   "rel_change": 0.001264044752405448,
+   "retention": 1.0439261445699126,
+   "sha256": "df78f2ca745823eabf4c6d66b75a6f5c86245d62c2dd9cc3de3f2da607bc2b7c"
+  },
+  {
+   "tensor": "blk.29.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 0.9999999999999999,
+   "rel_change": 0.0010258299663741676,
+   "retention": 1.0,
+   "sha256": "1424fb2cf2123ba0582bdba8f9ce87638c18a44d14a052a6667b50db90c9a7ca"
+  },
+  {
+   "tensor": "blk.29.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.0029737611413264043,
+   "retention": 1.0,
+   "sha256": "9a3fdc0ebd6ce884ab8ba21582c8ebebfe4899eeafb45286bfb8b313a87ec55c"
+  },
+  {
+   "tensor": "blk.29.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9970459170910811,
+   "retention_sampled": [
+    0.9738567231211527,
+    1.046865203582296
+   ],
+   "sha256": "1c0558e40e99a38e0d3531b121532da591ab323d3ba9188ca1f8df9f5b630aca"
+  },
+  {
+   "tensor": "blk.29.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9968746444305989,
+   "retention_sampled": [
+    0.9597656408897113,
+    1.0441034517962693
+   ],
+   "sha256": "ffb5a794fa99a912ccc4bd62b407f85ca205910fc5d0e9a4def0050c2e91519c"
+  },
+  {
+   "tensor": "blk.29.ffn_down_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9970756085049043,
+   "retention_sampled": [
+    0.9880623648455841,
+    1.0015969509053828
+   ],
+   "sha256": "6772ac39ffe234f4486c7f25c4eb1e3df6ba3af2a1dc6afdebceaa8d9896cd60"
+  },
+  {
+   "tensor": "blk.30.ssm_out.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9970254904538232,
+   "rel_change": 0.013572432465846622,
+   "retention": 0.9903132154603491,
+   "sha256": "904a91de13bf3cd974f12e2a12a8c5e19564a1b8fd9ba10cfa977b7024e0577c"
+  },
+  {
+   "tensor": "blk.30.ffn_down_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9967825382266717,
+   "rel_change": 0.016548183713079614,
+   "retention": 0.996276730454671,
+   "sha256": "c104513f44044ba8a7f32a227240555943831b81d0098536c8ad423c397f9063"
+  },
+  {
+   "tensor": "blk.30.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9966385076281826,
+   "rel_change": 0.0014801062676370305,
+   "retention": 0.954292665449455,
+   "sha256": "cf44acffc080dfffeed6bb1aedf48305879a107e2fbc51dd6955cc0578bc785b"
+  },
+  {
+   "tensor": "blk.30.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9967564938471022,
+   "rel_change": 0.0013017098871355318,
+   "retention": 1.0263072218329008,
+   "sha256": "7b5b5ab2e11a2ab7457651d6734012c290733f0905dc39d1a7bd0db2d0945378"
+  },
+  {
+   "tensor": "blk.30.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 0.9999999999999999,
+   "rel_change": 0.001096259135440201,
+   "retention": 1.0,
+   "sha256": "148ad45bfba32fa00583c34e731c4e3a2070f1740c2e2ddeda21a27c76dcba88"
+  },
+  {
+   "tensor": "blk.30.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.003195542647384143,
+   "retention": 1.0,
+   "sha256": "9ef358f76d6de265367a14a51db9bfa090ebb123888fac75e5d5c890bab4e869"
+  },
+  {
+   "tensor": "blk.30.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9969291450816088,
+   "retention_sampled": [
+    0.9600785593531084,
+    1.0313670486640845
+   ],
+   "sha256": "720f482012da4b1bc7c6377ff550ec421b92e839d48b152f8c07703717767295"
+  },
+  {
+   "tensor": "blk.30.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9971386629206693,
+   "retention_sampled": [
+    0.9575501228629802,
+    1.047104128440051
+   ],
+   "sha256": "d267eb6014ef2a51c869e7c57e7187f41da60a7d504170e642a44d34fff594d2"
+  },
+  {
+   "tensor": "blk.30.ffn_down_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9971176021798633,
+   "retention_sampled": [
+    0.9752370966061685,
+    1.0105044060628179
+   ],
+   "sha256": "c3e5b17211048cd77f47419b112d0556f523fd11696bad67cb2108a3f48e1b9b"
+  },
+  {
+   "tensor": "blk.31.attn_output.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9970280965146106,
+   "rel_change": 0.011235696723065848,
+   "retention": 0.9932777269439893,
+   "sha256": "d2eed6e32c945b9e0af06b1424e8c4ddbfcd2e5c05f1206e74a74a25de5a0e1d"
+  },
+  {
+   "tensor": "blk.31.ffn_down_shexp.weight",
+   "type": "Q6_K",
+   "cos_swe_vs_donor": 0.9997818164903842,
+   "rel_change": 0.01550107838690666,
+   "retention": 0.9956364529048607,
+   "sha256": "8e77cca3509864377c8fb84cbd488cf45e77df0eabdad1d17d05b933c1ff8fbf"
+  },
+  {
+   "tensor": "blk.31.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9964412568401156,
+   "rel_change": 0.0014956361226660018,
+   "retention": 1.0064322707660498,
+   "sha256": "70f66b28f761ec8a76885f099a1ed6fd4e40c5a13c7ccb7ec165a081c5ccb2f8"
+  },
+  {
+   "tensor": "blk.31.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9967734522130256,
+   "rel_change": 0.001390685285919519,
+   "retention": 1.031037990054682,
+   "sha256": "d855d945f1518548cdf522dcacf78b548373d660ad1c3c0629309f5a0ac462df"
+  },
+  {
+   "tensor": "blk.31.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.0011921351064214422,
+   "retention": 1.0,
+   "sha256": "8b115ba4d2cee44f44148ec761a8526fe47a0eda937e86000ed880ca45a9773e"
+  },
+  {
+   "tensor": "blk.31.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.0035339827611968145,
+   "retention": 1.0,
+   "sha256": "72fd3745fda86acc059ba16fbac37f19de4d01f01fe83d8661d9198971031dc7"
+  },
+  {
+   "tensor": "blk.31.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9966916116093311,
+   "retention_sampled": [
+    0.966116656436958,
+    1.021957237077409
+   ],
+   "sha256": "5b757f681550e50d828e322ed6aebd920bf34323914d514519a39c06c08d459a"
+  },
+  {
+   "tensor": "blk.31.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.996924296650231,
+   "retention_sampled": [
+    0.9777216551298578,
+    1.0626967499402038
+   ],
+   "sha256": "c5c82976693fa8ae8a1f0d902e7a3824e22f40f1c4635346b59fd4f3ffd81c11"
+  },
+  {
+   "tensor": "blk.31.ffn_down_exps.weight",
+   "type": "Q6_K",
+   "min_cos_swe_vs_donor": 0.9998240251894399,
+   "retention_sampled": [
+    0.995003950306944,
+    1.001839249199946
+   ],
+   "sha256": "8657f0ee0ebb8ad8ac91cb58fe29ac09c42c358ec6e525e253a56741b145f963"
+  },
+  {
+   "tensor": "blk.32.ssm_out.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9969934086562368,
+   "rel_change": 0.012045207966810622,
+   "retention": 0.9945391203656928,
+   "sha256": "3f6f4bc56e2cac0cb80f1fbbc76e1b861425bc4590c8cd771d81f2f8815f93ac"
+  },
+  {
+   "tensor": "blk.32.ffn_down_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.996370087371903,
+   "rel_change": 0.012843691783257826,
+   "retention": 0.9848487959954623,
+   "sha256": "6beb0a2139059dd2410ae29b6a7daf144bca0687c11c08be8546cc2fb874df4e"
+  },
+  {
+   "tensor": "blk.32.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9965495210627651,
+   "rel_change": 0.0016024047917227772,
+   "retention": 1.0056295224823477,
+   "sha256": "23578c22ce7d3d77b524ad3452cefc8d64f1607d854e18f0d05466d961ef1c1e"
+  },
+  {
+   "tensor": "blk.32.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9968028945663575,
+   "rel_change": 0.0014359085400438645,
+   "retention": 0.970771225637948,
+   "sha256": "96ac32f308361306c87fc7a38445df3d0ec60e1ca98b9876d64c8a8c5d8febf6"
+  },
+  {
+   "tensor": "blk.32.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.0012238748148165,
+   "retention": 0.9999999999998797,
+   "sha256": "1f58166f371588fffd6dbd06259f4bda0ae731c2c6ec5e57b30129f10bf8e74d"
+  },
+  {
+   "tensor": "blk.32.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 0.9999999999999999,
+   "rel_change": 0.003899617643260683,
+   "retention": 1.0,
+   "sha256": "93e033c67b955548fd7e955b688eb58551be6f23d0821bb42b31c15c754aa405"
+  },
+  {
+   "tensor": "blk.32.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9962187282756693,
+   "retention_sampled": [
+    0.9511215648333684,
+    1.0555139300133056
+   ],
+   "sha256": "ceceb6cc2017adc21d043673524db10ca7c12a0974617ba844e4a793dc1b5c61"
+  },
+  {
+   "tensor": "blk.32.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9965715291929376,
+   "retention_sampled": [
+    0.9598145090672364,
+    1.0762623222891345
+   ],
+   "sha256": "ce60fdfd5e9050b3c0e6666f4644625e167cdcfe91c489e915d464af4ea7d5f9"
+  },
+  {
+   "tensor": "blk.32.ffn_down_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.996968724096876,
+   "retention_sampled": [
+    0.971051969473196,
+    1.0120672951904657
+   ],
+   "sha256": "0f798e5f4b8b4bcaba83703da7f78122e864e103aeb1eee26efb407038ebba7f"
+  },
+  {
+   "tensor": "blk.33.ssm_out.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9969700918617463,
+   "rel_change": 0.013007345366802175,
+   "retention": 0.9987097187385804,
+   "sha256": "6bc0e7c09739798cc52fdd89d4dd48894e25fa5121a77319f4435662bd1a2cc2"
+  },
+  {
+   "tensor": "blk.33.ffn_down_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9967069614379768,
+   "rel_change": 0.013836381187593425,
+   "retention": 1.0092970757209592,
+   "sha256": "3909bbd8323bb0a5ffa7818c44ce09d2d103f171e319a35fddcc0c0110fc12d4"
+  },
+  {
+   "tensor": "blk.33.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9967466618658168,
+   "rel_change": 0.0013847050100011316,
+   "retention": 1.0072762849129584,
+   "sha256": "30c6fdf97a75adeba49fce6147ee329624a3707482af3546acd6db14c91b7d2d"
+  },
+  {
+   "tensor": "blk.33.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9967962171214505,
+   "rel_change": 0.0014787820578635899,
+   "retention": 0.9946776746543111,
+   "sha256": "bbc2f075b24940a6653d839e4b724207d0de2e7fcff17f9ef8c1ffb3e1b748d8"
+  },
+  {
+   "tensor": "blk.33.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.0012725941459742751,
+   "retention": 1.0,
+   "sha256": "53a4c91c337f87db4be0b23472f1607239e80f2f8c53e9609a0068fd6240957c"
+  },
+  {
+   "tensor": "blk.33.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.0038705139095492063,
+   "retention": 1.0,
+   "sha256": "1209120ad92271b457f74e67a724b2318e4bc3c8133149b7560c90942b7b1303"
+  },
+  {
+   "tensor": "blk.33.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9962620746434683,
+   "retention_sampled": [
+    0.9990833156805243,
+    1.0153107125021814
+   ],
+   "sha256": "cee8f09cada0fc0e2f003d8b2bfc9365c389cebc579ecbc72600b9d52f7ff693"
+  },
+  {
+   "tensor": "blk.33.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9965005479875889,
+   "retention_sampled": [
+    0.9385708591774423,
+    1.0309521922354057
+   ],
+   "sha256": "037c87191b0b252f6e1dac93f4c3681edaeb9599db6e489ed6b4cf692546347c"
+  },
+  {
+   "tensor": "blk.33.ffn_down_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9968819913662738,
+   "retention_sampled": [
+    0.974050150889529,
+    1.0035704903701845
+   ],
+   "sha256": "57305bcb74887d4f2811d807227dedb52eb6dd61b9bc3a84f68f074c35779638"
+  },
+  {
+   "tensor": "blk.34.ssm_out.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9967959295505393,
+   "rel_change": 0.012440409792406478,
+   "retention": 0.9908725426247799,
+   "sha256": "7fb5f858a9908b215c8aa4a1de3c97f33c007082963066d39b3ca807801ebfd7"
+  },
+  {
+   "tensor": "blk.34.ffn_down_shexp.weight",
+   "type": "Q6_K",
+   "cos_swe_vs_donor": 0.9997730806819906,
+   "rel_change": 0.018775157326777377,
+   "retention": 0.9979475979841356,
+   "sha256": "248cf957a65e591bdadb0e684271fac2d643dca0699831315d8ba4aa81a61382"
+  },
+  {
+   "tensor": "blk.34.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9963997104390508,
+   "rel_change": 0.0014691758613756614,
+   "retention": 0.9856982243093297,
+   "sha256": "3904c41cbff8d1a327871f4b527b01a6757c1e6cb240b7a4e968b970d0a19352"
+  },
+  {
+   "tensor": "blk.34.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9966845521629439,
+   "rel_change": 0.0014722175975727014,
+   "retention": 0.9610799686736362,
+   "sha256": "cdb5ab32bd1d307a94c8a251bdfbae78ec31f72e3f91a290654c318ea921eb8b"
+  },
+  {
+   "tensor": "blk.34.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.001302536798655928,
+   "retention": 1.0,
+   "sha256": "e69e2583059d845d4764c3f1ab91e246626ac8bac9e6b5464053a02dc785a7d6"
+  },
+  {
+   "tensor": "blk.34.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 0.9999999999999999,
+   "rel_change": 0.0039848266088455524,
+   "retention": 1.0,
+   "sha256": "e85c8906bb090baf02d15672127fcf840db66493a2981e96f77543fddb24d1c4"
+  },
+  {
+   "tensor": "blk.34.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9963326732679397,
+   "retention_sampled": [
+    0.9519379657448089,
+    1.1007754247735675
+   ],
+   "sha256": "4ca6e3c76d36f673bc489d26534d46cc57a771f98a87ffbf8f6296157781f314"
+  },
+  {
+   "tensor": "blk.34.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9967226570493254,
+   "retention_sampled": [
+    0.9764522701411726,
+    1.0398289352272583
+   ],
+   "sha256": "1f2804954bbade890c117a2419c6a40832236b5806341eac8feace69704bfb6f"
+  },
+  {
+   "tensor": "blk.34.ffn_down_exps.weight",
+   "type": "Q6_K",
+   "min_cos_swe_vs_donor": 0.999808646025535,
+   "retention_sampled": [
+    0.9956381500484213,
+    1.0046931343902432
+   ],
+   "sha256": "17876ac6981e3af043e3b0d7e62f54e795ec44a0ca4a83eae8ab802ea8fad582"
+  },
+  {
+   "tensor": "blk.35.attn_output.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.996774156927799,
+   "rel_change": 0.01175782290196812,
+   "retention": 0.9899094620424871,
+   "sha256": "09d6de2d9a517582cf5529791b90c57cf447a33a3ec97d6ebb4748407144590b"
+  },
+  {
+   "tensor": "blk.35.ffn_down_shexp.weight",
+   "type": "Q6_K",
+   "cos_swe_vs_donor": 0.999789065729613,
+   "rel_change": 0.016705850566332243,
+   "retention": 0.9963209412998999,
+   "sha256": "3873aef52ad1aff8ad8568b24045169f158f595e770ac61ab87f549051a05708"
+  },
+  {
+   "tensor": "blk.35.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9969170149348059,
+   "rel_change": 0.0013580551808236251,
+   "retention": 1.001114351170644,
+   "sha256": "0eb22b8762bc0683bc4fb3be3e57fe74d01c5f25f2f9b29a4a108182c4e40ead"
+  },
+  {
+   "tensor": "blk.35.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.996870617056918,
+   "rel_change": 0.0015870763542417577,
+   "retention": 1.018431265072747,
+   "sha256": "e04befc12c2f5e1aed287b8128b674b65a3f1a927ff86e3b9770dbb5b4c8dce6"
+  },
+  {
+   "tensor": "blk.35.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0000000000000002,
+   "rel_change": 0.0014101571191302107,
+   "retention": 1.0,
+   "sha256": "51339a29ebc192348ec29ac5698a743006457f45f35712c0cf23ddf2bfc5b232"
+  },
+  {
+   "tensor": "blk.35.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.0036924239123116193,
+   "retention": 1.0,
+   "sha256": "07b2a920462dc0171e73786dd6be00ca6f91dbe87010ca7514da384df71cfcb2"
+  },
+  {
+   "tensor": "blk.35.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9968021200865892,
+   "retention_sampled": [
+    0.9787012908604206,
+    1.0509045705101205
+   ],
+   "sha256": "1f85728fdd6e87a88165d3a9348f7d61b6f3b0077006b2e743657d69955d67f8"
+  },
+  {
+   "tensor": "blk.35.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9970612672127978,
+   "retention_sampled": [
+    0.9664058930928654,
+    1.082129867870793
+   ],
+   "sha256": "8467ba8e7ea845729d9182af04a6b4459506ef44aa82a5a501f3984d9f45fa4b"
+  },
+  {
+   "tensor": "blk.35.ffn_down_exps.weight",
+   "type": "Q6_K",
+   "min_cos_swe_vs_donor": 0.9998219984634508,
+   "retention_sampled": [
+    0.9954690574927316,
+    1.004226096701977
+   ],
+   "sha256": "dbc195046d500bbfa568f84ce0d3d10b64f9cf4bc94132a337f6e16b8ba1564b"
+  },
+  {
+   "tensor": "blk.36.ssm_out.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9967405301027317,
+   "rel_change": 0.013171805038339408,
+   "retention": 0.9952786883086554,
+   "sha256": "5f7b5b1fa039cecdc09aa278ae70d6c6a9074847a4c8b48fe4773284ce7134f5"
+  },
+  {
+   "tensor": "blk.36.ffn_down_shexp.weight",
+   "type": "Q6_K",
+   "cos_swe_vs_donor": 0.9997881650046365,
+   "rel_change": 0.013423385499223076,
+   "retention": 1.0038400618974284,
+   "sha256": "352dbe9ae3be93181b592182494a427fe6fcde8c6afd42cdaec3d397a82be5d3"
+  },
+  {
+   "tensor": "blk.36.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9969856275069591,
+   "rel_change": 0.001298472224918557,
+   "retention": 0.9933337904386013,
+   "sha256": "5b4b98861dd584f149e72d9a0713212f3dcaf5ea8e59fa4eae7684e0b78a615e"
+  },
+  {
+   "tensor": "blk.36.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9968638677517125,
+   "rel_change": 0.00168655046414471,
+   "retention": 0.9469968820899854,
+   "sha256": "7213603693882d68bdd96de7c59529c7a371e55ba3b627191e01107770a8f3b2"
+  },
+  {
+   "tensor": "blk.36.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.0014401184088801355,
+   "retention": 1.0,
+   "sha256": "bb2e4ef30a1758c4f17d4fde32b97fb7a86b425613d339c5b74879fd5b5d489b"
+  },
+  {
+   "tensor": "blk.36.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.004045037115845564,
+   "retention": 1.0,
+   "sha256": "dd7f77fe327a8a6972fb4399b1ba680596d86fbe4a3c32904dbf58f2997b649e"
+  },
+  {
+   "tensor": "blk.36.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9961906604563993,
+   "retention_sampled": [
+    0.9574299364085084,
+    1.0048959503743193
+   ],
+   "sha256": "210ab40b2f99125fca84ffc6de9ee578f83345dbaed44c6875294a36b6a845cf"
+  },
+  {
+   "tensor": "blk.36.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9966321460721038,
+   "retention_sampled": [
+    0.9501232973545383,
+    1.0172693085165871
+   ],
+   "sha256": "fd2afd71fd2d191129e5f5d1e0bace4f228f3994c922e0f4d8d7597f0f8360db"
+  },
+  {
+   "tensor": "blk.36.ffn_down_exps.weight",
+   "type": "Q6_K",
+   "min_cos_swe_vs_donor": 0.9998078163369136,
+   "retention_sampled": [
+    0.9955647768697583,
+    1.0029984294179104
+   ],
+   "sha256": "ce257b5e8665a8fdbee0c048eabab187fa2195d69a7360ebcfaafd546275b641"
+  },
+  {
+   "tensor": "blk.37.ssm_out.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9966986042861388,
+   "rel_change": 0.012704917908190956,
+   "retention": 0.9894565336203499,
+   "sha256": "2d84302e3282592a32c0270538035f65ec4ead67a57ee01ab077238e05a656ab"
+  },
+  {
+   "tensor": "blk.37.ffn_down_shexp.weight",
+   "type": "Q6_K",
+   "cos_swe_vs_donor": 0.9997806762813508,
+   "rel_change": 0.01365660649485291,
+   "retention": 0.9974492602391427,
+   "sha256": "4363bcba7b3f20bad2b58ce1a0beed15102e6059498237d03e2be95e4d36425d"
+  },
+  {
+   "tensor": "blk.37.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.997104718961127,
+   "rel_change": 0.0011781241792118563,
+   "retention": 1.024385490852386,
+   "sha256": "83db09b5fa1f699ef3d0c8e47e6cf38927a5555336fcfe4711cb73dadf8c0932"
+  },
+  {
+   "tensor": "blk.37.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9969413218479436,
+   "rel_change": 0.0016472470419476339,
+   "retention": 1.0297230363614047,
+   "sha256": "2f22510e99805b18f7f03f87d4e5d1c64bf1d81bbaedd2d1c04af998d6c24b3f"
+  },
+  {
+   "tensor": "blk.37.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0000000000000002,
+   "rel_change": 0.0014952894528690165,
+   "retention": 1.0,
+   "sha256": "a157883da8c0342f42cbbd9745dd3d9e4052f393d49a7f3fb59ea2559ab78cf5"
+  },
+  {
+   "tensor": "blk.37.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0000000000000002,
+   "rel_change": 0.004189168887750324,
+   "retention": 1.0,
+   "sha256": "2f0849a804f562ab0beab721f0a964308a7038c4817a0192372812f28ed52e90"
+  },
+  {
+   "tensor": "blk.37.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9968603255445492,
+   "retention_sampled": [
+    0.9167039962224376,
+    1.0204985223598513
+   ],
+   "sha256": "37c60055f5cca7db0ae7b5bdc5a7459ae0a1d582768565c8af14ab210fce08d7"
+  },
+  {
+   "tensor": "blk.37.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9971224970016389,
+   "retention_sampled": [
+    0.9644290427884705,
+    1.0159321506110783
+   ],
+   "sha256": "477d00147320148f92acecc0b9cd5c3c3a85825e48e35db409d71e6a56766d58"
+  },
+  {
+   "tensor": "blk.37.ffn_down_exps.weight",
+   "type": "Q6_K",
+   "min_cos_swe_vs_donor": 0.9998097527105974,
+   "retention_sampled": [
+    0.9980578079348995,
+    1.0020530601686266
+   ],
+   "sha256": "99fae3118399c882767420d540fc66472e3d12d1219f0f20d36a24adfff1b06d"
+  },
+  {
+   "tensor": "blk.38.ssm_out.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9966561598290141,
+   "rel_change": 0.012309250880908807,
+   "retention": 0.9920398031494028,
+   "sha256": "c6eb8d5c739048ef7dd4b5bcb564a2fa669b69eb3b09e85d31829ccc933bd0c6"
+  },
+  {
+   "tensor": "blk.38.ffn_down_shexp.weight",
+   "type": "Q6_K",
+   "cos_swe_vs_donor": 0.9997687688647084,
+   "rel_change": 0.015483945972546981,
+   "retention": 1.0024342241967765,
+   "sha256": "d47614790c5f1ce27526004b8d612912b618464248cce8000e1338f406cf6229"
+  },
+  {
+   "tensor": "blk.38.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9970662919216702,
+   "rel_change": 0.0012444617623949496,
+   "retention": 0.9967923545100976,
+   "sha256": "c050ac5a89ff18193e105b8f80066ff5830225f1b5a0ab0ebae44d177eb8de11"
+  },
+  {
+   "tensor": "blk.38.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9970681142320045,
+   "rel_change": 0.0015460538041850108,
+   "retention": 0.9993448666621639,
+   "sha256": "b8573c6b7b569d9e2d4f508146f4770c9a76103f1034c602d81b5e0fca7322b9"
+  },
+  {
+   "tensor": "blk.38.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.0015988492558022245,
+   "retention": 1.0,
+   "sha256": "08e32b3f07b1e7c1614f03bcc3afbf329d978ed37ac73eaa4fa9f2c1fbb83e2e"
+  },
+  {
+   "tensor": "blk.38.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.007132072542682854,
+   "retention": 1.0,
+   "sha256": "7a04c72d19aae6970c7a4533b7b8785cc2418e51e84418ba9a51fa376929cf6d"
+  },
+  {
+   "tensor": "blk.38.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9965728182941413,
+   "retention_sampled": [
+    0.9747117515805173,
+    1.0497861367280563
+   ],
+   "sha256": "e84ced45edab33a3f26cb6a136c215b39f92f0898dac04353452f40af4a9bad8"
+  },
+  {
+   "tensor": "blk.38.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9971161918442235,
+   "retention_sampled": [
+    0.9230067612653537,
+    1.0316622515407414
+   ],
+   "sha256": "d94ec41173adf46061e0605f94c8459cb10218d0337620062f537fc4ba0d44e7"
+  },
+  {
+   "tensor": "blk.38.ffn_down_exps.weight",
+   "type": "Q6_K",
+   "min_cos_swe_vs_donor": 0.999784833159524,
+   "retention_sampled": [
+    0.9956797079831686,
+    1.0015922457143225
+   ],
+   "sha256": "dc6592b52d4f1ea7a271b15f03f8e21d7b4e9d5277630b72b0d37c4cb33d1d65"
+  },
+  {
+   "tensor": "blk.39.attn_output.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.996364155066715,
+   "rel_change": 0.01093432169197987,
+   "retention": 0.9932896254009068,
+   "sha256": "5e37f9ca66dff034c556cf016979b3f751aa786fb9c6b5cb3efa2aeef198f33e"
+  },
+  {
+   "tensor": "blk.39.ffn_down_shexp.weight",
+   "type": "Q6_K",
+   "cos_swe_vs_donor": 0.9993839335812684,
+   "rel_change": 0.014050590094066291,
+   "retention": 0.9980347258457968,
+   "sha256": "4b3cc196dbee7394b30065334affaf585f57889a302ea70cb51762fa1079ef00"
+  },
+  {
+   "tensor": "blk.39.ffn_gate_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9972963065009975,
+   "rel_change": 0.0013113602774528145,
+   "retention": 0.9844012094442315,
+   "sha256": "77d816f0e7897bdfb180395c6a30d286bfbfc2a470d0e6d568e3c281709d91d7"
+  },
+  {
+   "tensor": "blk.39.ffn_up_shexp.weight",
+   "type": "Q4_K",
+   "cos_swe_vs_donor": 0.9971062568516382,
+   "rel_change": 0.0015637257137198074,
+   "retention": 0.9497558360299838,
+   "sha256": "5b1e04459730f1712795d2c5b8598b8f30b4ef652d77f8f18ac82f8a4ef5a06f"
+  },
+  {
+   "tensor": "blk.39.ffn_gate_inp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.00129774960846341,
+   "retention": 1.0,
+   "sha256": "8d16fc2153f17853144a6b751c4bba67eba7ef8467d7ce7858b5492e6575bac8"
+  },
+  {
+   "tensor": "blk.39.ffn_gate_inp_shexp.weight",
+   "type": "F32",
+   "cos_swe_vs_donor": 1.0,
+   "rel_change": 0.008669445258864619,
+   "retention": 1.0,
+   "sha256": "b79dc7cae0a1c32ec6aca7a376ef1073cf5e54551624d463ed05a9225a5697d6"
+  },
+  {
+   "tensor": "blk.39.ffn_gate_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9967289851636408,
+   "retention_sampled": [
+    0.9595348984702093,
+    1.0099661971274108
+   ],
+   "sha256": "10bf8b1fd39e385200316383903e810cfcfd6c226189033fd283ae6043f811c0"
+  },
+  {
+   "tensor": "blk.39.ffn_up_exps.weight",
+   "type": "Q4_K",
+   "min_cos_swe_vs_donor": 0.9970602257175664,
+   "retention_sampled": [
+    0.9446989359539041,
+    1.0987425482674003
+   ],
+   "sha256": "b72c401bb965d2cffffb9e64e7604cf54bdd7690ec0d1e772a69d354ef2eeaeb"
+  },
+  {
+   "tensor": "blk.39.ffn_down_exps.weight",
+   "type": "Q6_K",
+   "min_cos_swe_vs_donor": 0.9997395614826743,
+   "retention_sampled": [
+    0.9966318372009478,
+    1.0049038898438591
+   ],
+   "sha256": "566a4c08f21411d7ae93979a2713b78a5acd125b2b724df9e9d8da642c346a5a"
+  }
+ ]
+}

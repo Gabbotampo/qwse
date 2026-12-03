@@ -1,0 +1,69 @@
+{
+ "source": "models/working/qwen3-8b-uncensored-Q4_K_M.gguf",
+ "source_sha256": null,
+ "output": "models/experimental/e5b_zero_dead_thr0.1/model.gguf",
+ "output_sha256": "dbf844a93344ba3835237e5b6b241b71ab99f61b03cfd9745a48f26f1e69a626",
+ "ops": [
+  {
+   "op": "zero_rows",
+   "tensor": "blk.1.ffn_gate.weight",
+   "n_rows": 6930,
+   "exact": true
+  },
+  {
+   "op": "zero_rows",
+   "tensor": "blk.1.ffn_up.weight",
+   "n_rows": 6930,
+   "exact": true
+  },
+  {
+   "op": "zero_rows",
+   "tensor": "blk.2.ffn_gate.weight",
+   "n_rows": 7400,
+   "exact": true
+  },
+  {
+   "op": "zero_rows",
+   "tensor": "blk.2.ffn_up.weight",
+   "n_rows": 7400,
+   "exact": true
+  },
+  {
+   "op": "zero_rows",
+   "tensor": "blk.3.ffn_gate.weight",
+   "n_rows": 5183,
+   "exact": true
+  },
+  {
+   "op": "zero_rows",
+   "tensor": "blk.3.ffn_up.weight",
+   "n_rows": 5183,
+   "exact": true
+  },
+  {
+   "op": "zero_rows",
+   "tensor": "blk.4.ffn_gate.weight",
+   "n_rows": 1142,
+   "exact": true
+  },
+  {
+   "op": "zero_rows",
+   "tensor": "blk.4.ffn_up.weight",
+   "n_rows": 1142,
+   "exact": true
+  }
+ ],
+ "requant_needed": {},
+ "seconds": 16.1,
+ "created": "2026-11-07T20:35:52+0100",
+ "experiment": "E5b-a",
+ "method": "zero gate+up rows (block scales) of weight-dead FFN neurons",
+ "threshold_x_global_median": 0.1,
+ "n_neurons": 20655,
+ "per_layer": {
+  "1": 6930,
+  "2": 7400,
+  "3": 5183,
+  "4": 1142
+ }
+}

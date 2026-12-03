@@ -1,0 +1,23 @@
+{
+ "source": "models/experimental/e6_prune5_reason/model.gguf",
+ "source_sha256": null,
+ "output": "models/experimental/e14_e6r_e12/model.gguf",
+ "output_sha256": "0569dc8bb0c83490b596b4a475812d6a249e743dd1db1ee307fce988821cd958",
+ "ops": [
+  {
+   "op": "add_ffn_down_bias",
+   "layer": 28,
+   "norm": 61.05400466918945
+  }
+ ],
+ "requant_needed": {},
+ "seconds": 10.2,
+ "created": "2026-11-10T19:36:23+0100",
+ "experiment": "E12",
+ "base": "models/experimental/e6_prune5_reason/model.gguf",
+ "layer": 28,
+ "alpha": 0.5,
+ "direction": "analysis/reasoning/reflection_direction_orig.npy",
+ "direction_sha": null,
+ "undo": "drop tensor blk.L.ffn_down.bias (all other tensors byte-identical to base)"
+}

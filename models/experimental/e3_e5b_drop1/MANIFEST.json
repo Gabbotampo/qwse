@@ -1,0 +1,28 @@
+{
+ "source": "models/experimental/e5b_remove_dead_thr0.1/model.gguf",
+ "source_sha256": null,
+ "output": "models/experimental/e3_e5b_drop1/model.gguf",
+ "output_sha256": "fc95153d350b74f424bb17ca0a51d57d480f77ad81af734fe6c7154e3e70ead8",
+ "ops": [
+  {
+   "op": "drop_layers",
+   "layers": [
+    21
+   ],
+   "left": 35,
+   "exact": true
+  }
+ ],
+ "requant_needed": {},
+ "seconds": 12.2,
+ "created": "2026-11-08T08:21:01+0100",
+ "experiment": "E3",
+ "base": "e5b_remove_dead_thr0.1",
+ "dropped_layers": [
+  21
+ ],
+ "e2_mean_kld_of_dropped": {
+  "21": 0.104948
+ },
+ "method": "E5b-b + byte-exact removal of the least important layers by single-layer KLD (E2)"
+}

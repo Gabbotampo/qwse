@@ -1,0 +1,23 @@
+{
+ "source": "models/working/qwen3-8b-uncensored-Q4_K_M.gguf",
+ "source_sha256": null,
+ "output": "models/experimental/e12_refl_l28_a0.5/model.gguf",
+ "output_sha256": "937b95e944afc3f0ad6bf5f1d53695c7cfa95426f264ba582d81e3ef6930a346",
+ "ops": [
+  {
+   "op": "add_ffn_down_bias",
+   "layer": 28,
+   "norm": 61.05400466918945
+  }
+ ],
+ "requant_needed": {},
+ "seconds": 10.5,
+ "created": "2026-11-10T09:36:58+0100",
+ "experiment": "E12",
+ "base": "models/working/qwen3-8b-uncensored-Q4_K_M.gguf",
+ "layer": 28,
+ "alpha": 0.5,
+ "direction": "analysis/reasoning/reflection_direction_orig.npy",
+ "direction_sha": null,
+ "undo": "drop tensor blk.L.ffn_down.bias (all other tensors byte-identical to base)"
+}

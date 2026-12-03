@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "phase4/qwse_p4/gguf_prune.py", line 243, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "phase4/qwse_p4/gguf_prune.py", line 235, in main
+    info = prune(a.src, k.get("keep", k), a.out, scores=k.get("scores"))
+  File "phase4/qwse_p4/gguf_prune.py", line 131, in prune
+    arch, n_exp, n_new, keep = _check_keep(r, keep)
+                               ~~~~~~~~~~~^^^^^^^^^
+  File "phase4/qwse_p4/gguf_prune.py", line 43, in _check_keep
+    raise ValueError(f"non-uniform expert counts {sorted(counts)}")
+ValueError: non-uniform expert counts [251, 253, 254, 255, 256]

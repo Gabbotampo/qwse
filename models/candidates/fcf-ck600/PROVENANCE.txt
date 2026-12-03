@@ -1,0 +1,6 @@
+fastcoder-factory/qwen3.6-35b-a3b-FCF-ck600 @4cb38904ce4f51c4c3eced4d5bfefbce9fd7c1d4 (safetensors, every shard sha-verified)
+converted: llama.cpp-p3 convert_hf_to_gguf.py --outtype q8_0 (torch 2.11.0+cpu, transformers 4.57.6), then
+llama.cpp llama-quantize --allow-requantize --imatrix logics-swe imatrix.gguf Q4_K_M
+Q4_K_M sha256 39ae0aa0a2a351df2ffb4c07047a6ca829365ef1a31fb0c0a51ab502802439f1
+JNS kept for now; FCF code-hard stopped after A0-A2 (all at the 4096 limit: reasons in the answer, never reaches the code)
+GGUF and JNS deleted 2026-11-29 (disk full; FCF stopped as not competitive on code-hard). Rebuild from the sha-verified safetensors on QWSE_DATA with the commands above.

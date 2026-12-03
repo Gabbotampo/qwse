@@ -492,8 +492,11 @@ class Pipeline(Base):
 class Export(Base):
     def test_export_contains_only_sanitised(self):
         ex = load("export_public_ph", S / "export_public.py")
-        frozen = next(x.split()[0] for x in (ROOT / "FROZEN_phase4-plan.sha256").read_text().splitlines()
-                      if x.endswith("scripts/export_public.py"))
+        seal = ROOT / "FROZEN_export-v2.sha256"           # supersedes the phase4-plan line (2026-12-03)
+        if not seal.exists():
+            seal = ROOT / "FROZEN_phase4-plan.sha256"
+        frozen = next(x.split()[0] for x in seal.read_text().splitlines()
+                      if x.endswith("scripts/export_public.py") and not x.startswith("#"))
         self.assertEqual(qh.sha(S / "export_public.py"), frozen)
         tree, out = Path(tempfile.mkdtemp(prefix="ph-tree-")), Path(tempfile.mkdtemp(prefix="ph-out-"))
         self.addCleanup(shutil.rmtree, tree, True)

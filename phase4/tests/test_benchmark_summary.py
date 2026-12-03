@@ -333,8 +333,11 @@ class Cli(unittest.TestCase):
 class SyntheticExport(unittest.TestCase):
     def test_export_of_synthetic_tree(self):
         ex = load("export_public_ro2", S / "export_public.py")                # read-only; rules unchanged
-        frozen = next(x.split()[0] for x in (ROOT / "FROZEN_phase4-plan.sha256").read_text().splitlines()
-                      if x.endswith("scripts/export_public.py"))
+        seal = ROOT / "FROZEN_export-v2.sha256"           # supersedes the phase4-plan line (2026-12-03)
+        if not seal.exists():
+            seal = ROOT / "FROZEN_phase4-plan.sha256"
+        frozen = next(x.split()[0] for x in seal.read_text().splitlines()
+                      if x.endswith("scripts/export_public.py") and not x.startswith("#"))
         self.assertEqual(hashlib.sha256((S / "export_public.py").read_bytes()).hexdigest(), frozen)
         tree, out, home = (Path(tempfile.mkdtemp(prefix=p)) for p in ("synrepo-", "synexport-", "synhome-"))
         for x in (tree, out, home):

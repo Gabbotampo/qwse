@@ -1,0 +1,101 @@
+{
+ "experiment": "E5b-b control: requant only",
+ "source": "models/working/qwen3-8b-uncensored-Q4_K_M.gguf",
+ "output_sha256": "a48e093a04a3a7676d46e14f80665a72a14779d6adbb8de017754cb1f8025ec5",
+ "layers": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "removed_per_layer": {
+  "1": 0,
+  "2": 0,
+  "3": 0,
+  "4": 0
+ },
+ "n_neurons": 0,
+ "method": "ffn_down of layers 1-4 dequantized to F32 and requantized to its original type, nothing removed",
+ "quantize_overrides": [
+  "blk\\.1\\.ffn_down\\.weight=q6_k",
+  "blk\\.2\\.ffn_down\\.weight=q6_k",
+  "blk\\.3\\.ffn_down\\.weight=q6_k",
+  "blk\\.4\\.ffn_down\\.weight=q4_k"
+ ],
+ "verification": {
+  "identical": 387,
+  "edited": [
+   {
+    "tensor": "blk.1.ffn_down.weight",
+    "type": "Q6_K",
+    "orig_type": "Q6_K",
+    "shape": [
+     12288,
+     4096
+    ]
+   },
+   {
+    "tensor": "blk.1.ffn_gate.weight",
+    "kept_rows_byte_identical": true
+   },
+   {
+    "tensor": "blk.1.ffn_up.weight",
+    "kept_rows_byte_identical": true
+   },
+   {
+    "tensor": "blk.2.ffn_down.weight",
+    "type": "Q6_K",
+    "orig_type": "Q6_K",
+    "shape": [
+     12288,
+     4096
+    ]
+   },
+   {
+    "tensor": "blk.2.ffn_gate.weight",
+    "kept_rows_byte_identical": true
+   },
+   {
+    "tensor": "blk.2.ffn_up.weight",
+    "kept_rows_byte_identical": true
+   },
+   {
+    "tensor": "blk.3.ffn_down.weight",
+    "type": "Q6_K",
+    "orig_type": "Q6_K",
+    "shape": [
+     12288,
+     4096
+    ]
+   },
+   {
+    "tensor": "blk.3.ffn_gate.weight",
+    "kept_rows_byte_identical": true
+   },
+   {
+    "tensor": "blk.3.ffn_up.weight",
+    "kept_rows_byte_identical": true
+   },
+   {
+    "tensor": "blk.4.ffn_down.weight",
+    "type": "Q4_K",
+    "orig_type": "Q4_K",
+    "shape": [
+     12288,
+     4096
+    ]
+   },
+   {
+    "tensor": "blk.4.ffn_gate.weight",
+    "kept_rows_byte_identical": true
+   },
+   {
+    "tensor": "blk.4.ffn_up.weight",
+    "kept_rows_byte_identical": true
+   }
+  ],
+  "mismatch": []
+ },
+ "file_bytes": 5027779520,
+ "source_bytes": 5027779392
+}

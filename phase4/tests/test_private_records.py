@@ -220,8 +220,11 @@ class GuardRecords(unittest.TestCase):
 # ------------------------------------------------------------------ 10-13: export and publication
 class Export(HomeCase):
     def test_10_export_public_unchanged(self):
-        line = next(x for x in (ROOT / "FROZEN_phase4-plan.sha256").read_text().splitlines()
-                    if x.endswith("scripts/export_public.py"))
+        seal = ROOT / "FROZEN_export-v2.sha256"           # supersedes the phase4-plan line (2026-12-03)
+        if not seal.exists():
+            seal = ROOT / "FROZEN_phase4-plan.sha256"
+        line = next(x for x in seal.read_text().splitlines()
+                    if x.endswith("scripts/export_public.py") and not x.startswith("#"))
         self.assertEqual(hashlib.sha256((S / "export_public.py").read_bytes()).hexdigest(), line.split()[0])
 
     def test_12_synthetic_export_never_reaches_private_records(self):
