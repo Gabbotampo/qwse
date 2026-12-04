@@ -1323,7 +1323,7 @@ small-GPU split_k change for llama.cpp's Vulkan flash attention, offered upstrea
 - Every command, path, checksum and intermediate result is also recorded in the project log kept on the machine.
 - **Step-by-step reproduction of every phase:** `docs/REPRODUCIBILITY.md`. It gives the exact tool versions and
   build commands, the 31 external inputs with their full revisions and sha256 (`docs/reproduce/inputs.tsv`), and,
-  for each of the 108 models and data files the project produced or downloaded, its sha256 and the command that
+  for each of the 112 models and data files the project produced or downloaded, its sha256 and the command that
   recreates it (`docs/reproduce/ARTIFACTS.md`). No private file is needed. E16 and E18 were rebuilt byte for byte
   from their public inputs.
 

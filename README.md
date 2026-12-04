@@ -10,7 +10,7 @@ learning or training-based distillation.
   from the SSD.
 - **Paper:** [paper/QWSE_paper_en.pdf](paper/QWSE_paper_en.pdf) — a step-by-step account of every experiment,
   including the failed ones, with all sources.
-- **Reproducing every phase from public inputs:** [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md) — tool versions, the 31 pinned inputs, and the sha256 and recipe of all 108 models and data files.
+- **Reproducing every phase from public inputs:** [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md) — tool versions, the 31 pinned inputs, and the sha256 and recipe of every model and data file (112).
 
 This repository contains the code, the frozen benchmarks, the measured results and the paper. The model weights
 are on Hugging Face: **[huggingface.co/Gabbotampo/qwse-variants](https://huggingface.co/Gabbotampo/qwse-variants)**.

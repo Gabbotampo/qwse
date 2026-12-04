@@ -6,7 +6,7 @@ training-free technique tried on the 35B model (Phase 6) and the external Inklin
 
 **Nothing in the owner's private archive (the T7 SSD) is needed.** The archive only saves download and build time:
 every file in it is either a public download, pinned by revision and sha256, or the output of a script in this
-repository, with its expected sha256. [reproduce/ARTIFACTS.md](reproduce/ARTIFACTS.md) lists all 108 of them, one row
+repository, with its expected sha256. [reproduce/ARTIFACTS.md](reproduce/ARTIFACTS.md) lists all of them (112 on 2026-12-04), one row
 each.
 
 Companion files:
