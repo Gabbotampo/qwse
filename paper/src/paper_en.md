@@ -3,7 +3,7 @@ title: "QWSE: Improving Local Coding Models on a Laptop Through Weight-Space Eng
 subtitle: "A step-by-step account of six phases of experiments"
 author: "Gabbotampo and Claude (Claude Opus 5.5, Anthropic)"
 lang: en-GB
-date: "Working paper — version of 2 December 2026 (Phases 1–6 complete)"
+date: "Version 1.0.0, 4 December 2026 (Phases 1–6 complete) — DOI [10.5281/zenodo.24843949](https://doi.org/10.5281/zenodo.24843949)"
 abstract: |
   We study how far a quantised 8-billion-parameter coding model can be improved on a consumer laptop with no
   discrete GPU — an AMD Ryzen 7 4800H with an integrated Radeon Vega (7 compute units) and 16 GB of shared

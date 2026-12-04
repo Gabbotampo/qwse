@@ -1,5 +1,7 @@
 # QWSE — Qwen Weight-Space Engineering
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24843949.svg)](https://doi.org/10.5281/zenodo.24843949)
+
 Making local coding models **better and faster on a laptop, without any training**. Every change is a closed-form
 edit of the weights or a change of the inference runtime: no fine-tuning, LoRA, gradient descent, reinforcement
 learning or training-based distillation.
@@ -157,6 +159,25 @@ The scripts were written for one machine. Paths to model files and to an externa
 
 Some benchmark prompts are in Italian and Chinese **by design**: they test that the model answers in the user's
 language.
+
+## Citing
+
+Archived on Zenodo: [doi:10.5281/zenodo.24843949](https://doi.org/10.5281/zenodo.24843949) (this DOI always points to the latest version; v1.0.0 is
+[doi:10.5281/zenodo.24843950](https://doi.org/10.5281/zenodo.24843950)). GitHub's "Cite this repository" button reads
+[CITATION.cff](CITATION.cff).
+
+```bibtex
+@software{qwse_2026,
+  author    = {Gabbotampo},
+  title     = {QWSE: Improving Local Coding Models on a Laptop Through Weight-Space Engineering and Runtime
+               Optimisation, Without Training},
+  year      = {2026},
+  version   = {1.0.0},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.24843949},
+  url       = {https://doi.org/10.5281/zenodo.24843949}
+}
+```
 
 ## Authors and credits
 
