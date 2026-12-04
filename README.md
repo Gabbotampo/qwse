@@ -179,7 +179,7 @@ Archived on Zenodo: [doi:10.5281/zenodo.24843949](https://doi.org/10.5281/zenodo
 ```
 
 
-The paper alone (English and Italian PDFs) has its own record: [doi:10.5281/zenodo.24844950](https://doi.org/10.5281/zenodo.24844950).
+The paper alone (PDF) has its own record: [doi:10.5281/zenodo.24844949](https://doi.org/10.5281/zenodo.24844949).
 To cite the paper:
 
 ```bibtex
@@ -190,8 +190,8 @@ To cite the paper:
   year      = {2026},
   publisher = {Zenodo},
   note      = {Preprint, version 1.0.0},
-  doi       = {10.5281/zenodo.24844950},
-  url       = {https://doi.org/10.5281/zenodo.24844950}
+  doi       = {10.5281/zenodo.24844949},
+  url       = {https://doi.org/10.5281/zenodo.24844949}
 }
 ```
 
