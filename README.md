@@ -166,6 +166,8 @@ Archived on Zenodo: [doi:10.5281/zenodo.24843949](https://doi.org/10.5281/zenodo
 [doi:10.5281/zenodo.24843950](https://doi.org/10.5281/zenodo.24843950)). GitHub's "Cite this repository" button reads
 [CITATION.cff](CITATION.cff).
 
+The paper alone (English and Italian PDFs) has its own record: [doi:10.5281/zenodo.24844950](https://doi.org/10.5281/zenodo.24844950).
+
 ```bibtex
 @software{qwse_2026,
   author    = {Gabbotampo},
