@@ -164,20 +164,34 @@ language.
 
 Archived on Zenodo: [doi:10.5281/zenodo.24843949](https://doi.org/10.5281/zenodo.24843949) (this DOI always points to the latest version; v1.0.0 is
 [doi:10.5281/zenodo.24843950](https://doi.org/10.5281/zenodo.24843950)). GitHub's "Cite this repository" button reads
-[CITATION.cff](CITATION.cff).
-
-The paper alone (English and Italian PDFs) has its own record: [doi:10.5281/zenodo.24844950](https://doi.org/10.5281/zenodo.24844950).
+[CITATION.cff](CITATION.cff). To cite the software:
 
 ```bibtex
 @software{qwse_2026,
   author    = {Gabbotampo},
-  title     = {QWSE: Improving Local Coding Models on a Laptop Through Weight-Space Engineering and Runtime
-               Optimisation, Without Training},
+  title     = {QWSE software: code, frozen benchmarks, results and model recipes},
   year      = {2026},
   version   = {1.0.0},
   publisher = {Zenodo},
   doi       = {10.5281/zenodo.24843949},
   url       = {https://doi.org/10.5281/zenodo.24843949}
+}
+```
+
+
+The paper alone (English and Italian PDFs) has its own record: [doi:10.5281/zenodo.24844950](https://doi.org/10.5281/zenodo.24844950).
+To cite the paper:
+
+```bibtex
+@misc{qwse_paper_2026,
+  author    = {Gabbotampo},
+  title     = {{QWSE}: Improving Local Coding Models on a Laptop Through Weight-Space Engineering and Runtime
+               Optimisation, Without Training},
+  year      = {2026},
+  publisher = {Zenodo},
+  note      = {Preprint, version 1.0.0},
+  doi       = {10.5281/zenodo.24844950},
+  url       = {https://doi.org/10.5281/zenodo.24844950}
 }
 ```
 
