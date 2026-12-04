@@ -50,7 +50,7 @@ abstract: |
 
   Sample sizes are small, and we state where differences are not statistically significant.
 
-  **Code, benchmarks, results and this paper:** <https://github.com/Gabbotampo/qwse>. **Model weights:** <https://huggingface.co/Gabbotampo/qwse-variants>.
+  **Code, benchmarks, results and this paper:** <https://github.com/Gabbotampo/qwse>. **Final models:** <https://huggingface.co/Gabbotampo/qwen3-QWSE-E17-deepseek-8b-uncensored>, <https://huggingface.co/Gabbotampo/qwen3.6-QWSE-E18-logicsswe-35b-a3b>.
 ---
 
 # Introduction
@@ -1319,7 +1319,8 @@ small-GPU split_k change for llama.cpp's Vulkan flash attention, offered upstrea
 
 - Code, frozen benchmarks, every result file (model answers, executed code, agent transcripts) and this paper:
   <https://github.com/Gabbotampo/qwse>.
-- Model weights of every distributable variant, with build manifests and sha256: <https://huggingface.co/Gabbotampo/qwse-variants>.
+- Final models on Hugging Face, with build manifests and sha256: E17 <https://huggingface.co/Gabbotampo/qwen3-QWSE-E17-deepseek-8b-uncensored>, E18 with its MTP block <https://huggingface.co/Gabbotampo/qwen3.6-QWSE-E18-logicsswe-35b-a3b>. The
+  experimental variants are not published: each is rebuilt byte for byte from `docs/reproduce/ARTIFACTS.md`.
 - Every command, path, checksum and intermediate result is also recorded in the project log kept on the machine.
 - **Step-by-step reproduction of every phase:** `docs/REPRODUCIBILITY.md`. It gives the exact tool versions and
   build commands, the 31 external inputs with their full revisions and sha256 (`docs/reproduce/inputs.tsv`), and,

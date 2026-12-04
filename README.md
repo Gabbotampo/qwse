@@ -12,16 +12,17 @@ learning or training-based distillation.
   including the failed ones, with all sources.
 - **Reproducing every phase from public inputs:** [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md) — tool versions, the 31 pinned inputs, and the sha256 and recipe of every model and data file (112).
 
-This repository contains the code, the frozen benchmarks, the measured results and the paper. The model weights
-are on Hugging Face: **[huggingface.co/Gabbotampo/qwse-variants](https://huggingface.co/Gabbotampo/qwse-variants)**.
+This repository contains the code, the frozen benchmarks, the measured results and the paper. The final models are
+on Hugging Face: [qwen3-QWSE-E17-deepseek-8b-uncensored](https://huggingface.co/Gabbotampo/qwen3-QWSE-E17-deepseek-8b-uncensored) and
+[qwen3.6-QWSE-E18-logicsswe-35b-a3b](https://huggingface.co/Gabbotampo/qwen3.6-QWSE-E18-logicsswe-35b-a3b).
 
 ## Final models
 
 | name | what | status |
 |---|---|---|
 | `qwen3-QWSE-E16-nemotron-8b-uncensored` | Qwen3-8B abliterated + 0.15 × (Nemotron-Cascade-8B − Qwen3-8B), abliteration re-applied | not distributed (NVIDIA licence) |
-| `qwen3-QWSE-E17-deepseek-8b-uncensored` | the same with DeepSeek-R1-0528-Qwen3-8B (MIT) as donor, λ 0.15 | on Hugging Face |
-| `qwen3.6-QWSE-E18-logicsswe-35b-a3b` | Logics-SWE-Qwen3.6-35B-A3B with half of huihui's abliteration projection, shipped with Qwen3.6's MTP block for Janas | final model: agentic DEV +36 %, held-out 18/24 = base; with the MTP block it replies as fast as the base |
+| [`qwen3-QWSE-E17-deepseek-8b-uncensored`](https://huggingface.co/Gabbotampo/qwen3-QWSE-E17-deepseek-8b-uncensored) | the same with DeepSeek-R1-0528-Qwen3-8B (MIT) as donor, λ 0.15 | on Hugging Face (GGUF) |
+| [`qwen3.6-QWSE-E18-logicsswe-35b-a3b`](https://huggingface.co/Gabbotampo/qwen3.6-QWSE-E18-logicsswe-35b-a3b) | Logics-SWE-Qwen3.6-35B-A3B with half of huihui's abliteration projection, shipped with Qwen3.6's MTP block for Janas | final model: agentic DEV +36 %, held-out 18/24 = base; with the MTP block it replies as fast as the base |
 
 ## Every model, every suite
 
@@ -114,9 +115,10 @@ are on Hugging Face: **[huggingface.co/Gabbotampo/qwse-variants](https://hugging
 - **E16 is not distributed.** It contains weights derived from Nemotron-Cascade-8B, released under the NVIDIA Open
   Model License, which includes a termination clause tied to safety guardrails. `analysis/donors/E16_REPRODUCE.md`
   explains how to rebuild it from the public checkpoints for your own use.
-- Every other variant (E5–E15, E17: 20 GGUF files with their build manifests and sha256, plus E17 under its final
-  name `qwen3-QWSE-E17-deepseek-8b-uncensored`) is on Hugging Face:
-  [huggingface.co/Gabbotampo/qwse-variants](https://huggingface.co/Gabbotampo/qwse-variants). Third-party models are referenced by repository and revision in [NOTICE.md](NOTICE.md).
+- The experimental variants (E5–E15, the other λ values, the Phase 4–6 variants) are not published as weights: each
+  is rebuilt byte for byte from public inputs with the recipe and sha256 in
+  [docs/reproduce/ARTIFACTS.md](docs/reproduce/ARTIFACTS.md). Third-party models are referenced by repository and
+  revision in [NOTICE.md](NOTICE.md).
 
 ## Layout
 
