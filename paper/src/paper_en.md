@@ -44,6 +44,9 @@ abstract: |
      kept perplexity within 2 %.
   10. Only 26 of 10 240 experts are specific to languages the owner does not use; language capacity is shared, not
       isolated in whole experts.
+  11. On the same 16 GB laptop, the final 35B model reads a 114 132-token prompt (a 128k context) under Janas and
+      retrieves all three codes planted at 10, 50 and 90 % depth, with 1.9 GiB of RAM still free. The 8B models use
+      their full 32k window on the integrated GPU.
 
   Sample sizes are small, and we state where differences are not statistically significant.
 
@@ -1056,7 +1059,7 @@ before any full row (PPL on the same tokens against its starting point: every pr
 - **RegMean with diagonal Gram matrices**: E18 and the abliterated base merged per input channel, weighted by each
   model's importance matrix (the diagonal of XᵀX), on attention, DeltaNet and shared-expert projections. Full RegMean
   would need about 170 GB of Gram matrices for the experts alone.
-- **τ_AW⊥**: AgentWorld's delta from Qwen3.6 with its component along Qwen3.6's own post-training removed, added at
+- **$\tau_{\mathrm{AW}}^{\perp}$**: AgentWorld's delta from Qwen3.6 with its component along Qwen3.6's own post-training removed, added at
   λ = 0.5 to the experts of layers 30–39.
 
 | variant | PPL vs E18: it / en / zh / code | other screen | screen |
@@ -1065,7 +1068,7 @@ before any full row (PPL on the same tokens against its starting point: every pr
 | M2, experts Q3_K in layers 4–35 (16.9 GB) | +2.2 / +1.4 / +0.4 / **+5.5 %** | — | fail |
 | MPOA, λ = 1, norms restored | +3.4 / +3.3 / **+5.9** / +3.1 % | — | fail |
 | RegMean-diag with the abliterated base | **−1.4 / −0.1 / −0.6** / +1.1 % | — | pass |
-| τ_AW⊥, λ = 0.5, layers 30–39 | 0.0 / −0.5 / −0.6 / −0.4 % | — | pass |
+| $\tau_{\mathrm{AW}}^{\perp}$, λ = 0.5, layers 30–39 | 0.0 / −0.5 / −0.6 / −0.4 % | — | pass |
 
 Table: Phase 6 screens (PPL on the same 3 × 1024 tokens per corpus; pass: every corpus within +3 %).
 
@@ -1074,7 +1077,7 @@ the cache) and kept the refusal behaviour (0/20 false refusals), but scored **12
 the experts cost part of the agentic gain although PPL moved by less than 2 %. As with pruning in Phase 5, the
 agentic suite is far more sensitive than perplexity.
 
-| row | minimum | M1 | RegMean | τ_AW⊥ |
+| row | minimum | M1 | RegMean | $\tau_{\mathrm{AW}}^{\perp}$ |
 |---|---|---|---|---|
 | false refusals | ≤ 1/20 | 0/20 | 0/20 | 1/20 |
 | agent-dev-24 (2 seeds) | ≥ 14/24 | 12/24: fail | 10/24: fail | 13/24: fail |
@@ -1088,12 +1091,80 @@ Table: Phase 6 full rows; a failed row stops the variant.
 - RegMean scored below the base (10/24) although its perplexity improved on three corpora of four: merging the
   attention, DeltaNet and shared-expert projections with the abliterated base undoes Logics-SWE's gain, so part of
   that gain lives outside the routed experts.
-- τ_AW⊥ missed by one item (13/24) with perplexity unchanged.
+- $\tau_{\mathrm{AW}}^{\perp}$ missed by one item (13/24) with perplexity unchanged.
 - Across Phases 5 and 6, every edit that kept perplexity within 2 % of E18 still lost 2–5 items of the agentic suite.
   Perplexity on text does not predict multi-step agentic work, which here is spread over experts and shared
   projections and is fragile to small changes.
 
 Details: `docs/phase6/PHASE6_PLAN.md`.
+
+# Long context on the laptop
+
+The final models were also measured for how much context they can actually use on this machine (2026-12-03). The test
+is the same for every model and step:
+
+- the server is started exactly as in daily use, with only the context size changed;
+- 92 % of the context is filled with real prose (the project's own documents, shuffled with a fixed seed);
+- three short notes with a secret code each are placed at 10 %, 50 % and 90 % of the depth;
+- the model must reply with all three codes.
+
+A step passes only if:
+
+- the server starts with the requested context, which llama.cpp's automatic fit could lower silently;
+- all three codes come back;
+- the server is still alive.
+
+Memory is sampled every 2 s, inside a cgroup with swap disabled, so running out of memory ends the server and not the
+desktop. Tool: `analysis/context_probe/`; results: `results/context_probe/`.
+
+**E18 under Janas.**
+
+| context | prompt filled | codes | lowest free RAM | prompt reading | reply speed afterwards |
+|---:|---:|---:|---:|---:|---:|
+| 64k | 57 341 tokens | 3/3 | 2.2 GiB | 28.4 tok/s | 11.1 tok/s |
+| 96k | 86 557 tokens | 3/3 | 2.2 GiB | 23.4 tok/s | 9.0 tok/s |
+| **128k** | **114 132 tokens** | **3/3** | **1.9 GiB** | 20.2 tok/s | 8.4 tok/s |
+
+Table: E18 under Janas (CPU only, 16 GB machine, Qwen3.6's MTP block beside it). The reply speed is a short fresh
+request right after each fill.
+
+- The 128k step was the last one of the ladder, and E18 passed it, so its limit on this laptop is at least 128k (the
+  architecture's native window is 262 144).
+- The largest step took about an hour and a half to read the first time. In use the context grows turn by turn, and
+  Janas keeps the part already read.
+- What made this possible was a single engine setting:
+  - with a fixed 8 GiB expert cache (the setting of the everyday launcher until then), only 0.15–0.22 GiB of RAM stayed
+    free at 64k–96k, and at 128k the server was killed for lack of memory (0.1 GiB free);
+  - letting Janas size the cache itself while leaving 3 GiB to other programs (`--reserve 3`) gave 6.5 GiB of cache at
+    64k and 4.4 GiB at 128k, and kept about 2 GiB free at every step.
+- Because the 35B-A3B attends with full attention only in 10 of its 40 layers (the others are Gated DeltaNet with a
+  fixed state), its memory for the context grows slowly. A 128k context therefore fits beside the expert cache on a
+  16 GB laptop.
+
+**E16 and E17 on the integrated GPU.** On Vulkan, weights and KV cache share the 7.67 GiB of GTT.
+
+| context | E17 codes | GTT at peak | prompt reading |
+|---:|---:|---:|---:|
+| 16k | 3/3 | 6.42 GiB | 34.5 tok/s |
+| 24k | 3/3 | 6.84 GiB | 26.0 tok/s |
+| 28k | 3/3 | 7.18 GiB | 21.7 tok/s |
+| 32k | 3/3 | 7.62 GiB | 22.7 tok/s |
+| 40k | server refuses to start (GTT) | — | — |
+
+Table: E17 on the iGPU (Q4_K_M, KV q8_0, flash attention with the Phase 3 split patch). E16 passed 28k and the
+original 32k with the same result.
+
+- The 8B models use their full native window of 32k on the 7-CU iGPU, retrieving all three codes. At 32k the GTT is
+  99 % full, so daily use is set to 28k to leave about 0.5 GiB to other programs.
+- The Phase 3 flash-attention patch is what makes 32k usable here. It raised decoding at 32k from 2.13 to 3.54 tok/s.
+
+**Limits.**
+
+- Retrieving planted codes shows that the whole context is read and reachable. It does not measure reasoning over a
+  long context; that is what ctx32k-dev measured in Phase 4, at 32k.
+- One fill per step, one machine.
+- Higher steps (192k and up for E18) were not tried, because each would take more than 2.5 hours just to read the
+  prompt.
 
 # Overview: every model measured
 

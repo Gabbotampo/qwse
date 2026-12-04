@@ -220,9 +220,8 @@ class GuardRecords(unittest.TestCase):
 # ------------------------------------------------------------------ 10-13: export and publication
 class Export(HomeCase):
     def test_10_export_public_unchanged(self):
-        seal = ROOT / "FROZEN_export-v2.sha256"           # supersedes the phase4-plan line (2026-12-03)
-        if not seal.exists():
-            seal = ROOT / "FROZEN_phase4-plan.sha256"
+        seals = sorted(ROOT.glob("FROZEN_export-v*.sha256"), key=lambda q: int(q.stem.rsplit("-v", 1)[1]))
+        seal = seals[-1] if seals else ROOT / "FROZEN_phase4-plan.sha256"   # newest export seal (2026-12-04)
         line = next(x for x in seal.read_text().splitlines()
                     if x.endswith("scripts/export_public.py") and not x.startswith("#"))
         self.assertEqual(hashlib.sha256((S / "export_public.py").read_bytes()).hexdigest(), line.split()[0])

@@ -196,15 +196,17 @@ for f in FROZEN_*.sha256; do grep -vE '^\s*(#|$)' $f | sha256sum -c --quiet || e
 | `ctx32k-dev-v2`, `ctx32k-preflight-v1` | 2026-11-16, 11-21 | 32k long-context suite and its token preflight |
 | `reason-dev-v1`, `reason-dev-runner-v1`/`v2`, `reason-dev-native-v1` | 2026-11-16 to 11-21 | reasoning suite, its runner, the tokenizer binary |
 | `t1-spec-v1`, `t1-spec-v2` | 2026-11-17 | the T1 transplant specification (formula, sources, tools) |
-| `test-safety-v2`, `v3`, `v4` | 2026-11-21, v4 2026-12-03 | which tests may run, and how (v4: the registry entry of the summary test) |
-| `export-v2` | 2026-12-03 | the public exporter (supersedes its line in `phase4-plan`) |
+| `test-safety-v2` … `v5` | 2026-11-21 to 12-04 | which tests may run, and how (v4–v5: registry entries of the three exporter tests) |
+| `export-v2`, `export-v3` | 2026-12-03, 12-04 | the public exporter (v2 supersedes its line in `phase4-plan`; v3 also exports every seal) |
 | `phase5-partb` | 2026-11-30 | the per-language calibration texts of Phase 5 Part B (45 files) |
 | `benchmarks/agent/FROZEN_agent-v1.sha256` | Phase 3 | agent-v1 |
 
-State on 2026-12-03: 11 of the 17 seals verify exactly, including the two new ones (`export-v2`, `test-safety-v4`).
-The other six show changes that are documented here:
-- `reason-dev-runner-v1`, `test-safety-v2` and `test-safety-v3` were superseded by `reason-dev-runner-v2`,
-  `test-safety-v3` and `test-safety-v4`; the current versions verify;
+State on 2026-12-04: 11 of the 19 seals verify exactly; the current ones are `export-v3` and `test-safety-v5`.
+The other eight are older versions or show changes that are documented here (every seal is in the public copy;
+lines naming files that are not public cannot be checked there):
+- `reason-dev-runner-v1`, `test-safety-v2`…`v4` and `export-v2` were superseded by `reason-dev-runner-v2`,
+  `test-safety-v5` and `export-v3` (the three exporter tests now read the newest `export-v*` seal); the current
+  versions verify;
 - `phase4-plan` contains three test files that were corrected later and re-sealed in `test-safety-v3`. It also
   contains `scripts/export_public.py`, the program that builds the public copy, which was changed in Phases 5–6
   without a new seal: the Phase 5–6 documents and scripts were added to its allowlist, and a rule was added that hides
@@ -429,6 +431,19 @@ Results: `results/t1_p6*`. Output sha256 of each build: ARTIFACTS.md.
   the frozen harnesses run unchanged. The adapter converts ChatML and the tool protocol to Inkling's template, with
   reasoning effort "none".
 - Expected: agent-dev-24 22/24 (11 + 11), code-hard 10/24. Results: `results/t1_inkling_*`.
+
+### Long context on the laptop (2026-12-03)
+
+- Tool: `analysis/context_probe/` (README there). Results: `results/context_probe/`.
+- Method: start the server as in daily use, fill 92 % of the context with the project's prose holding three codes at
+  10 / 50 / 90 % depth, and require all three codes back.
+- Commands: `python analysis/context_probe/ctx_probe.py e17 e16 base8b e18a codera inkling` (the RES directory is set
+  at the top of the script).
+- Expected:
+  - E18 under Janas with `--reserve 3`: 128k passes (114 132 tokens, 3/3, 1.9 GiB free);
+  - E17 on the iGPU: 32k passes, with the GTT at 7.62 of 7.67 GiB;
+  - Coder 96k; Inkling 64k.
+- Applied settings: `~/.local/bin/pi-janas` (`--ctx` 131072/98304, `--reserve 3`) and the Unsloth/pi context caps.
 
 ---
 

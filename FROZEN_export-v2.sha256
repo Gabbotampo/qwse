@@ -1,0 +1,12 @@
+# export-v2 freeze (2026-12-03, owner's decision): supersedes the line for scripts/export_public.py in
+# FROZEN_phase4-plan.sha256 (24f1cb02…). Changes since that freeze, all additive or privacy-only:
+#   - Phases 5-6 documents and scripts added to the allowlist (made in Phases 5-6 without a new seal: an open
+#     deviation until this file, documented in docs/REPRODUCIBILITY.md §5);
+#   - scrub rules for the archive disk's paths (/run/media/.../QWSE_archive and its short form T7:...);
+#   - reproducibility files: docs/REPRODUCIBILITY.md, docs/reproduce/, lock files, scripts/reproduce/, English
+#     translations docs/*.en.md, Modelfiles, the b12845 patch, and the small text records beside each model
+#     (manifests, provenance, hashes, keep-lists, conversion logs); never weights;
+#   - .gitignore of the copy no longer ignores models/ (weights stay ignored by suffix);
+#   - suffix-less text files (SHA256SUMS, Modelfile.*) and .log files are scrubbed and checked like the others.
+# The exclusion rules (EXCLUDE) and the checks are unchanged.
+5b6f8fac6a1f6e5193f19396a7682a9d93684409bb9af25387b7a477d32ec572  scripts/export_public.py

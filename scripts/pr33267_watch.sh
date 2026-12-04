@@ -26,8 +26,8 @@ R=$ROOT/tools/llama.cpp-up
 D=$OUT/${head:0:9}; mkdir -p "$D"
 git -C "$R" fetch -q origin "pull/33267/head:pr33267-${head:0:9}" "master:refs/remotes/origin/master" || { log "fetch failed"; exit 1; }
 base=$(git -C "$R" merge-base "$head" origin/master)
-build() {  # sha dir
-  [ -x "$2/build/bin/llama-bench" ] && return 0
+build() {  # sha dir; a build left from another version is never reused
+  [ -x "$2/build/bin/llama-bench" ] && [ "$(git -C "$2" rev-parse HEAD 2>/dev/null)" = "$1" ] && return 0
   rm -rf "$2"; git -C "$R" worktree prune
   git -C "$R" worktree add -f --detach "$2" "$1" > "$D/worktree_$(basename $2).log" 2>&1 || return 1
   systemd-run --user --scope -q -p MemoryMax=8G -p MemorySwapMax=0 nice -n 10 bash -c \
@@ -77,4 +77,6 @@ _Written with Claude_
 print(table)
 PY
 touch "$D/done"; echo "$head" > "$OUT/last_head"
+# the builds are only needed for this measurement: free the 1.2 GB (the next version is built from scratch)
+for w in "$H" "$B"; do git -C "$R" worktree remove --force "$w" 2>/dev/null || rm -rf "$w"; done; git -C "$R" worktree prune
 log "measured ${head:0:9}: $(tr '\n' ' ' < "$D/summary.md")"

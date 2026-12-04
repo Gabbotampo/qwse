@@ -74,3 +74,10 @@ Apache-2.0, as Qwen3.6-35B-A3B, Logics-SWE-Qwen3.6-35B-A3B and huihui's ablitera
 
 Made by Gabbotampo with Claude (Claude Opus 5.5, Anthropic) in Claude Code, which wrote the code and applied the
 weight edit as a closed-form script.
+
+## Context on a 16 GB laptop
+
+Measured 2026-12-03 (`analysis/context_probe/`, paper "Long context on the laptop"): under Janas with `--reserve 3`
+(Janas sizes the expert cache and leaves 3 GiB to other programs), a 128k context filled with 114 132 tokens returns
+all three codes planted at 10 / 50 / 90 % depth, with 1.9 GiB of RAM still free; reply speed afterwards 8.4 tok/s with
+the MTP block. A fixed `--cache 8` ran out of memory at 128k.

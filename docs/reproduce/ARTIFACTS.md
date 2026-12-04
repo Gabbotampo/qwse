@@ -106,7 +106,7 @@ Status: *on this PC*; *archived (T7/ThinkPad)* = moved off the PC with a verifie
 | 5 | `QWSE_DATA:phase5/partb` | archived (T7) 2026-12-02 | 639696634 |  | `python analysis/phase5/lang_reap.py capture <E18 gguf> <dir>   (calib-lang-v1, FROZEN_phase5-partb)` | E18 + calib-lang-v1 |
 | 5 | `QWSE_DATA:phase5/r0125/model.gguf` | archived (T7) 2026-12-01 | 18718334624 | `d07021c4feff2a17…` | `analysis/phase5/run_phase5.sh: reap_e18.py select, then gguf_prune with models/phase5/r0125/prune.json` | E18 + capture |
 | 5 | `QWSE_DATA:phase5/r025/model.gguf` | archived (T7) 2026-12-01 | 16269909664 | `a5fc1c6216096b89…` | `analysis/phase5/run_phase5.sh: reap_e18.py select, then gguf_prune with models/phase5/r025/prune.json` | E18 + capture |
-| 5 | `models/phase5/mtp/qwen3.6-35b-a3b-mtp-q4k.jns` | on this PC |  | `6b162e72dcf81691…` | `Phase 5 D1: unfuse_mtp.py + Janas hf2jns_mtp on Qwen/Qwen3.6-35B-A3B@345d467b mtp.* (PHASE5_RESULTS.md)` |  |
+| 5 | `models/phase5/mtp/qwen3.6-35b-a3b-mtp-q4k.jns` | deleted (recipe only) |  | `6b162e72dcf81691…` | `Phase 5 D1: unfuse_mtp.py + Janas hf2jns_mtp on Qwen/Qwen3.6-35B-A3B@345d467b mtp.* (PHASE5_RESULTS.md)` |  |
 | 5 | `models/phase5/r0125/model.jns` | archived (T7) 2026-12-01 | 18718928896 | `078e99929d8517a5…` | `gguf2jns of model.gguf (Janas 71f65ea)` |  |
 | 5 | `models/phase5/r025/model.jns` | archived (T7) 2026-12-01 | 16270483456 | `97d5ec41f6429216…` | `gguf2jns of model.gguf (Janas 71f65ea)` |  |
 | 6 | `QWSE_DATA:phase6/regmean` | archived (T7) 2026-12-03 | 192224332 |  | `llama-imatrix of the base and of E18 on calib-v1 (analysis/phase6/run_phase6.sh), inputs of regmean_build.py` | base, E18 |
@@ -119,5 +119,9 @@ Status: *on this PC*; *archived (T7/ThinkPad)* = moved off the PC with a verifie
 | 6 | `models/phase6/p6regmean/model.jns` | archived (T7) 2026-12-02 | 21167374336 | `ea6be1f09f49ade8…` | `gguf2jns of models/phase6/p6regmean/model.gguf (Janas 71f65ea), then jns_check` |  |
 | 6 | `models/phase6/p6tauaw/model.gguf` | archived (T7) 2026-12-02 | 21166759424 | `6a8abf0273e536cf…` | `python analysis/phase6/tauaw_build.py models/phase6/p6tauaw --aw-dir <AgentWorld BF16> --layers 30-39 --lam 0.5 → `~/janas/bin/x86_64-linux/gguf2jns model.gguf model.jns` + `jns_check`` | imatrix_sha256=010347c0e67e91b3 |
 | 6 | `models/phase6/p6tauaw/model.jns` | archived (T7) 2026-12-02 | 21167374336 | `978bc493b5b283ca…` | `gguf2jns of models/phase6/p6tauaw/model.gguf (Janas 71f65ea), then jns_check` |  |
+|  | `checkpoints/hidden` | archived (T7) 2026-12-04 | 393408374 |  | see REPRODUCIBILITY.md |  |
+|  | `checkpoints/sae` | archived (T7) 2026-12-04 | 422223602 |  | see REPRODUCIBILITY.md |  |
+|  | `models/drafts/qwen3-0.6b-q8_0.gguf` | archived (T7) 2026-12-04 | 639446688 | `9465e63a22add535…` | see REPRODUCIBILITY.md |  |
+|  | `~/QWSE_phase4_state/runs-t1` | archived (T7) 2026-12-04 | 352716071 |  | see REPRODUCIBILITY.md |  |
 
-108 artifacts.
+112 artifacts.
